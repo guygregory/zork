@@ -3,6 +3,7 @@ import { readFileSync as read, existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { ZVM } from 'ifvms'
 import { game } from '../src/vm.js'
+import { explore } from './atlas.mjs'
 import { cue } from '../src/score.ts'
 
 test('every room and original exit has a live Release 119 counterpart', () => {
@@ -12,11 +13,11 @@ test('every room and original exit has a live Release 119 counterpart', () => {
     rooms.map((r) => r.id).sort((a, b) => a - b),
     g.rooms,
   )
-  const dirs = ['OUT', 'IN', 'DOWN', 'UP', 'SW', 'SE', 'NW', 'NE', 'SOUTH', 'WEST', 'EAST', 'NORTH']
+  const dirs = ['LAND', 'OUT', 'IN', 'DOWN', 'UP', 'SW', 'SE', 'NW', 'NE', 'SOUTH', 'WEST', 'EAST', 'NORTH']
   for (const r of rooms) {
     assert.equal(g.names[r.id], r.name)
     for (const e of r.exits) {
-      const p = g.prop(r.id, 20 + dirs.indexOf(e.dir))
+      const p = g.prop(r.id, 19 + dirs.indexOf(e.dir))
       assert.ok(p.length > 0)
       if (e.type === 'TO') assert.equal(p[0], rooms.find((t) => t.key === e.target)?.id)
     }
@@ -36,4 +37,17 @@ test('all paid music is pinned, unique and accounted for', () => {
   const costs = lines.filter((e) => e.status !== 'reserved' || !complete.has(e.id))
   assert.ok(costs.every((e) => ['eleven_music_v2_5', 'eleven_text_to_sound_v3'].includes(e.model)))
   assert.ok(costs.reduce((a, e) => a + e.credits, 0) <= 80000)
+})
+
+test('all 110 locations are reachable in illuminated game states through play', () => {
+  const { frames, missing } = explore()
+  assert.deepEqual(missing, [])
+  assert.equal(frames.size, 110)
+  for (const s of frames.values()) {
+    assert.equal(s.dark, false)
+    for (const exit of s.exits) if (exit.to) assert.ok(frames.has(exit.to), s.name + ' ' + exit.dir)
+  }
+  const stream = frames.get(86)
+  assert.ok(stream.boat)
+  assert.ok(stream.exits.some((e) => e.dir === 'land' && e.to === 67))
 })

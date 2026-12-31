@@ -17,7 +17,9 @@ for (const c of [
 ]) {
   g.send(c)
   let s = g.snapshot()
-  frames.set(s.name, s)
+  if (!frames.has(s.name)) frames.set(s.name, s)
+  if (s.name === 'Cellar' && !s.dark) frames.set('Cellar', s)
+  if (s.name === 'Dam' && s.lowTide) frames.set('Dam Low', s)
 }
 Math.random = random
 const browser = await chromium.launch({
@@ -42,7 +44,11 @@ try {
     window.viewer = world(document.getElementById('world'), () => {})
     viewer.quality(0.75)
   })
-  for (const name of [
+  for (const name of process.env.ROOMS?.split(',') || [
+    'West of House',
+    'Cellar',
+    'Mirror Room',
+    'Maze',
     'Kitchen',
     'Living Room',
     'The Troll Room',

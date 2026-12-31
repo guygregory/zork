@@ -95,6 +95,12 @@ try {
   await page.waitForFunction((i) => Number(document.body.dataset.serial) === i, serial)
   assert.match(await page.locator('#panel').innerText(), /Master Adventurer/i)
   assert.match(await page.locator('#score').innerText(), /350 \/ 350/)
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('#title:visible')
+  await page.getByRole('button', { name: 'New Game' }).click()
+  await page.waitForSelector('#hud:visible')
+  assert.match(await page.locator('#region').innerText(), /West of House/i)
+  assert.match(await page.locator('#score').innerText(), /Score 0/i)
   assert.deepEqual(errors, [])
   console.log('Completed through browser action menus')
 } finally {

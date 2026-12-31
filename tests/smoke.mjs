@@ -48,7 +48,15 @@ try {
   await click('New Game')
   await page.waitForSelector('#hud:visible')
   await snap('outside')
-  await item('Small mailbox', 'open mailbox')
+  await press('m')
+  await click('Field map')
+  assert.equal(await page.locator('.atlas-sheet button').count(), 1)
+  assert.equal(await page.locator('.atlas-tabs button').count(), 1)
+  await press('Escape')
+  await page.mouse.move(786, 422)
+  await page.waitForFunction(() => document.getElementById('hover').textContent.includes('mailbox'))
+  await page.mouse.click(786, 422)
+  await page.waitForFunction(() => document.getElementById('story').innerText.includes('leaflet'))
   await item('Leaflet', 'take leaflet')
   await press('Tab')
   await click('Leaflet')
@@ -57,6 +65,10 @@ try {
   await press('F5')
   await page.waitForSelector('#toast:visible')
   await move('north')
+  await press('m')
+  await click('Field map')
+  assert.equal(await page.locator('.atlas-sheet button').count(), 2)
+  await press('Escape')
   await move('east')
   await item('Kitchen window', 'open window')
   await move('in')
@@ -82,7 +94,9 @@ try {
   await page.waitForSelector('#hud:visible')
   assert.match(await page.locator('#region').innerText(), /West of House/i)
   assert.deepEqual(errors, [])
-  console.log('Passed controls, opening route, cellar darkness, quick save, restore and Continue')
+  console.log(
+    'Passed pointer selection, field map, controls, opening route, cellar darkness, quick save, restore and Continue',
+  )
 } catch (e) {
   console.error(
     errors.join('\n').slice(-1500),

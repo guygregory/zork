@@ -14,7 +14,21 @@ assert.equal(
   story.readUInt16BE(28),
 )
 const g = game(ZVM, story)
-const directions = ['OUT', 'IN', 'DOWN', 'UP', 'SW', 'SE', 'NW', 'NE', 'SOUTH', 'WEST', 'EAST', 'NORTH']
+const directions = [
+  'LAND',
+  'OUT',
+  'IN',
+  'DOWN',
+  'UP',
+  'SW',
+  'SE',
+  'NW',
+  'NE',
+  'SOUTH',
+  'WEST',
+  'EAST',
+  'NORTH',
+]
 const entries = source('1dungeon.zil')
   .toString('latin1')
   .split(/^<ROOM\s+/m)
@@ -22,13 +36,17 @@ const entries = source('1dungeon.zil')
   .map((r) => {
     const key = r.split(/\s/)[0]
     const name = r.match(/\(DESC "([^"]*)"/)[1]
-    const description = r.match(/\(LDESC\s+"([^"]*)"/)?.[1].replace(/\s+/g, ' ') || null
+    const description =
+      r
+        .match(/\(LDESC\s+"((?:\\.|[^"\\])*)"/)?.[1]
+        .replace(/\\"/g, '"')
+        .replace(/\s+/g, ' ') || null
     const exits = Array.from(r.matchAll(/^\s*\(([A-Z]+) (TO|PER) ([A-Z0-9-]+)/gm))
       .filter((a) => directions.includes(a[1]))
       .map(([, dir, type, target]) => ({ dir, type, target }))
     const candidates = g.rooms.filter(
       (id) =>
-        g.names[id] === name && exits.every((e) => g.prop(id, 20 + directions.indexOf(e.dir)).length > 0),
+        g.names[id] === name && exits.every((e) => g.prop(id, 19 + directions.indexOf(e.dir)).length > 0),
     )
     return { key, name, description, exits, candidates }
   })
@@ -42,7 +60,7 @@ for (let step = 0; step < 110; step++) {
     for (const exit of e.exits.filter((v) => v.type === 'TO')) {
       const next = byKey.get(exit.target)
       if (!next) continue
-      const dest = (id) => g.prop(id, 20 + directions.indexOf(exit.dir))[0]
+      const dest = (id) => g.prop(id, 19 + directions.indexOf(exit.dir))[0]
       e.candidates = e.candidates.filter((id) => next.candidates.includes(dest(id)))
       if (e.candidates.length === 1)
         next.candidates = next.candidates.filter((id) => dest(e.candidates[0]) === id)

@@ -94,6 +94,7 @@ const special: Record<number, string[]> = {
   84: ['read'],
   94: ['open'],
   99: ['open'],
+  100: ['examine', 'read', 'open'],
   101: ['turn'],
   108: ['raise', 'lower'],
   113: ['enter'],
@@ -126,6 +127,15 @@ export function actions(o: Item, s: State): Action[] {
     n = noun(o),
     id = o.id
   const verbs = new Set<string>()
+  if (id === 98) for (const e of s.exits) if (e.dir === 'up' || e.dir === 'down') verbs.add(e.dir)
+  if (id === 107 && [5, 238].includes(s.here)) verbs.add(s.here === 5 ? 'down' : 'up')
+  if (id === 177 || id === 88)
+    for (const e of s.exits) if (e.dir === 'up' || e.dir === 'down') verbs.add(e.dir)
+  if (id === 29 && o.open) verbs.add(s.here === 216 ? 'up' : 'down')
+  if (id === 190 && s.here === 244) verbs.add('enter barrow')
+  if (id === 231 && s.here === 31) verbs.add('down')
+  if (id === 58 && s.ropeTied && s.here === 11) verbs.add('down')
+  if (id === 208 && s.boat) verbs.add('disembark')
   if (id === 243 && o.open) verbs.add(s.here === 27 ? 'out' : 'in')
   if (id === 240 && o.open) verbs.add(s.here === 33 ? 'up' : 'down')
   if (o.take && o.parent !== 44) verbs.add('take')
@@ -141,7 +151,16 @@ export function actions(o: Item, s: State): Action[] {
   verbs.add('examine')
   if (o.container) verbs.add('look in')
   return Array.from(verbs, (v) => {
-    const direct = ['in', 'out', 'up', 'down', 'drink water', 'pour water'].includes(v)
+    const direct = [
+      'in',
+      'out',
+      'up',
+      'down',
+      'disembark',
+      'enter barrow',
+      'drink water',
+      'pour water',
+    ].includes(v)
     const command =
       v === 'attack' && s.inventory.some((i) => i.id === 227)
         ? 'attack ' + n + ' with sword'
@@ -150,10 +169,13 @@ export function actions(o: Item, s: State): Action[] {
           : v + ' ' + n
     return [
       (
-        { in: 'Climb inside', out: 'Climb outside', up: 'Climb up', down: 'Descend' } as Record<
-          string,
-          string
-        >
+        {
+          in: 'Climb inside',
+          out: 'Climb outside',
+          up: 'Climb up',
+          down: 'Descend',
+          'enter barrow': 'Enter',
+        } as Record<string, string>
       )[v] || label(v),
       command,
     ]
@@ -188,4 +210,63 @@ export function combine(o: Item, other: Item): Action[] {
     choices.push([label(v) + ' with ' + o.name, v + ' ' + b + ' with ' + a])
   choices.push(['Pour on', 'pour ' + a + ' on ' + b], ['Apply to', 'put ' + a + ' on ' + b])
   return choices
+}
+
+// Keep the grammar available without asking players to sift through 42 verbs
+// for a simple two-item interaction. Use physical properties and tool types
+// rather than matching the walkthrough to avoid spoiling solutions.
+export function pairing(a: Item, b: Item) {
+  const primary: Action[] = [],
+    other: Action[] = []
+  const weapon = [36, 165, 227, 232, 246]
+  const creature = [70, 150, 164, 199, 211]
+  const tools: Record<number, string[]> = {
+    12: ['burn', 'light', 'melt'],
+    17: ['burn', 'light'],
+    26: ['burn', 'light', 'melt'],
+    36: ['break', 'cut'],
+    96: ['unlock', 'open'],
+    109: ['inflate'],
+    114: ['turn', 'open'],
+    132: ['dig'],
+    165: ['cut'],
+    227: ['cut'],
+    232: ['cut'],
+    236: ['turn', 'break'],
+    246: ['cut'],
+  }
+  const seen = new Set<string>()
+  for (const [tool, target] of [
+    [a, b],
+    [b, a],
+  ]) {
+    for (const [name, cmd] of combine(tool, target)) {
+      if (seen.has(cmd)) continue
+      seen.add(cmd)
+      const verb = cmd.split(' ')[0]
+      const label =
+        (
+          {
+            'Put in': 'Put ' + tool.name + ' in ' + target.name,
+            Give: 'Give ' + tool.name + ' to ' + target.name,
+            'Throw at': 'Throw ' + tool.name + ' at ' + target.name,
+            'Tie to': 'Tie ' + tool.name + ' to ' + target.name,
+            'Pour on': 'Pour ' + tool.name + ' on ' + target.name,
+            'Apply to': 'Put ' + tool.name + ' on ' + target.name,
+          } as Record<string, string>
+        )[name] || name.replace(' with ', ' ' + target.name + ' with ')
+      const plausible =
+        (name === 'Put in' && tool.take && target.container) ||
+        (name === 'Apply to' && tool.take && [35, 79, 169, 250].includes(target.id)) ||
+        (name === 'Give' && tool.take && creature.includes(target.id)) ||
+        (name === 'Throw at' && tool.take && creature.includes(target.id)) ||
+        (name === 'Tie to' && tool.id === 58) ||
+        (name === 'Pour on' && [138, 186, 6].includes(tool.id)) ||
+        (verb === 'attack' && weapon.includes(tool.id) && creature.includes(target.id)) ||
+        (tools[tool.id] || []).includes(verb)
+      ;(plausible ? primary : other).push([label, cmd])
+    }
+  }
+  if (!primary.length) primary.push(...other.splice(0, 4))
+  return { primary, other }
 }

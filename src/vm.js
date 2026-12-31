@@ -39,7 +39,21 @@ export function story(ZVM, bytes) {
 
 // Release 119 object entries use 32 flag bits followed by parent, sibling,
 // child and a big-endian pointer to the short name and packed properties.
-const directions = ['out', 'in', 'down', 'up', 'sw', 'se', 'nw', 'ne', 'south', 'west', 'east', 'north']
+const directions = [
+  'land',
+  'out',
+  'in',
+  'down',
+  'up',
+  'sw',
+  'se',
+  'nw',
+  'ne',
+  'south',
+  'west',
+  'east',
+  'north',
+]
 export function game(ZVM, bytes) {
   const { v, send } = story(ZVM, bytes),
     m = v.m
@@ -94,10 +108,14 @@ export function game(ZVM, bytes) {
       visible = [...local, ...globals]
     const dark = ![obj[here - 1], ...visible, ...inventory].some((o) => o.lit)
     const exits = directions.flatMap((dir, i) => {
-      const value = prop(here, i + 20)
+      const value = prop(here, i + 19)
       if (!value.length || value.length === 2) return []
       if (here === 64 && ['sw', 'in'].includes(dir) && !flag(123)) return []
       if (here === 75 && dir === 'down' && obj[239].hidden) return []
+      if (here === 75 && dir === 'west' && !flag(103)) return []
+      if (here === 27 && dir === 'down') return []
+      if (here === 78 && dir === 'east' && !flag(103)) return []
+      if (here === 160 && dir === 'down' && obj[28].hidden) return []
       return [{ dir, to: value.length === 3 ? 0 : value[0] }]
     })
     return {
@@ -106,6 +124,11 @@ export function game(ZVM, bytes) {
       breach: flag(103),
       won: flag(123),
       rainbow: flag(124),
+      mirrorBroken: flag(51),
+      ropeTied: flag(115),
+      gateReady: flag(104),
+      gatesOpen: flag(72),
+      basketRaised: flag(137),
       name: names[here],
       inventory,
       visible: dark ? [] : visible,

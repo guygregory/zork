@@ -9,8 +9,8 @@ export function record(routes: Route[], prev: State, state: State, action: strin
     /Maze|Dead End/.test(prev.name + ' ' + state.name)
   )
     return
-  if (!routes.some((r) => r.from === prev.here && r.to === state.here && r.dir === action)) {
-    const dir = prev.exits.find((e) => e.dir === action)?.dir || 'passage'
+  const dir = prev.exits.find((e) => e.dir === action)?.dir || 'passage'
+  if (!routes.some((r) => r.from === prev.here && r.to === state.here && r.dir === dir)) {
     routes.push({ from: prev.here, to: state.here, dir })
   }
 }

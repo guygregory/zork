@@ -1160,6 +1160,11 @@
     "description": "You are on the gently flowing stream. The upstream route is too narrow to navigate, and the downstream route is invisible due to twisting walls. There is a narrow beach to land on.",
     "exits": [
       {
+        "dir": "LAND",
+        "type": "TO",
+        "target": "STREAM-VIEW"
+      },
+      {
         "dir": "DOWN",
         "type": "TO",
         "target": "RESERVOIR"
@@ -1745,7 +1750,7 @@
     "id": 120,
     "key": "DAM-LOBBY",
     "name": "Dam Lobby",
-    "description": "This room appears to have been the waiting room for groups touring the dam. There are open doorways here to the north and east marked \\",
+    "description": "This room appears to have been the waiting room for groups touring the dam. There are open doorways here to the north and east marked \"Private\", and there is a path leading south over the top of the dam.",
     "exits": [
       {
         "dir": "SOUTH",
@@ -1812,6 +1817,11 @@
         "target": "DAM-BASE"
       },
       {
+        "dir": "LAND",
+        "type": "TO",
+        "target": "DAM-BASE"
+      },
+      {
         "dir": "DOWN",
         "type": "TO",
         "target": "RIVER-2"
@@ -1841,6 +1851,11 @@
         "dir": "DOWN",
         "type": "TO",
         "target": "RIVER-4"
+      },
+      {
+        "dir": "LAND",
+        "type": "TO",
+        "target": "WHITE-CLIFFS-NORTH"
       },
       {
         "dir": "WEST",
@@ -1911,6 +1926,11 @@
     "exits": [
       {
         "dir": "EAST",
+        "type": "TO",
+        "target": "SHORE"
+      },
+      {
+        "dir": "LAND",
         "type": "TO",
         "target": "SHORE"
       }
@@ -2415,7 +2435,7 @@
     "id": 31,
     "key": "SLIDE-ROOM",
     "name": "Slide Room",
-    "description": "This is a small chamber, which appears to have been part of a coal mine. On the south wall of the chamber the letters \\",
+    "description": "This is a small chamber, which appears to have been part of a coal mine. On the south wall of the chamber the letters \"Granite Wall\" are etched in the rock. To the east is a long passage, and there is a steep metal slide twisting downward. To the north is a small opening.",
     "exits": [
       {
         "dir": "EAST",

@@ -527,3 +527,105 @@ a {
 #story[style*='opacity: 0'] {
   pointer-events: none;
 }
+#hover {
+  position: absolute;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  color: var(--paper);
+  background: #08100fef;
+  font-size: 17px;
+}
+#compass {
+  position: absolute;
+  width: min(300px, 31vw);
+  top: 2.8vh;
+  left: 50%;
+  transform: translateX(-50%);
+  mask-image: linear-gradient(90deg, transparent, #fff 19%, #fff 81%, transparent);
+  filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 4px #000);
+}
+@media (max-width: 830px) {
+  #compass {
+    display: none;
+  }
+}
+#panel button:focus-visible,
+#menu button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+#panel.atlas {
+  width: min(1010px, 95vw);
+  max-height: 94vh;
+  padding: 24px 32px;
+}
+.atlas-tabs,
+.atlas-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  font-size: 17px;
+}
+.atlas-tabs button,
+.atlas-info button {
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+  color: var(--gold);
+}
+.atlas-tabs button[aria-pressed='true'],
+.atlas-info button:hover,
+.atlas-tabs button:hover {
+  background: #b58b4336;
+  color: var(--paper);
+}
+.atlas-sheet {
+  width: 100%;
+  position: relative;
+  margin: 14px 0;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 35px, #e2be7e09 35px 36px),
+    repeating-linear-gradient(90deg, transparent 0 35px, #e2be7e09 35px 36px),
+    radial-gradient(ellipse, #21352e, #08110f 94%);
+  border: 1px solid #b5945f5e;
+  outline: 1px solid #a3865b42;
+  outline-offset: -6px;
+}
+.atlas-sheet canvas {
+  width: 100%;
+  display: block;
+}
+.atlas-sheet button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  max-width: 14%;
+  font-size: clamp(12px, 1.6vw, 17px);
+  padding: 3px 8px;
+  background: #11201d;
+  border: 1px solid #7b7052;
+  line-height: 1.06;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.atlas-sheet button:hover,
+.atlas-sheet .chosen {
+  background: #373322;
+  border-color: #e2ba72;
+}
+.atlas-sheet button[aria-current] {
+  color: #15190e;
+  background: #e8ca8c;
+  border-color: #f8dea2;
+  box-shadow: 0 0 19px #e7bf6647;
+}
+.atlas-info b {
+  font: 500 16px Cinzel;
+  color: var(--gold);
+  font-variant: small-caps;
+}
+.atlas-info span {
+  white-space: pre-wrap;
+  line-height: 1.15;
+  text-align: center;
+}

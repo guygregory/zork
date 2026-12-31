@@ -27,7 +27,11 @@ export function indirect(scene: T.Scene, template: number, refresh: () => void) 
           '#include <project_vertex>',
           `
     #include <project_vertex>
-    roomPoint=(modelMatrix*vec4(transformed,1.0)).xyz;
+    vec4 surfacePoint = vec4(transformed,1.0);
+    #ifdef USE_INSTANCING
+      surfacePoint = instanceMatrix * surfacePoint;
+    #endif
+    roomPoint=(modelMatrix*surfacePoint).xyz;
    `,
         )
       shader.fragmentShader =

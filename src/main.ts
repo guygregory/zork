@@ -1,10 +1,12 @@
+import { version } from '../package.json'
+import { drawAtlas } from './atlas'
 import { sketch, record, type Route } from './map'
 import * as fx from './sound'
 import { cue } from './score'
 import './style.css'
 import { get, set, getMany } from 'idb-keyval'
 import type { State, Item, world } from './world'
-import { actions, combine, label, type Action } from './actions'
+import { actions, label, noun, pairing, type Action } from './actions'
 const $ = (id: string) => document.getElementById(id)!
 const panel = $('panel'),
   shade = $('shade'),
@@ -13,6 +15,14 @@ const panel = $('panel'),
   title = $('title')
 const base = new URL('./', location.href).href
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
+$('version').textContent = '3D Edition v' + version
+function preferences() {
+  try {
+    return JSON.parse(localStorage.getItem('options') || '{}') || {}
+  } catch {
+    return {}
+  }
+}
 const config = {
   fov: 65,
   captions: 100,
@@ -22,9 +32,10 @@ const config = {
   ambience: 55,
   mute: false,
   bob: false,
+  hdr: null,
   sensitivity: 52,
   resolution: 1.25,
-  ...JSON.parse(localStorage.getItem('options') || '{}'),
+  ...preferences(),
 }
 let render: ReturnType<typeof world>,
   s: State,
@@ -39,11 +50,19 @@ let render: ReturnType<typeof world>,
   point: number | string = 0,
   fade = 0,
   timer = 0,
-  opening = false
+  opening = false,
+  defaultHdr = true,
+  finished = false
 let restored: any = null,
   routes: Route[] = []
 const paused = () => !shade.hidden || !playing
-const configSave = () => localStorage.setItem('options', JSON.stringify(config))
+const configSave = () => {
+  try {
+    localStorage.setItem('options', JSON.stringify(config))
+  } catch {
+    toast('Settings can only be kept for this session.')
+  }
+}
 function el(tag: string, parent: HTMLElement, value = '', cls = '') {
   const x = document.createElement(tag)
   parent.append(x)
@@ -163,17 +182,25 @@ for (let i = 0; i < 53; i++) {
     's'
 }
 function modal(name: string, back: () => void = close) {
+  $('hover').hidden = true
   if (document.pointerLockElement) document.exitPointerLock()
   render?.activate(false)
   shade.hidden = false
   panel.replaceChildren()
+  panel.classList.remove('atlas')
   const x = button(panel, '×', back)
   x.id = 'close'
   x.setAttribute('aria-label', 'Close')
   el('h2', panel, name).id = 'heading'
   panel.scrollTop = 0
+  x.hidden = opening
+  panel.focus({ preventScroll: true })
 }
 function close() {
+  if (finished && playing) {
+    home()
+    return
+  }
   if (panel.querySelector('#heading')?.textContent === 'Credits') play(playing ? cue(s, '') : 'empire')
   shade.hidden = true
   panel.replaceChildren()
@@ -291,6 +318,18 @@ function settings() {
       if (key === 'resolution') render?.quality(config.resolution)
     }
   }
+  if (!render || render.processing.supported) {
+    row(
+      'HDR lighting',
+      () => {
+        config.hdr = config.hdr === null ? true : config.hdr === true ? false : null
+        render?.processing.configure(config.hdr ?? defaultHdr)
+        configSave()
+        settings()
+      },
+      config.hdr === null ? 'Auto' : config.hdr ? 'On' : 'Off',
+    )
+  }
   row(
     'Camera sway',
     () => {
@@ -306,17 +345,22 @@ function settings() {
 }
 function controls() {
   modal('Controls')
+  const binding = (key: string) => keyName(config.keys[key] || key)
+  const keysFor = (...keys: string[]) => keys.map(binding).join(' · ')
   for (const [name, keys] of [
-    ['Move · Run · Crouch', 'WASD · Shift · Ctrl'],
+    [
+      'Move · Run · Crouch',
+      ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(binding).join('') + ' · ' + keysFor('ShiftLeft', 'ControlLeft'),
+    ],
     ['Look around', 'Drag mouse or arrows'],
     ['Capture / release mouse', 'Double click · Esc'],
-    ['Primary action · Other actions', 'E · Hold E'],
-    ['Select · Examine', 'Click · Right click'],
-    ['Nearby objects', 'R'],
-    ['Inventory · Lamp', 'Tab · F'],
-    ['Travel · Climb', 'M · Space'],
-    ['Speech and gestures · Wait', 'V · T'],
-    ['Journal · Pause', 'J · Esc'],
+    ['Primary action · Other actions', binding('KeyE') + ' · Hold ' + binding('KeyE')],
+    ['Select · Other actions', 'Click · Right click'],
+    ['Nearby objects', binding('KeyR')],
+    ['Inventory · Lamp', keysFor('Tab', 'KeyF')],
+    ['Travel', binding('KeyM') + ' · Space'],
+    ['Speech and gestures · Wait', keysFor('KeyV', 'KeyT')],
+    ['Journal · Pause', binding('KeyJ') + ' · Esc'],
     ['Quick save · Quick load', 'F5 · F9'],
   ]) {
     el('small', el('div', panel, name, 'row'), keys)
@@ -324,7 +368,9 @@ function controls() {
   el(
     'p',
     panel,
-    'Aim at an object and press E, or open Nearby to browse everything in reach. Follow a compass marker and select it to travel. Walking inside a room costs no turns.',
+    'Aim at an object and press ' +
+      binding('KeyE') +
+      ', or open Nearby to browse everything in reach. Select a compass marker to travel. The gold diamonds on the compass mark directions you can try. Walking inside a room costs no turns.',
   )
 }
 function credits() {
@@ -339,6 +385,10 @@ function credits() {
     panel,
     'Built with Three.js, ifvms.js and Poly Haven materials. Original score generated with ElevenLabs Music v2.5. Title art generated with OpenAI.',
   )
+  const release = el('a', panel, '3D Edition v' + version + ' · Release notes') as HTMLAnchorElement
+  release.href = 'https://github.com/guygregory/zork/releases/tag/v' + version
+  release.target = '_blank'
+  release.rel = 'noopener'
   const r = section('Licence notices')
   for (const [title, path] of [
     ['Zork I · MIT', 'LICENSE.txt'],
@@ -363,6 +413,7 @@ function highlight(i: number) {
 }
 async function home() {
   playing = false
+  finished = false
   fx.halt()
   close()
   render?.activate(false)
@@ -414,7 +465,9 @@ async function save(slot: string, loud = true) {
 async function slots(write: boolean) {
   modal(write ? 'Save game' : 'Load game')
   const keys = ['auto', 'quick', ...Array.from({ length: 10 }, (_, i) => 'Slot ' + (i + 1))]
+  const anchor = panel.firstChild
   const files = await getMany(keys).catch(() => [])
+  if (panel.firstChild !== anchor) return
   for (const [i, key] of keys.entries()) {
     if (write && i < 2) continue
     const f = files[i]
@@ -459,9 +512,24 @@ function importGame() {
         !Array.isArray(d.save.ram) ||
         d.save.ram.length > 100000 ||
         !Array.isArray(d.save.input.buffer) ||
+        !Array.isArray(d.pose) ||
+        d.pose.length !== 4 ||
         !d.pose.every(Number.isFinite) ||
+        Math.abs(d.pose[0]) > 8 ||
+        Math.abs(d.pose[1]) > 8 ||
         !Array.isArray(d.history) ||
-        !Array.isArray(d.edges)
+        !d.history.every((v: unknown) => typeof v === 'string') ||
+        !Array.isArray(d.edges) ||
+        !d.edges.every((v: unknown) => typeof v === 'string') ||
+        !d.visited ||
+        typeof d.visited !== 'object' ||
+        (d.routes !== undefined &&
+          (!Array.isArray(d.routes) ||
+            !d.routes.every(
+              (r: Route) =>
+                r && Number.isInteger(r.from) && Number.isInteger(r.to) && typeof r.dir === 'string',
+            ))) ||
+        !d.save.ram.every((v: number) => Number.isInteger(v) && v >= 0 && v <= 255)
       )
         throw Error()
       await start(d)
@@ -484,10 +552,11 @@ function pause() {
   })
 }
 function fail(e: string) {
+  finished = true
   busy = false
   opening = false
   console.error(e)
-  modal('The adventure stopped')
+  modal('The adventure stopped', home)
   el('p', panel, e)
   row('Load a save', () => slots(false))
   row('Title screen', home)
@@ -502,6 +571,8 @@ async function start(f?: any) {
     if (!render) {
       const { world } = await import('./world')
       render = world($('world'), target)
+      defaultHdr = render.processing.active
+      render.processing.configure(config.hdr ?? defaultHdr)
       render.quality(config.resolution)
       render.fieldOfView(config.fov)
       render.setBob(config.bob ? 0.035 : 0)
@@ -521,7 +592,7 @@ async function start(f?: any) {
   }
 }
 function send(cmd: string) {
-  if (busy || !cmd) return
+  if (busy || finished || !cmd) return
   pending = cmd
   busy = true
   render.activate(false)
@@ -531,7 +602,8 @@ function send(cmd: string) {
 worker.onerror = (e) => fail(e.message)
 worker.onmessage = ({ data }) => {
   if (data.error) {
-    fail(data.error + ' ' + data.stack)
+    console.error(data.stack)
+    fail(data.error)
     return
   }
   const prev = opening ? null : s
@@ -544,23 +616,25 @@ worker.onmessage = ({ data }) => {
     s.name
   if (!restored) history.push([s.moves + ' · ' + s.name, message].join('\n'))
   if (prev) record(routes, prev, s, pending)
-  if (prev && prev.here !== s.here && !prev.dark && !s.dark) {
+  if (prev && prev.here !== s.here && !prev.dark && !s.dark && !/Maze|Dead End/.test(prev.name + s.name)) {
     const e = prev.name + ' → ' + s.name
     if (!edges.includes(e)) edges.push(e)
   }
   if (!s.dark) visited[s.here] = s.name
   try {
-    render.build(s, restored?.pose)
+    render.build(s, restored?.pose, opening)
   } catch (e) {
     fail(String(e))
     return
   }
   restored = null
   opening = false
+  finished = false
   playing = true
   title.hidden = true
   hud.hidden = false
   close()
+  $('hover').hidden = true
   $('region').textContent = s.dark ? 'Darkness' : s.name
   $('score').textContent = 'Score ' + s.score + ' / 350     ·     Moves ' + s.moves
   $('story').textContent = message
@@ -576,7 +650,8 @@ worker.onmessage = ({ data }) => {
   document.body.dataset.turn = String(s.moves)
   document.body.dataset.serial = String(Number(document.body.dataset.serial || 0) + 1)
   if (/restart, restore|restart[\s\S]*quit/i.test(message) || s.quit) {
-    modal(s.score === 350 ? 'Master Adventurer' : 'Journey’s end')
+    finished = true
+    modal(s.score === 350 ? 'Master Adventurer' : 'Journey’s end', home)
     el('p', panel, message)
     row('Load game', () => slots(false))
     row('New game', () => start())
@@ -586,11 +661,27 @@ worker.onmessage = ({ data }) => {
     if (message.length > 540 || /\?\s*$/.test(message)) {
       modal(s.dark ? 'Darkness' : s.name)
       el('p', panel, message)
-      if (message.trim().endsWith('?'))
-        commands(section('Respond'), [
-          ['Yes', 'yes'],
-          ['No', 'no'],
-        ])
+      if (message.trim().endsWith('?')) {
+        if (/(which|what|whom|who) [^?]*\?\s*$/i.test(message)) {
+          const choices = [...s.inventory, ...s.visible]
+          const seen = new Set<string>()
+          const available = choices.filter((o) => {
+            const key = noun(o)
+            if (seen.has(key)) return false
+            seen.add(key)
+            return true
+          })
+          if (available.length)
+            commands(
+              section('Choose an object'),
+              available.map((o) => [label(o.name), noun(o)]),
+            )
+        } else
+          commands(section('Respond'), [
+            ['Yes', 'yes'],
+            ['No', 'no'],
+          ])
+      }
       row('Continue', close)
     }
   }
@@ -613,8 +704,13 @@ function inspect(o: Item) {
     items(section('Use with'), choices, (t) => {
       modal(label(o.name) + ' + ' + t.name, () => inspect(o))
       const [a, b] = s.inventory.includes(o) ? [o, t] : [t, o]
-      commands(section('Combine'), combine(a, b))
-      commands(section('Reverse'), combine(b, a))
+      const options = pairing(a, b)
+      commands(section('Actions'), options.primary)
+      if (options.other.length) {
+        const details = el('details', panel)
+        el('summary', details, 'Other actions')
+        commands(el('div', details, '', 'choices'), options.other)
+      }
     })
   const verbs =
     'move search shake push pull turn touch rub climb cross enter wave ring wind throw untie light extinguish burn break kick smell listen-to eat drink squeeze wear lower raise board inflate deflate unlock lock look-under look-behind'.split(
@@ -711,6 +807,16 @@ function travel() {
       ['Launch', 'launch'],
       ['Leave boat', 'disembark'],
     ])
+  if (s.boat && !s.exits.some((e) => e.dir === 'land')) commands(choice, [['Land', 'land']])
+  if (!s.dark && !/Maze|Dead End/.test(s.name))
+    row(
+      'Field map',
+      () => {
+        modal('Field map', travel)
+        drawAtlas(panel, s, visited, routes, send)
+      },
+      Object.keys(visited).length + ' locations',
+    )
   sketch(panel, s, visited, routes, send)
   const details = el('details', panel)
   el('summary', details, 'All directions')
@@ -754,19 +860,41 @@ function use(alt = false) {
 }
 function bindMouse() {
   const c = render.canvas
+  const hover = $('hover')
   let drag = false,
     movement = 0
   c.onpointerdown = (e) => {
     if (paused()) return
+    hover.hidden = true
     drag = true
     movement = 0
     c.setPointerCapture(e.pointerId)
   }
+  c.onpointerleave = () => {
+    hover.hidden = true
+  }
+  c.onpointercancel = () => {
+    drag = false
+    hover.hidden = true
+  }
   c.onpointermove = (e) => {
-    if (!paused() && (drag || document.pointerLockElement)) {
+    if (paused() || busy) return
+    if (drag || document.pointerLockElement) {
+      hover.hidden = true
       movement += Math.abs(e.movementX) + Math.abs(e.movementY)
       const m = config.sensitivity * 0.000055
       render.turn(e.movementX * m, e.movementY * m)
+    } else {
+      const id = render.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
+      const o = s.visible.find((o) => o.id === id)
+      const text = o ? actions(o, s)[0][0] + ' · ' + o.name : typeof id === 'string' ? 'Go ' + id : ''
+      hover.hidden = !text || Math.hypot(e.clientX - innerWidth * 0.5, e.clientY - innerHeight * 0.5) < 45
+      c.style.cursor = text ? 'pointer' : 'grab'
+      if (!hover.hidden) {
+        hover.textContent = text
+        hover.style.left = Math.max(6, Math.min(e.clientX + 14, innerWidth - hover.offsetWidth - 8)) + 'px'
+        hover.style.top = Math.min(e.clientY + 18, innerHeight - hover.offsetHeight - 12) + 'px'
+      }
     }
   }
   c.onpointerup = (e) => {
@@ -790,7 +918,9 @@ for (const [key, t, fn] of [
   ['J', 'Journal', journal],
   ['Esc', 'Menu', pause],
 ] as const) {
-  const b = button($('tools'), t, fn)
+  const b = button($('tools'), t, () => {
+    if (!busy && !finished) fn()
+  })
   const k = el('kbd', b, key)
   k.dataset.key = key.length === 1 ? 'Key' + key : key
   b.prepend(k)
@@ -803,12 +933,24 @@ refreshKeys()
 let held = 0
 window.onkeydown = (e) => {
   if (e.key === 'Escape') {
-    if (opening) return
+    if (opening || busy) return
     if (!shade.hidden) close()
     else if (playing) pause()
     return
   }
-  if (!shade.hidden) return
+  if (!shade.hidden) {
+    if (e.code === 'Tab') {
+      const choices = Array.from(
+        panel.querySelectorAll<HTMLElement>('button:not(:disabled),a,input,summary'),
+      ).filter((e) => e.getClientRects().length)
+      const i = choices.indexOf(document.activeElement as HTMLElement)
+      if (i === -1 || (e.shiftKey ? i === 0 : i === choices.length - 1)) {
+        e.preventDefault()
+        choices[e.shiftKey ? choices.length - 1 : 0]?.focus()
+      }
+    }
+    return
+  }
   if (!playing) {
     if (e.key === 'Enter' && (e.target as Element)?.closest?.('#top')) return
     if (['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) {
@@ -819,6 +961,8 @@ window.onkeydown = (e) => {
     }
     return
   }
+  if (busy || finished) return
+  $('hover').hidden = true
   const code = originalKey(e.code)
   if (['F5', 'F9', 'Tab', 'Space', 'ControlLeft'].includes(code) || e.code === 'Tab') e.preventDefault()
   if (e.repeat) return
@@ -835,7 +979,7 @@ window.onkeydown = (e) => {
     Space: travel,
     F5: () => save('quick'),
     F9: async () => {
-      const f = await get('quick')
+      const f = await get('quick').catch(() => null)
       if (f) start(f)
       else toast('No quick save yet.')
     },

@@ -8,8 +8,12 @@ onmessage = async ({ data }) => {
         import(/* @vite-ignore */ base + 'zvm.js'),
         fetch(base + 'zork.z3'),
       ])
+      if (!res.ok) throw new Error('The story could not load. Please refresh and try again.')
       engine = self.ZVM
-      bytes = new Uint8Array(await res.arrayBuffer())
+      const loaded = new Uint8Array(await res.arrayBuffer())
+      if (loaded[0] !== 3 || loaded[3] !== 119 || loaded.length < 84000)
+        throw new Error('This edition requires the Release 119 story.')
+      bytes = loaded
     }
     if (!vm || data.start) {
       vm = game(engine, bytes.slice())

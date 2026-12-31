@@ -1,3 +1,4 @@
+import { waterfall, spectrum } from './cascade'
 import * as T from 'three'
 import type { State } from './world'
 
@@ -116,7 +117,7 @@ export function landmarks(k: any, s: State) {
         ).rotation.y = random()
     }
   }
-  if ([178, 120, 224, 111, 89].includes(s.here)) {
+  if ([178, 224, 89].includes(s.here)) {
     for (let side of [-1, 1]) {
       const g = group(scene, side * 3.7, 0, -4)
       for (let j = 0; j < 4; j++) {
@@ -161,7 +162,7 @@ export function landmarks(k: any, s: State) {
         )
       light(sign * 3.18, 2, -3.4, 0xff6d23, 12)
     }
-    if (s.here === 11) railing(0, -2, 5)
+
     if (s.here === 38 || s.here === 13) {
       for (let i = 0; i < 60; i++)
         mesh(scene, rock, stone, random() * 8 - 4, random() * 0.6, -3.5 - random() * 1.5, 0.25, 0.29, 0.3)
@@ -176,8 +177,9 @@ export function landmarks(k: any, s: State) {
     for (let x of [-0.74, 0.74]) box(scene, iron, x, 0.095, 0, 0.073, 0.11, 11.6)
     for (let i = 0; i < 15; i++) box(scene, timber, 0, 0.036, i * 0.79 - 5.5, 1.94, 0.086, 0.19)
     if (s.name.includes('Ladder')) {
-      for (let x of [-0.42, 0.42]) box(scene, timber, x, 2, -4.7, 0.11, 4.2, 0.12)
-      for (let i = 0; i < 12; i++) box(scene, timber, 0, 0.3 + i * 0.34, -4.7, 0.9, 0.075, 0.09)
+      const ladder = group(scene, 0, 0, 0, 88)
+      for (let x of [-0.42, 0.42]) box(ladder, timber, x, 2, -4.7, 0.11, 4.2, 0.12)
+      for (let i = 0; i < 12; i++) box(ladder, timber, 0, 0.3 + i * 0.34, -4.7, 0.9, 0.075, 0.09)
     }
   }
   if (/Reservoir|Stream|Dam|Shore|River|Beach|Falls|Rainbow|Canyon/.test(s.name)) {
@@ -187,13 +189,17 @@ export function landmarks(k: any, s: State) {
       mesh(scene, orb, mat(0x9c5924), 0, 0.4, 1.6, 2.52, 0.42, 0.62)
       box(scene, timber, 0, 0.21, 3.74, 2.18, 0.13, 4.1)
     }
-    if (/Falls|Rainbow|Canyon|River/.test(s.name)) {
+    if (![21, 22, 74, 202].includes(s.here) && /Falls|Rainbow|Canyon|River|White Cliffs/.test(s.name)) {
       for (let j = 0; j < 56; j++) {
         const x = (j % 2 ? 1 : -1) * (6 + random() * 5)
+        if (/White Cliffs/.test(s.name) && x > 0) continue
         mesh(
           scene,
           rock,
-          mat(0x92775d, 'rock_face_03'),
+          mat(
+            /White Cliffs/.test(s.name) || (/River/.test(s.name) && x > 0) ? 0xe6dcc8 : 0x92775d,
+            'rock_face_03',
+          ),
           x,
           random() * 5,
           -12 + random() * 24,
@@ -203,30 +209,29 @@ export function landmarks(k: any, s: State) {
         ).rotation.y = random()
       }
       if (/Falls|Rainbow/.test(s.name)) {
-        for (let i = 0; i < 7; i++) {
-          const a = new T.Mesh(
-            new T.TorusGeometry(5.8 - i * 0.155, 0.091, 8, 96, Math.PI),
-            new T.MeshBasicMaterial({
-              color: new T.Color().setHSL(i * 0.118, 0.81, 0.62),
-              transparent: true,
-              opacity: s.rainbow ? 0.94 : 0.44,
-            }),
-          )
-          a.position.set(0, 0.1, -7)
-          scene.add(a)
+        const wall = mat(0x746956, 'rock_face_03', 2)
+        for (let j = -6; j <= 6; j++) {
+          const h = 10.1 + Math.sin(j * 2) * 0.46 + random() * 0.63
+          mesh(scene, rock, wall, j * 1.6, 1.3, -12.4, 3.9, h, 4.3).rotation.y = random() * 1.7
         }
-        for (let i = 0; i < 60; i++)
-          mesh(
-            scene,
-            orb,
-            mat(i % 2 ? 0xaccfdb : 0xdbe9df),
-            random() * 7 - 3.5,
-            1.65,
-            -9 + random(),
-            0.5,
-            6 + random() * 1.4,
-            0.44,
-          )
+        for (let sign of [-1, 1]) {
+          for (let i = 0; i < 15; i++) {
+            const b = mesh(
+              scene,
+              rock,
+              mat(0x8b795d, 'rock_face_03'),
+              sign * (3.6 + random() * 1.8),
+              0.05,
+              -9.8 + random() * 9,
+              0.7 + random(),
+              0.8 + random(),
+              1.65,
+            )
+            b.rotation.z = random() * 1.5
+          }
+        }
+        scene.add(waterfall(0, -0.16, -10.87, 7.8, 7.23))
+        scene.add(spectrum(s.rainbow, s.here === 202))
       }
     }
   }
