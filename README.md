@@ -49,7 +49,7 @@ npm run dev
 
 | Command | Purpose |
 | --- | --- |
-| `npm run check` | Type check, verify rooms, test persistence, audit audio, reach every room and complete the 350-point story test |
+| `npm run check` | Type check, verify rooms, test persistence, audit audio, reach every room, complete the 350-point story test and rehearse a release offline on Unix |
 | `npm run catalogue` | Rebuild rooms.json from the supplied ZIP with unzip |
 | `npm run bake` | Trace three bounces of indirect light for the house, cavern and temple room shells using g++, OpenMP and ImageMagick |
 | `npm run build` | Build dist for local preview |
@@ -74,8 +74,12 @@ Each release commit must include the version in package.json and package-lock.js
 
 1. Run `npm run publish:pages`, `npm run build`, `npm run test:browser` and `npm run test:world`. Preview the release notes with `npm run release:notes`.
 2. Commit the changes to main and push. Verify the GitHub Pages deployment for that commit and run `URL=https://zork.guygregory.com/ npm run smoke`.
-3. Run `npm run release` using an authenticated GitHub CLI with permission to create releases. The command checks that the working tree is clean and HEAD matches the remote main commit. It publishes the matching version tag, release notes, changelog, web ZIP and SHA-256 checksum.
-4. Verify the tag, public release, attachments and checksums. Use a fresh version number for subsequent releases. Never move an existing tag to another commit.
+3. Run `npm run release` using an authenticated GitHub CLI with permission to create releases. The command checks that the working tree is clean and HEAD matches the remote main commit. It publishes and verifies the matching version tag, player-facing notes and links to the versioned changelog and game download.
+4. Use `npm run release:verify` to check the public notes, tag and published files. Verify the ZIP contents and any separate attachments. Use a fresh version number for subsequent releases. Never move an existing tag to another commit.
+
+The offline test uses a temporary Git repository and a simulated GitHub CLI. It checks that an unpushed commit and duplicate version are refused, the changelog matches the release, and an upload failure leaves the release intact.
+
+The GitHub source ZIP always contains the built game in `docs/`. The command also tries to attach a smaller web ZIP, a SHA-256 checksum and the full changelog. If GitHub denies uploads, the public release, download and changelog links stay available. Use `npm run release:bundle` at the release commit to prepare the separate files locally without publishing. The script prints their location.
 
 The web ZIP can be served from any static HTTP server. For a local copy, extract it and run `python3 -m http.server 8080 --bind 127.0.0.1` from the extracted directory. Visit [localhost](http://127.0.0.1:8080/). The worker and story require HTTP. Transfer saves through Export and Import if switching origins.
 

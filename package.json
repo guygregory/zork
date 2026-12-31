@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "description": "An independent first-person browser adaptation of Zork I, powered by the original Release 119 story.",
   "scripts": {
-    "test": "node --test tests/story.mjs tests/solution.mjs tests/coverage.mjs",
+    "test": "node --test tests/story.mjs tests/solution.mjs tests/coverage.mjs tests/release.mjs",
     "build": "vite build",
     "dev": "vite",
     "check": "tsc && npm test",
@@ -16,7 +16,9 @@
     "test:world": "node tests/world.mjs",
     "release:notes": "node tools/release.mjs",
     "release": "node tools/release.mjs --publish",
-    "test:storage": "node tests/storage.mjs"
+    "test:storage": "node tests/storage.mjs",
+    "release:verify": "node tools/release.mjs --verify",
+    "release:bundle": "node tools/release.mjs --bundle"
   },
   "repository": {
     "type": "git",
