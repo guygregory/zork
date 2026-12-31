@@ -1,0 +1,2437 @@
+[
+  {
+    "id": 64,
+    "key": "WEST-OF-HOUSE",
+    "name": "West of House",
+    "description": null,
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "NORTH-OF-HOUSE"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "SOUTH-OF-HOUSE"
+      },
+      {
+        "dir": "NE",
+        "type": "TO",
+        "target": "NORTH-OF-HOUSE"
+      },
+      {
+        "dir": "SE",
+        "type": "TO",
+        "target": "SOUTH-OF-HOUSE"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "FOREST-1"
+      },
+      {
+        "dir": "SW",
+        "type": "TO",
+        "target": "STONE-BARROW"
+      },
+      {
+        "dir": "IN",
+        "type": "TO",
+        "target": "STONE-BARROW"
+      }
+    ]
+  },
+  {
+    "id": 244,
+    "key": "STONE-BARROW",
+    "name": "Stone Barrow",
+    "description": "You are standing in front of a massive barrow of stone. In the east face is a huge stone door which is open. You cannot see into the dark of the tomb.",
+    "exits": [
+      {
+        "dir": "NE",
+        "type": "TO",
+        "target": "WEST-OF-HOUSE"
+      }
+    ]
+  },
+  {
+    "id": 137,
+    "key": "NORTH-OF-HOUSE",
+    "name": "North of House",
+    "description": "You are facing the north side of a white house. There is no door here, and all the windows are boarded up. To the north a narrow path winds through the trees.",
+    "exits": [
+      {
+        "dir": "SW",
+        "type": "TO",
+        "target": "WEST-OF-HOUSE"
+      },
+      {
+        "dir": "SE",
+        "type": "TO",
+        "target": "EAST-OF-HOUSE"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "WEST-OF-HOUSE"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "EAST-OF-HOUSE"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "PATH"
+      }
+    ]
+  },
+  {
+    "id": 209,
+    "key": "SOUTH-OF-HOUSE",
+    "name": "South of House",
+    "description": "You are facing the south side of a white house. There is no door here, and all the windows are boarded.",
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "WEST-OF-HOUSE"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "EAST-OF-HOUSE"
+      },
+      {
+        "dir": "NE",
+        "type": "TO",
+        "target": "EAST-OF-HOUSE"
+      },
+      {
+        "dir": "NW",
+        "type": "TO",
+        "target": "WEST-OF-HOUSE"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "FOREST-3"
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "key": "EAST-OF-HOUSE",
+    "name": "Behind House",
+    "description": null,
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "NORTH-OF-HOUSE"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "SOUTH-OF-HOUSE"
+      },
+      {
+        "dir": "SW",
+        "type": "TO",
+        "target": "SOUTH-OF-HOUSE"
+      },
+      {
+        "dir": "NW",
+        "type": "TO",
+        "target": "NORTH-OF-HOUSE"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "CLEARING"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "KITCHEN"
+      },
+      {
+        "dir": "IN",
+        "type": "TO",
+        "target": "KITCHEN"
+      }
+    ]
+  },
+  {
+    "id": 87,
+    "key": "FOREST-1",
+    "name": "Forest",
+    "description": "This is a forest, with trees in all directions. To the east, there appears to be sunlight.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "GRATING-CLEARING"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "PATH"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "FOREST-3"
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "key": "FOREST-2",
+    "name": "Forest",
+    "description": "This is a dimly lit forest, with large trees all around.",
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "MOUNTAINS"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "CLEARING"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "PATH"
+      }
+    ]
+  },
+  {
+    "id": 167,
+    "key": "MOUNTAINS",
+    "name": "Forest",
+    "description": "The forest thins out, revealing impassable mountains.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "FOREST-2"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "FOREST-2"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "FOREST-2"
+      }
+    ]
+  },
+  {
+    "id": 221,
+    "key": "FOREST-3",
+    "name": "Forest",
+    "description": "This is a dimly lit forest, with large trees all around.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "CLEARING"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "FOREST-1"
+      },
+      {
+        "dir": "NW",
+        "type": "TO",
+        "target": "SOUTH-OF-HOUSE"
+      }
+    ]
+  },
+  {
+    "id": 238,
+    "key": "PATH",
+    "name": "Forest Path",
+    "description": "This is a path winding through a dimly lit forest. The path heads north-south here. One particularly large tree with some low branches stands at the edge of the path.",
+    "exits": [
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "UP-A-TREE"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "GRATING-CLEARING"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "FOREST-2"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "NORTH-OF-HOUSE"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "FOREST-1"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "key": "UP-A-TREE",
+    "name": "Up a Tree",
+    "description": null,
+    "exits": [
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "PATH"
+      }
+    ]
+  },
+  {
+    "id": 160,
+    "key": "GRATING-CLEARING",
+    "name": "Clearing",
+    "description": null,
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "FOREST-2"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "FOREST-1"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "PATH"
+      },
+      {
+        "dir": "DOWN",
+        "type": "PER",
+        "target": "GRATING-EXIT"
+      }
+    ]
+  },
+  {
+    "id": 128,
+    "key": "CLEARING",
+    "name": "Clearing",
+    "description": "You are in a small clearing in a well marked forest path that extends to the east and west.",
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "CANYON-VIEW"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "FOREST-2"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "FOREST-3"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "EAST-OF-HOUSE"
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "key": "KITCHEN",
+    "name": "Kitchen",
+    "description": null,
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "EAST-OF-HOUSE"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "LIVING-ROOM"
+      },
+      {
+        "dir": "OUT",
+        "type": "TO",
+        "target": "EAST-OF-HOUSE"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "ATTIC"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "STUDIO"
+      }
+    ]
+  },
+  {
+    "id": 187,
+    "key": "ATTIC",
+    "name": "Attic",
+    "description": "This is the attic. The only exit is a stairway leading down.",
+    "exits": [
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "KITCHEN"
+      }
+    ]
+  },
+  {
+    "id": 75,
+    "key": "LIVING-ROOM",
+    "name": "Living Room",
+    "description": null,
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "KITCHEN"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "STRANGE-PASSAGE"
+      },
+      {
+        "dir": "DOWN",
+        "type": "PER",
+        "target": "TRAP-DOOR-EXIT"
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "key": "CELLAR",
+    "name": "Cellar",
+    "description": null,
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "TROLL-ROOM"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "EAST-OF-CHASM"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "LIVING-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 127,
+    "key": "TROLL-ROOM",
+    "name": "The Troll Room",
+    "description": "This is a small room with passages to the east and south and a forbidding hole leading west. Bloodstains and deep scratches (perhaps made by an axe) mar the walls.",
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "CELLAR"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "EW-PASSAGE"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MAZE-1"
+      }
+    ]
+  },
+  {
+    "id": 247,
+    "key": "EAST-OF-CHASM",
+    "name": "East of Chasm",
+    "description": "You are on the east edge of a chasm, the bottom of which cannot be seen. A narrow passage goes north, and the path you are on continues to the east.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "CELLAR"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "GALLERY"
+      }
+    ]
+  },
+  {
+    "id": 122,
+    "key": "GALLERY",
+    "name": "Gallery",
+    "description": "This is an art gallery. Most of the paintings have been stolen by vandals with exceptional taste. The vandals left through either the north or west exits.",
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "EAST-OF-CHASM"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "STUDIO"
+      }
+    ]
+  },
+  {
+    "id": 220,
+    "key": "STUDIO",
+    "name": "Studio",
+    "description": "This appears to have been an artist's studio. The walls and floors are splattered with paints of 69 different colors. Strangely enough, nothing of value is hanging here. At the south end of the room is an open door (also covered with paint). A dark and narrow chimney leads up from a fireplace; although you might be able to get up it, it seems unlikely you could get back down.",
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "GALLERY"
+      },
+      {
+        "dir": "UP",
+        "type": "PER",
+        "target": "UP-CHIMNEY-FUNCTION"
+      }
+    ]
+  },
+  {
+    "id": 104,
+    "key": "MAZE-1",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "TROLL-ROOM"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MAZE-1"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MAZE-2"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MAZE-4"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "key": "MAZE-2",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MAZE-1"
+      },
+      {
+        "dir": "DOWN",
+        "type": "PER",
+        "target": "MAZE-DIODES"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "MAZE-3"
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "key": "MAZE-3",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MAZE-2"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MAZE-4"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "MAZE-5"
+      }
+    ]
+  },
+  {
+    "id": 193,
+    "key": "MAZE-4",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MAZE-3"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MAZE-1"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "DEAD-END-1"
+      }
+    ]
+  },
+  {
+    "id": 147,
+    "key": "DEAD-END-1",
+    "name": "Dead End",
+    "description": "You have come to a dead end in the maze.",
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MAZE-4"
+      }
+    ]
+  },
+  {
+    "id": 218,
+    "key": "MAZE-5",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike. A skeleton, probably the remains of a luckless adventurer, lies here.",
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "DEAD-END-2"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MAZE-3"
+      },
+      {
+        "dir": "SW",
+        "type": "TO",
+        "target": "MAZE-6"
+      }
+    ]
+  },
+  {
+    "id": 141,
+    "key": "DEAD-END-2",
+    "name": "Dead End",
+    "description": "You have come to a dead end in the maze.",
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MAZE-5"
+      }
+    ]
+  },
+  {
+    "id": 134,
+    "key": "MAZE-6",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "MAZE-5"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "MAZE-7"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MAZE-6"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "MAZE-9"
+      }
+    ]
+  },
+  {
+    "id": 158,
+    "key": "MAZE-7",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "MAZE-14"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MAZE-6"
+      },
+      {
+        "dir": "DOWN",
+        "type": "PER",
+        "target": "MAZE-DIODES"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "MAZE-8"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MAZE-15"
+      }
+    ]
+  },
+  {
+    "id": 50,
+    "key": "MAZE-8",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "NE",
+        "type": "TO",
+        "target": "MAZE-7"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MAZE-8"
+      },
+      {
+        "dir": "SE",
+        "type": "TO",
+        "target": "DEAD-END-3"
+      }
+    ]
+  },
+  {
+    "id": 143,
+    "key": "DEAD-END-3",
+    "name": "Dead End",
+    "description": "You have come to a dead end in the maze.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MAZE-8"
+      }
+    ]
+  },
+  {
+    "id": 81,
+    "key": "MAZE-9",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MAZE-6"
+      },
+      {
+        "dir": "DOWN",
+        "type": "PER",
+        "target": "MAZE-DIODES"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "MAZE-10"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MAZE-13"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MAZE-12"
+      },
+      {
+        "dir": "NW",
+        "type": "TO",
+        "target": "MAZE-9"
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "key": "MAZE-10",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "MAZE-9"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MAZE-13"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "MAZE-11"
+      }
+    ]
+  },
+  {
+    "id": 152,
+    "key": "MAZE-11",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "NE",
+        "type": "TO",
+        "target": "GRATING-ROOM"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "MAZE-10"
+      },
+      {
+        "dir": "NW",
+        "type": "TO",
+        "target": "MAZE-13"
+      },
+      {
+        "dir": "SW",
+        "type": "TO",
+        "target": "MAZE-12"
+      }
+    ]
+  },
+  {
+    "id": 216,
+    "key": "GRATING-ROOM",
+    "name": "Grating Room",
+    "description": null,
+    "exits": [
+      {
+        "dir": "SW",
+        "type": "TO",
+        "target": "MAZE-11"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "GRATING-CLEARING"
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "key": "MAZE-12",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "DOWN",
+        "type": "PER",
+        "target": "MAZE-DIODES"
+      },
+      {
+        "dir": "SW",
+        "type": "TO",
+        "target": "MAZE-11"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "MAZE-13"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "MAZE-9"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "DEAD-END-4"
+      }
+    ]
+  },
+  {
+    "id": 153,
+    "key": "DEAD-END-4",
+    "name": "Dead End",
+    "description": "You have come to a dead end in the maze.",
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MAZE-12"
+      }
+    ]
+  },
+  {
+    "id": 161,
+    "key": "MAZE-13",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "MAZE-9"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "MAZE-12"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MAZE-10"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MAZE-11"
+      }
+    ]
+  },
+  {
+    "id": 51,
+    "key": "MAZE-14",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MAZE-15"
+      },
+      {
+        "dir": "NW",
+        "type": "TO",
+        "target": "MAZE-14"
+      },
+      {
+        "dir": "NE",
+        "type": "TO",
+        "target": "MAZE-7"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MAZE-7"
+      }
+    ]
+  },
+  {
+    "id": 170,
+    "key": "MAZE-15",
+    "name": "Maze",
+    "description": "This is part of a maze of twisty little passages, all alike.",
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MAZE-14"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MAZE-7"
+      },
+      {
+        "dir": "SE",
+        "type": "TO",
+        "target": "CYCLOPS-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 78,
+    "key": "CYCLOPS-ROOM",
+    "name": "Cyclops Room",
+    "description": null,
+    "exits": [
+      {
+        "dir": "NW",
+        "type": "TO",
+        "target": "MAZE-15"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "STRANGE-PASSAGE"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "TREASURE-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 117,
+    "key": "STRANGE-PASSAGE",
+    "name": "Strange Passage",
+    "description": "This is a long passage. To the west is one entrance. On the east there is an old wooden door, with a large opening in it (about cyclops sized).",
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "CYCLOPS-ROOM"
+      },
+      {
+        "dir": "IN",
+        "type": "TO",
+        "target": "CYCLOPS-ROOM"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "LIVING-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 82,
+    "key": "TREASURE-ROOM",
+    "name": "Treasure Room",
+    "description": "This is a large room, whose east wall is solid granite. A number of discarded bags, which crumble at your touch, are scattered about on the floor. There is an exit down a staircase.",
+    "exits": [
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "CYCLOPS-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 123,
+    "key": "RESERVOIR-SOUTH",
+    "name": "Reservoir South",
+    "description": null,
+    "exits": [
+      {
+        "dir": "SE",
+        "type": "TO",
+        "target": "DEEP-CANYON"
+      },
+      {
+        "dir": "SW",
+        "type": "TO",
+        "target": "CHASM-ROOM"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "DAM-ROOM"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "STREAM-VIEW"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "RESERVOIR"
+      }
+    ]
+  },
+  {
+    "id": 95,
+    "key": "RESERVOIR",
+    "name": "Reservoir",
+    "description": null,
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "RESERVOIR-NORTH"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "RESERVOIR-SOUTH"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "IN-STREAM"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "IN-STREAM"
+      }
+    ]
+  },
+  {
+    "id": 191,
+    "key": "RESERVOIR-NORTH",
+    "name": "Reservoir North",
+    "description": null,
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "ATLANTIS-ROOM"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "RESERVOIR"
+      }
+    ]
+  },
+  {
+    "id": 67,
+    "key": "STREAM-VIEW",
+    "name": "Stream View",
+    "description": "You are standing on a path beside a gently flowing stream. The path follows the stream, which flows from west to east.",
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "RESERVOIR-SOUTH"
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "key": "IN-STREAM",
+    "name": "Stream",
+    "description": "You are on the gently flowing stream. The upstream route is too narrow to navigate, and the downstream route is invisible due to twisting walls. There is a narrow beach to land on.",
+    "exits": [
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "RESERVOIR"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "RESERVOIR"
+      }
+    ]
+  },
+  {
+    "id": 110,
+    "key": "MIRROR-ROOM-1",
+    "name": "Mirror Room",
+    "description": null,
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "COLD-PASSAGE"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "TWISTING-PASSAGE"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "SMALL-CAVE"
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "key": "MIRROR-ROOM-2",
+    "name": "Mirror Room",
+    "description": null,
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "WINDING-PASSAGE"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "NARROW-PASSAGE"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "TINY-CAVE"
+      }
+    ]
+  },
+  {
+    "id": 62,
+    "key": "SMALL-CAVE",
+    "name": "Cave",
+    "description": "This is a tiny cave with entrances west and north, and a staircase leading down.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MIRROR-ROOM-1"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "ATLANTIS-ROOM"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "ATLANTIS-ROOM"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "TWISTING-PASSAGE"
+      }
+    ]
+  },
+  {
+    "id": 176,
+    "key": "TINY-CAVE",
+    "name": "Cave",
+    "description": "This is a tiny cave with entrances west and north, and a dark, forbidding staircase leading down.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MIRROR-ROOM-2"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "WINDING-PASSAGE"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "ENTRANCE-TO-HADES"
+      }
+    ]
+  },
+  {
+    "id": 139,
+    "key": "COLD-PASSAGE",
+    "name": "Cold Passage",
+    "description": "This is a cold and damp corridor where a long east-west passageway turns into a southward path.",
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MIRROR-ROOM-1"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "SLIDE-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 228,
+    "key": "NARROW-PASSAGE",
+    "name": "Narrow Passage",
+    "description": "This is a long and narrow corridor where a long north-south passageway briefly narrows even further.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "ROUND-ROOM"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MIRROR-ROOM-2"
+      }
+    ]
+  },
+  {
+    "id": 145,
+    "key": "WINDING-PASSAGE",
+    "name": "Winding Passage",
+    "description": "This is a winding passage. It seems that there are only exits on the east and north.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MIRROR-ROOM-2"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "TINY-CAVE"
+      }
+    ]
+  },
+  {
+    "id": 102,
+    "key": "TWISTING-PASSAGE",
+    "name": "Twisting Passage",
+    "description": "This is a winding passage. It seems that there are only exits on the east and north.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MIRROR-ROOM-1"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "SMALL-CAVE"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "key": "ATLANTIS-ROOM",
+    "name": "Atlantis Room",
+    "description": "This is an ancient room, long under water. There is an exit to the south and a staircase leading up.",
+    "exits": [
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "SMALL-CAVE"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "RESERVOIR-NORTH"
+      }
+    ]
+  },
+  {
+    "id": 130,
+    "key": "EW-PASSAGE",
+    "name": "East-West Passage",
+    "description": "This is a narrow east-west passageway. There is a narrow stairway leading down at the north end of the room.",
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "ROUND-ROOM"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "TROLL-ROOM"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "CHASM-ROOM"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "CHASM-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "key": "ROUND-ROOM",
+    "name": "Round Room",
+    "description": "This is a circular stone room with passages in all directions. Several of them have unfortunately been blocked by cave-ins.",
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "LOUD-ROOM"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "EW-PASSAGE"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "NS-PASSAGE"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "NARROW-PASSAGE"
+      },
+      {
+        "dir": "SE",
+        "type": "TO",
+        "target": "ENGRAVINGS-CAVE"
+      }
+    ]
+  },
+  {
+    "id": 162,
+    "key": "DEEP-CANYON",
+    "name": "Deep Canyon",
+    "description": null,
+    "exits": [
+      {
+        "dir": "NW",
+        "type": "TO",
+        "target": "RESERVOIR-SOUTH"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "DAM-ROOM"
+      },
+      {
+        "dir": "SW",
+        "type": "TO",
+        "target": "NS-PASSAGE"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "LOUD-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "key": "DAMP-CAVE",
+    "name": "Damp Cave",
+    "description": "This cave has exits to the west and east, and narrows to a crack toward the south. The earth is particularly damp here.",
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "LOUD-ROOM"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "WHITE-CLIFFS-NORTH"
+      }
+    ]
+  },
+  {
+    "id": 205,
+    "key": "LOUD-ROOM",
+    "name": "Loud Room",
+    "description": null,
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "DAMP-CAVE"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "ROUND-ROOM"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "DEEP-CANYON"
+      }
+    ]
+  },
+  {
+    "id": 175,
+    "key": "NS-PASSAGE",
+    "name": "North-South Passage",
+    "description": "This is a high north-south passage, which forks to the northeast.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "CHASM-ROOM"
+      },
+      {
+        "dir": "NE",
+        "type": "TO",
+        "target": "DEEP-CANYON"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "ROUND-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 106,
+    "key": "CHASM-ROOM",
+    "name": "Chasm",
+    "description": "A chasm runs southwest to northeast and the path follows it. You are on the south side of the chasm, where a crack opens into a passage.",
+    "exits": [
+      {
+        "dir": "NE",
+        "type": "TO",
+        "target": "RESERVOIR-SOUTH"
+      },
+      {
+        "dir": "SW",
+        "type": "TO",
+        "target": "EW-PASSAGE"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "EW-PASSAGE"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "NS-PASSAGE"
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "key": "ENTRANCE-TO-HADES",
+    "name": "Entrance to Hades",
+    "description": null,
+    "exits": [
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "TINY-CAVE"
+      },
+      {
+        "dir": "IN",
+        "type": "TO",
+        "target": "LAND-OF-LIVING-DEAD"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "LAND-OF-LIVING-DEAD"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "key": "LAND-OF-LIVING-DEAD",
+    "name": "Land of the Dead",
+    "description": "You have entered the Land of the Living Dead. Thousands of lost souls can be heard weeping and moaning. In the corner are stacked the remains of dozens of previous adventurers less fortunate than yourself. A passage exits to the north.",
+    "exits": [
+      {
+        "dir": "OUT",
+        "type": "TO",
+        "target": "ENTRANCE-TO-HADES"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "ENTRANCE-TO-HADES"
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "key": "ENGRAVINGS-CAVE",
+    "name": "Engravings Cave",
+    "description": "You have entered a low cave with passages leading northwest and east.",
+    "exits": [
+      {
+        "dir": "NW",
+        "type": "TO",
+        "target": "ROUND-ROOM"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "DOME-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 241,
+    "key": "EGYPT-ROOM",
+    "name": "Egyptian Room",
+    "description": "This is a room which looks like an Egyptian tomb. There is an ascending staircase to the west.",
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "NORTH-TEMPLE"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "NORTH-TEMPLE"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "key": "DOME-ROOM",
+    "name": "Dome Room",
+    "description": null,
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "ENGRAVINGS-CAVE"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "TORCH-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "key": "TORCH-ROOM",
+    "name": "Torch Room",
+    "description": null,
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "NORTH-TEMPLE"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "NORTH-TEMPLE"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "key": "NORTH-TEMPLE",
+    "name": "Temple",
+    "description": "This is the north end of a large temple. On the east wall is an ancient inscription, probably a prayer in a long-forgotten language. Below the prayer is a staircase leading down. The west wall is solid granite. The exit to the north end of the room is through huge marble pillars.",
+    "exits": [
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "EGYPT-ROOM"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "EGYPT-ROOM"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "TORCH-ROOM"
+      },
+      {
+        "dir": "OUT",
+        "type": "TO",
+        "target": "TORCH-ROOM"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "TORCH-ROOM"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "SOUTH-TEMPLE"
+      }
+    ]
+  },
+  {
+    "id": 129,
+    "key": "SOUTH-TEMPLE",
+    "name": "Altar",
+    "description": "This is the south end of a large temple. In front of you is what appears to be an altar. In one corner is a small hole in the floor which leads into darkness. You probably could not get back up it.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "NORTH-TEMPLE"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "TINY-CAVE"
+      }
+    ]
+  },
+  {
+    "id": 178,
+    "key": "DAM-ROOM",
+    "name": "Dam",
+    "description": null,
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "DEEP-CANYON"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "DAM-BASE"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "DAM-BASE"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "DAM-LOBBY"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "RESERVOIR-SOUTH"
+      }
+    ]
+  },
+  {
+    "id": 120,
+    "key": "DAM-LOBBY",
+    "name": "Dam Lobby",
+    "description": "This room appears to have been the waiting room for groups touring the dam. There are open doorways here to the north and east marked \\",
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "DAM-ROOM"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MAINTENANCE-ROOM"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "MAINTENANCE-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 224,
+    "key": "MAINTENANCE-ROOM",
+    "name": "Maintenance Room",
+    "description": "This is what appears to have been the maintenance room for Flood Control Dam #3. Apparently, this room has been ransacked recently, for most of the valuable equipment is gone. On the wall in front of you is a group of buttons colored blue, yellow, brown, and red. There are doorways to the west and south.",
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "DAM-LOBBY"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "DAM-LOBBY"
+      }
+    ]
+  },
+  {
+    "id": 111,
+    "key": "DAM-BASE",
+    "name": "Dam Base",
+    "description": "You are at the base of Flood Control Dam #3, which looms above you and to the north. The river Frigid is flowing by here. Along the river are the White Cliffs which seem to form giant walls stretching from north to south along the shores of the river as it winds its way downstream.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "DAM-ROOM"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "DAM-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "key": "RIVER-1",
+    "name": "Frigid River",
+    "description": "You are on the Frigid River in the vicinity of the Dam. The river flows quietly here. There is a landing on the west shore.",
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "DAM-BASE"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "RIVER-2"
+      }
+    ]
+  },
+  {
+    "id": 174,
+    "key": "RIVER-2",
+    "name": "Frigid River",
+    "description": "The river turns a corner here making it impossible to see the Dam. The White Cliffs loom on the east bank and large rocks prevent landing on the west.",
+    "exits": [
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "RIVER-3"
+      }
+    ]
+  },
+  {
+    "id": 45,
+    "key": "RIVER-3",
+    "name": "Frigid River",
+    "description": "The river descends here into a valley. There is a narrow beach on the west shore below the cliffs. In the distance a faint rumbling can be heard.",
+    "exits": [
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "RIVER-4"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "WHITE-CLIFFS-NORTH"
+      }
+    ]
+  },
+  {
+    "id": 184,
+    "key": "WHITE-CLIFFS-NORTH",
+    "name": "White Cliffs Beach",
+    "description": "You are on a narrow strip of beach which runs along the base of the White Cliffs. There is a narrow path heading south along the Cliffs and a tight passage leading west into the cliffs themselves.",
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "WHITE-CLIFFS-SOUTH"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "DAMP-CAVE"
+      }
+    ]
+  },
+  {
+    "id": 166,
+    "key": "WHITE-CLIFFS-SOUTH",
+    "name": "White Cliffs Beach",
+    "description": "You are on a rocky, narrow strip of beach beside the Cliffs. A narrow path leads north along the shore.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "WHITE-CLIFFS-NORTH"
+      }
+    ]
+  },
+  {
+    "id": 182,
+    "key": "RIVER-4",
+    "name": "Frigid River",
+    "description": "The river is running faster here and the sound ahead appears to be that of rushing water. On the east shore is a sandy beach. A small area of beach can also be seen below the cliffs on the west shore.",
+    "exits": [
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "RIVER-5"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "WHITE-CLIFFS-SOUTH"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "SANDY-BEACH"
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "key": "RIVER-5",
+    "name": "Frigid River",
+    "description": "The sound of rushing water is nearly unbearable here. On the east shore is a large landing area.",
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "SHORE"
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "key": "SHORE",
+    "name": "Shore",
+    "description": "You are on the east shore of the river. The water here seems somewhat treacherous. A path travels from north to south here, the south end quickly turning around a sharp corner.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "SANDY-BEACH"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "ARAGAIN-FALLS"
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "key": "SANDY-BEACH",
+    "name": "Sandy Beach",
+    "description": "You are on a large sandy beach on the east shore of the river, which is flowing quickly by. A path runs beside the river to the south here, and a passage is partially buried in sand to the northeast.",
+    "exits": [
+      {
+        "dir": "NE",
+        "type": "TO",
+        "target": "SANDY-CAVE"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "SHORE"
+      }
+    ]
+  },
+  {
+    "id": 155,
+    "key": "SANDY-CAVE",
+    "name": "Sandy Cave",
+    "description": "This is a sand-filled cave whose exit is to the southwest.",
+    "exits": [
+      {
+        "dir": "SW",
+        "type": "TO",
+        "target": "SANDY-BEACH"
+      }
+    ]
+  },
+  {
+    "id": 47,
+    "key": "ARAGAIN-FALLS",
+    "name": "Aragain Falls",
+    "description": null,
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "ON-RAINBOW"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "SHORE"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "ON-RAINBOW"
+      }
+    ]
+  },
+  {
+    "id": 202,
+    "key": "ON-RAINBOW",
+    "name": "On the Rainbow",
+    "description": "You are on top of a rainbow (I bet you never thought you would walk on a rainbow), with a magnificent view of the Falls. The rainbow travels east-west here.",
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "END-OF-RAINBOW"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "ARAGAIN-FALLS"
+      }
+    ]
+  },
+  {
+    "id": 125,
+    "key": "END-OF-RAINBOW",
+    "name": "End of Rainbow",
+    "description": "You are on a small, rocky beach on the continuation of the Frigid River past the Falls. The beach is narrow due to the presence of the White Cliffs. The river canyon opens here and sunlight shines in from above. A rainbow crosses over the falls to the east and a narrow path continues to the southwest.",
+    "exits": [
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "ON-RAINBOW"
+      },
+      {
+        "dir": "NE",
+        "type": "TO",
+        "target": "ON-RAINBOW"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "ON-RAINBOW"
+      },
+      {
+        "dir": "SW",
+        "type": "TO",
+        "target": "CANYON-BOTTOM"
+      }
+    ]
+  },
+  {
+    "id": 74,
+    "key": "CANYON-BOTTOM",
+    "name": "Canyon Bottom",
+    "description": "You are beneath the walls of the river canyon which may be climbable here. The lesser part of the runoff of Aragain Falls flows by below. To the north is a narrow path.",
+    "exits": [
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "CLIFF-MIDDLE"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "END-OF-RAINBOW"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "key": "CLIFF-MIDDLE",
+    "name": "Rocky Ledge",
+    "description": "You are on a ledge about halfway up the wall of the river canyon. You can see from here that the main flow from Aragain Falls twists along a passage which it is impossible for you to enter. Below you is the canyon bottom. Above you is more cliff, which appears climbable.",
+    "exits": [
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "CANYON-VIEW"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "CANYON-BOTTOM"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "key": "CANYON-VIEW",
+    "name": "Canyon View",
+    "description": "You are at the top of the Great Canyon on its west wall. From here there is a marvelous view of the canyon and parts of the Frigid River upstream. Across the canyon, the walls of the White Cliffs join the mighty ramparts of the Flathead Mountains to the east. Following the Canyon upstream to the north, Aragain Falls may be seen, complete with rainbow. The mighty Frigid River flows out from a great dark cavern. To the west and south can be seen an immense forest, stretching for miles around. A path leads northwest. It is possible to climb down into the canyon from here.",
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "CLIFF-MIDDLE"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "CLIFF-MIDDLE"
+      },
+      {
+        "dir": "NW",
+        "type": "TO",
+        "target": "CLEARING"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "FOREST-3"
+      }
+    ]
+  },
+  {
+    "id": 188,
+    "key": "MINE-ENTRANCE",
+    "name": "Mine Entrance",
+    "description": "You are standing at the entrance of what might have been a coal mine. The shaft enters the west wall, and there is another exit on the south end of the room.",
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "SLIDE-ROOM"
+      },
+      {
+        "dir": "IN",
+        "type": "TO",
+        "target": "SQUEEKY-ROOM"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "SQUEEKY-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 171,
+    "key": "SQUEEKY-ROOM",
+    "name": "Squeaky Room",
+    "description": "You are in a small room. Strange squeaky sounds may be heard coming from the passage at the north end. You may also escape to the east.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "BAT-ROOM"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "MINE-ENTRANCE"
+      }
+    ]
+  },
+  {
+    "id": 235,
+    "key": "BAT-ROOM",
+    "name": "Bat Room",
+    "description": null,
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "SQUEEKY-ROOM"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "SHAFT-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 245,
+    "key": "SHAFT-ROOM",
+    "name": "Shaft Room",
+    "description": "This is a large room, in the middle of which is a small shaft descending through the floor into darkness below. To the west and the north are exits from this room. Constructed over the top of the shaft is a metal framework to which a heavy iron chain is attached.",
+    "exits": [
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "BAT-ROOM"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "SMELLY-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 93,
+    "key": "SMELLY-ROOM",
+    "name": "Smelly Room",
+    "description": "This is a small nondescript room. However, from the direction of a small descending staircase a foul odor can be detected. To the south is a narrow tunnel.",
+    "exits": [
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "GAS-ROOM"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "SHAFT-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 46,
+    "key": "GAS-ROOM",
+    "name": "Gas Room",
+    "description": "This is a small room which smells strongly of coal gas. There is a short climb up some stairs and a narrow tunnel leading east.",
+    "exits": [
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "SMELLY-ROOM"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "MINE-1"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "key": "LADDER-TOP",
+    "name": "Ladder Top",
+    "description": "This is a very small room. In the corner is a rickety wooden ladder, leading downward. It might be safe to descend. There is also a staircase leading upward.",
+    "exits": [
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "LADDER-BOTTOM"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "MINE-4"
+      }
+    ]
+  },
+  {
+    "id": 72,
+    "key": "LADDER-BOTTOM",
+    "name": "Ladder Bottom",
+    "description": "This is a rather wide room. On one side is the bottom of a narrow wooden ladder. To the west and the south are passages leaving the room.",
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "DEAD-END-5"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "TIMBER-ROOM"
+      },
+      {
+        "dir": "UP",
+        "type": "TO",
+        "target": "LADDER-TOP"
+      }
+    ]
+  },
+  {
+    "id": 156,
+    "key": "DEAD-END-5",
+    "name": "Dead End",
+    "description": "You have come to a dead end in the mine.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "LADDER-BOTTOM"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "key": "TIMBER-ROOM",
+    "name": "Timber Room",
+    "description": "This is a long and narrow passage, which is cluttered with broken timbers. A wide passage comes from the east and turns at the west end of the room into a very narrow passageway. From the west comes a strong draft.",
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "LADDER-BOTTOM"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "LOWER-SHAFT"
+      }
+    ]
+  },
+  {
+    "id": 249,
+    "key": "LOWER-SHAFT",
+    "name": "Drafty Room",
+    "description": "This is a small drafty room in which is the bottom of a long shaft. To the south is a passageway and to the east a very narrow passage. In the shaft can be seen a heavy iron chain.",
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MACHINE-ROOM"
+      },
+      {
+        "dir": "OUT",
+        "type": "TO",
+        "target": "TIMBER-ROOM"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "TIMBER-ROOM"
+      }
+    ]
+  },
+  {
+    "id": 89,
+    "key": "MACHINE-ROOM",
+    "name": "Machine Room",
+    "description": null,
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "LOWER-SHAFT"
+      }
+    ]
+  },
+  {
+    "id": 173,
+    "key": "MINE-1",
+    "name": "Coal Mine",
+    "description": "This is a nondescript part of a coal mine.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "GAS-ROOM"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "MINE-1"
+      },
+      {
+        "dir": "NE",
+        "type": "TO",
+        "target": "MINE-2"
+      }
+    ]
+  },
+  {
+    "id": 90,
+    "key": "MINE-2",
+    "name": "Coal Mine",
+    "description": "This is a nondescript part of a coal mine.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MINE-2"
+      },
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MINE-1"
+      },
+      {
+        "dir": "SE",
+        "type": "TO",
+        "target": "MINE-3"
+      }
+    ]
+  },
+  {
+    "id": 112,
+    "key": "MINE-3",
+    "name": "Coal Mine",
+    "description": "This is a nondescript part of a coal mine.",
+    "exits": [
+      {
+        "dir": "SOUTH",
+        "type": "TO",
+        "target": "MINE-3"
+      },
+      {
+        "dir": "SW",
+        "type": "TO",
+        "target": "MINE-4"
+      },
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "MINE-2"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "key": "MINE-4",
+    "name": "Coal Mine",
+    "description": "This is a nondescript part of a coal mine.",
+    "exits": [
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MINE-3"
+      },
+      {
+        "dir": "WEST",
+        "type": "TO",
+        "target": "MINE-4"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "LADDER-TOP"
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "key": "SLIDE-ROOM",
+    "name": "Slide Room",
+    "description": "This is a small chamber, which appears to have been part of a coal mine. On the south wall of the chamber the letters \\",
+    "exits": [
+      {
+        "dir": "EAST",
+        "type": "TO",
+        "target": "COLD-PASSAGE"
+      },
+      {
+        "dir": "NORTH",
+        "type": "TO",
+        "target": "MINE-ENTRANCE"
+      },
+      {
+        "dir": "DOWN",
+        "type": "TO",
+        "target": "CELLAR"
+      }
+    ]
+  }
+]

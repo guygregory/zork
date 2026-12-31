@@ -1,0 +1,20 @@
+north;east;open window;in;west;take sword;take lantern;move rug;open trapdoor;turn on lantern;down;north;attack troll with sword
+attack troll with sword;drop sword;west;south;east;up;take coins;sw;east;south;se;odysseus;east;east
+open case;put coins in case;east;turn off lantern;out;north;north;up;take egg;down;south;east;west;west;turn on lantern;west;west;up;give egg to thief;down;east;east
+east;up;take rope;down;west;open trapdoor;down;south;east;take painting;west;north;north;east;east;east;echo;take platinum;west;se;east;tie rope to railing;down;take torch;turn off lantern;south
+east;take coffin;west;south;pray
+east;south;east;west;west;put painting in case;put platinum in case;drop lantern;open trapdoor;down;north;east;east;se;east;down;south;east;take coffin;west;south;pray
+east;south;east;west;west;open coffin;take sceptre;put coffin in case;east;out;east;east;down;down;north
+wave sceptre;take pot;east;east
+north;north;take shovel;ne;dig sand with shovel;dig sand with shovel;dig sand with shovel;dig sand with shovel;drop shovel;take scarab;sw;south;south;west;west;sw;up;up;west;west;east;south;east;west;west;put sceptre in case;put pot in case;put scarab in case
+open trapdoor;down;north;east;east;east;up;east;north;take match;north;take wrench;take screwdriver;push yellow button;south;south;turn bolt with wrench;drop wrench;west;se;down;west;se;east;down;south;take bell;south;take book;take candles;down;down;ring bell;take candles;light match;light candles with match;read book;south;take skull
+drop candles;drop match;drop book;north;up;north;rub mirror;east;down;take trident;south;take pump;south;south
+east;down;inflate boat with pump;drop pump;board boat;launch;wait;wait;wait;wait;take buoy;east
+disembark;open buoy;take emerald;drop buoy;south;south;west;west;sw;up;up;west;west;east;south;east;west;west;put emerald in case;put skull in case;put trident in case;take lantern;east;open sack;take garlic;west;open trapdoor;down;north;east;north;ne;north;take trunk;north;north;up;north;north;west
+drop trunk;north;west;north;take figurine;east;drop figurine;turn on lantern;put torch in basket;put screwdriver in basket;north;down;take bracelet;east;ne;se;sw;down;down;south;take coal;north;up;up;north;east;south;north;up;south;put coal in basket;lower basket
+drop bracelet;drop garlic;north;down;east;ne;se;sw;down;down;west;drop lantern;west;take torch;take coal;take screwdriver;south;open machine;put coal in machine;close machine;turn switch with screwdriver;open machine;take diamond;north;put diamond in basket;put torch in basket;drop screwdriver;east;take lantern
+east;up;up;north;east;south;north;up;south;raise basket;take diamond;take torch;look;look;take garlic;west;south;east;south;look;down;up
+put torch in case;put diamond in case;drop garlic;east;up;take nasty knife;down;west;west;west;up;attack thief with nasty knife;attack thief with nasty knife;attack thief with nasty knife
+attack thief with nasty knife;look;take chalice;take egg;take bracelet;take figurine;take trunk
+down;east;east;put chalice in case;put bracelet in case;put figurine in case;take canary;put egg in case;west;west;up;take trunk;down;east;east;put trunk in case;east;out;north;north;wind canary;take bauble;south;east;west;west;put bauble in case;put canary in case
+take map;read map;east;out;north;west;sw;enter barrow

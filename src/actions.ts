@@ -1,37 +1,191 @@
-import type {State, Item} from './world'
-export type Action=[string,string]
-const nouns:Record<number,string>={6:'water',10:'figurine',14:'lunch',17:'match',23:'trident',24:'map',26:'candles',29:'grating',36:'axe',41:'manual',49:'leak',55:'rug',57:'railing',60:'coal',63:'yellow button',65:'house',68:'boat',71:'prayer',80:'canary',83:'bell',84:'engravings',91:'lantern',94:'large bag',96:'key',97:'coins',99:'sack',100:'wooden door',105:'egg',109:'pump',113:'barrow',115:'egg',119:'emerald',126:'scarab',133:'bauble',135:'nest',136:'material',138:'bottle',140:'skull',141:'end',142:'slag',146:'lantern',149:'canary',151:'brown button',154:'pot',157:'leaves',165:'nasty knife',168:'bell',179:'coffin',180:'label',181:'timber',185:'buoy',186:'water',190:'stone door',192:'diamond',196:'book',197:'case',200:'bubble',201:'platinum',208:'boat',211:'ghosts',212:'red button',213:'window',214:'bracelet',215:'guide',217:'garlic',219:'boat',225:'blue button',229:'trunk',230:'mailbox',232:'rusty knife',237:'chests',240:'trapdoor',243:'window'}
-export const noun=(o:Item)=>nouns[o.id]||o.name.toLowerCase()
-export const label=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1)
-const special:Record<number,string[]>={
- 12:['extinguish'],17:['light'],26:['light','extinguish'],29:['open','close'],55:['move','look under'],58:['untie'],59:['cross'],65:['enter'],68:['inflate'],70:['attack'],71:['read'],76:['read'],83:['ring'],84:['read'],94:['open'],99:['open'],101:['turn'],108:['raise','lower'],113:['enter'],121:['open','knock on'],131:['dig'],135:['look in'],136:['squeeze'],138:['drink water','pour water'],146:['turn on','turn off'],150:['attack'],157:['move','look under'],164:['attack'],183:['rub','break'],185:['open'],186:['drink'],190:['open'],195:['squeeze'],199:['attack'],203:['lower','raise'],204:['wave'],208:['board','deflate'],210:['turn'],219:['inflate'],234:['rub','break'],240:['open','close'],243:['open','close']
+import type { State, Item } from './world'
+export type Action = [string, string]
+const nouns: Record<number, string> = {
+  6: 'water',
+  10: 'figurine',
+  14: 'lunch',
+  17: 'match',
+  23: 'trident',
+  24: 'map',
+  26: 'candles',
+  29: 'grating',
+  36: 'axe',
+  41: 'manual',
+  49: 'leak',
+  55: 'rug',
+  57: 'railing',
+  60: 'coal',
+  63: 'yellow button',
+  65: 'house',
+  68: 'boat',
+  71: 'prayer',
+  80: 'canary',
+  83: 'bell',
+  84: 'engravings',
+  91: 'lantern',
+  94: 'large bag',
+  96: 'key',
+  97: 'coins',
+  99: 'sack',
+  100: 'wooden door',
+  105: 'egg',
+  109: 'pump',
+  113: 'barrow',
+  115: 'egg',
+  119: 'emerald',
+  126: 'scarab',
+  133: 'bauble',
+  135: 'nest',
+  136: 'material',
+  138: 'bottle',
+  140: 'skull',
+  141: 'end',
+  142: 'slag',
+  146: 'lantern',
+  149: 'canary',
+  151: 'brown button',
+  154: 'pot',
+  157: 'leaves',
+  165: 'nasty knife',
+  168: 'bell',
+  179: 'coffin',
+  180: 'label',
+  181: 'timber',
+  185: 'buoy',
+  186: 'water',
+  190: 'stone door',
+  192: 'diamond',
+  196: 'book',
+  197: 'case',
+  200: 'bubble',
+  201: 'platinum',
+  208: 'boat',
+  211: 'ghosts',
+  212: 'red button',
+  213: 'window',
+  214: 'bracelet',
+  215: 'guide',
+  217: 'garlic',
+  219: 'boat',
+  225: 'blue button',
+  229: 'trunk',
+  230: 'mailbox',
+  232: 'rusty knife',
+  237: 'chests',
+  240: 'trapdoor',
+  243: 'window',
 }
-export function actions(o:Item,s:State):Action[]{
- const held=s.inventory.some(i=>i.id===o.id), n=noun(o),id=o.id
- const verbs=new Set<string>()
- if(id===243&&o.open)verbs.add(s.here===27?'out':'in')
- if(id===240&&o.open)verbs.add(s.here===33?'up':'down')
- if(o.take&&!held)verbs.add('take')
- if(o.container||[29,240,243,190].includes(id))verbs.add(o.open?'close':'open')
- if(id===146)verbs.add(o.lit?'turn off':'turn on')
- if(o.read)verbs.add('read')
- if(o.name.includes('button'))verbs.add('push')
- if([14,217].includes(id))verbs.add('eat')
- if(id===80)verbs.add('wind')
- for(const verb of special[id]||[])verbs.add(verb)
- if(held)verbs.add('drop')
- verbs.add('examine')
- if(o.container)verbs.add('look in')
- return Array.from(verbs,v=>{
-  const direct=['in','out','up','down','drink water','pour water'].includes(v)
-  const command=v==='attack'&&s.inventory.some(i=>i.id===227)?'attack '+n+' with sword':direct?v:v+' '+n
-  return [({in:'Climb inside',out:'Climb outside',up:'Climb up',down:'Descend'} as Record<string,string>)[v]||label(v),command]
- })
+export const noun = (o: Item) => nouns[o.id] || o.name.toLowerCase()
+export const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+const special: Record<number, string[]> = {
+  12: ['extinguish'],
+  17: ['light'],
+  26: ['light', 'extinguish'],
+  29: ['open', 'close'],
+  55: ['move', 'look under'],
+  58: ['untie'],
+  59: ['cross'],
+  65: ['enter'],
+  68: ['inflate'],
+  70: ['attack'],
+  71: ['read'],
+  76: ['read'],
+  83: ['ring'],
+  84: ['read'],
+  94: ['open'],
+  99: ['open'],
+  101: ['turn'],
+  108: ['raise', 'lower'],
+  113: ['enter'],
+  121: ['open', 'knock on'],
+  131: ['dig'],
+  135: ['look in'],
+  136: ['squeeze'],
+  138: ['drink water', 'pour water'],
+  146: ['turn on', 'turn off'],
+  150: ['attack'],
+  157: ['move', 'look under'],
+  164: ['attack'],
+  183: ['rub', 'break'],
+  185: ['open'],
+  186: ['drink'],
+  190: ['open'],
+  195: ['squeeze'],
+  199: ['attack'],
+  203: ['lower', 'raise'],
+  204: ['wave'],
+  208: ['board', 'deflate'],
+  210: ['turn'],
+  219: ['inflate'],
+  234: ['rub', 'break'],
+  240: ['open', 'close'],
+  243: ['open', 'close'],
 }
-export function combine(o:Item,other:Item):Action[]{
- const a=noun(o),b=noun(other)
- const choices:Action[]=[['Put in','put '+a+' in '+b],['Give','give '+a+' to '+b],['Throw at','throw '+a+' at '+b],['Tie to','tie '+a+' to '+b]]
- for(const v of ['attack','open','unlock','turn','dig','inflate','light','burn','cut','fill','break','plug','melt','touch','push'])choices.push([label(v)+' with '+o.name,v+' '+b+' with '+a])
- choices.push(['Pour on','pour '+a+' on '+b],['Apply to','put '+a+' on '+b])
- return choices
+export function actions(o: Item, s: State): Action[] {
+  const held = s.inventory.some((i) => i.id === o.id),
+    n = noun(o),
+    id = o.id
+  const verbs = new Set<string>()
+  if (id === 243 && o.open) verbs.add(s.here === 27 ? 'out' : 'in')
+  if (id === 240 && o.open) verbs.add(s.here === 33 ? 'up' : 'down')
+  if (o.take && o.parent !== 44) verbs.add('take')
+  if ((o.container && ![169, 250, 35, 79].includes(id)) || [29, 240, 243, 190].includes(id))
+    verbs.add(o.open ? 'close' : 'open')
+  if (id === 146) verbs.add(o.lit ? 'turn off' : 'turn on')
+  if (o.read) verbs.add('read')
+  if (o.name.includes('button')) verbs.add('push')
+  if ([14, 217].includes(id)) verbs.add('eat')
+  if (id === 80) verbs.add('wind')
+  for (const verb of special[id] || []) verbs.add(verb)
+  if (held) verbs.add('drop')
+  verbs.add('examine')
+  if (o.container) verbs.add('look in')
+  return Array.from(verbs, (v) => {
+    const direct = ['in', 'out', 'up', 'down', 'drink water', 'pour water'].includes(v)
+    const command =
+      v === 'attack' && s.inventory.some((i) => i.id === 227)
+        ? 'attack ' + n + ' with sword'
+        : direct
+          ? v
+          : v + ' ' + n
+    return [
+      (
+        { in: 'Climb inside', out: 'Climb outside', up: 'Climb up', down: 'Descend' } as Record<
+          string,
+          string
+        >
+      )[v] || label(v),
+      command,
+    ]
+  })
+}
+export function combine(o: Item, other: Item): Action[] {
+  const a = noun(o),
+    b = noun(other)
+  const choices: Action[] = [
+    ['Put in', 'put ' + a + ' in ' + b],
+    ['Give', 'give ' + a + ' to ' + b],
+    ['Throw at', 'throw ' + a + ' at ' + b],
+    ['Tie to', 'tie ' + a + ' to ' + b],
+  ]
+  for (const v of [
+    'attack',
+    'open',
+    'unlock',
+    'turn',
+    'dig',
+    'inflate',
+    'light',
+    'burn',
+    'cut',
+    'fill',
+    'break',
+    'plug',
+    'melt',
+    'touch',
+    'push',
+  ])
+    choices.push([label(v) + ' with ' + o.name, v + ' ' + b + ' with ' + a])
+  choices.push(['Pour on', 'pour ' + a + ' on ' + b], ['Apply to', 'put ' + a + ' on ' + b])
+  return choices
 }

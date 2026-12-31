@@ -1,0 +1,18 @@
+import type { State } from './world'
+export function cue(s: State, message: string) {
+  if (message.includes('Inside the Barrow') || s.quit) return 'end'
+  if (s.here === 244 || s.won) return 'barrow'
+  if (s.visible.some((o) => o.id === 164)) return 'thief'
+  if (s.visible.some((o) => o.id === 150 || o.id === 199)) return 'danger'
+  if (/Maze|Dead End/.test(s.name)) return 'maze'
+  if (/River|Shore|Beach/.test(s.name)) return 'river'
+  if (/Falls|Rainbow/.test(s.name)) return 'falls'
+  if (/Dam|Maintenance/.test(s.name)) return 'dam'
+  if (/Reservoir|Stream|Atlantis|Loud Room/.test(s.name)) return 'water'
+  if (/Hades|Dead|Temple|Altar|Egyptian/.test(s.name)) return 'hades'
+  if (/Mine|Ladder|Bat Room|Gas Room|Shaft|Timber|Machine Room|Smelly|Squeaky/.test(s.name)) return 'mine'
+  if ([27, 75, 187].includes(s.here)) return 'house'
+  if (/Forest|Clearing|Tree/.test(s.name)) return 'forest'
+  if (/House|Canyon View/.test(s.name)) return 'field'
+  return 'depth'
+}

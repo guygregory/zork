@@ -3,11 +3,15 @@
   "version": "0.2.0",
   "description": "",
   "scripts": {
-    "test": "node --test tests/*.mjs",
+    "test": "node --test tests/story.mjs tests/solution.mjs tests/coverage.mjs",
     "build": "vite build",
     "dev": "vite",
     "check": "tsc && npm test",
-    "publish:pages": "npm run check && vite build --outDir docs"
+    "publish:pages": "npm run check && vite build --outDir docs",
+    "test:browser": "node tests/browser.mjs",
+    "smoke": "node tests/smoke.mjs",
+    "catalogue": "node tools/catalogue.mjs",
+    "bake": "sh tools/bake.sh"
   },
   "repository": {
     "type": "git",
@@ -32,5 +36,8 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
 }

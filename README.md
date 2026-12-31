@@ -1,22 +1,73 @@
 # Zork I · The Great Underground Empire
 
-[Play the desktop build](https://zork.guygregory.com) · An independent first-person interpretation of Infocom’s interactive adventure. Work in progress.
+[Play the desktop adventure](https://zork.guygregory.com) · [Original source archive](zork1-master.zip)
 
-The original Release 119 story runs in a Web Worker via ifvms.js. The presentation reads object relationships, flags, exits and scores from the story memory at input boundaries. The player chooses actions with the mouse or keyboard. The original parser receives the corresponding commands internally.
+![A white clapboard house beyond a mailbox at sunset](public/house.webp)
 
-## Playing
+Explore the Great Underground Empire in first person. Start beside the mailbox, find a way inside the house and collect treasures for the trophy case. This independent adaptation runs the original Infocom story in your browser. It requires WebGL 2, a keyboard and a mouse. No account, server-side game logic, microphone or text entry is needed.
 
-Drag to look or use arrow keys. WASD moves within the current location. Point at objects and press E, or hold E for alternatives. Select compass markers or press M to travel. R lists nearby objects. Tab opens inventory, V opens speech and gestures, F toggles your lantern and J shows the journal. F5 and F9 save and load. Escape opens the pause menu. Saves live in the current browser’s IndexedDB.
+## Controls
+
+| Input | Action |
+| --- | --- |
+| Drag or arrow keys | Look around |
+| WASD, left Shift, left Ctrl | Move, run, crouch |
+| E or left click | Interact |
+| Hold E and release, or right click | Browse actions for an object |
+| R | Browse everything nearby |
+| Tab | Open inventory and combine items |
+| M or Space | Travel and see the explored area |
+| V | Speak, gesture or perform special actions |
+| F | Toggle the brass lantern |
+| T | Wait |
+| J | Read the journal |
+| Esc | Pause or dismiss a panel |
+| F5 and F9 | Quick save and quick load |
+
+Walking inside a location is free. Select an exit marker or a direction under Travel to enter another room. The original game controls when turns advance. Pick an item in the inventory and choose a second object under **Use with** to combine, give, throw or use a tool. You can drag a portable item's model to turn it around. Change key bindings and field of view under Settings.
+
+The game saves automatically in IndexedDB. The pause menu has ten manual slots, a portable JSON export and a matching import tool. Browser storage is local to the site and device. Export a save before clearing site data or moving to another device. Import only your own saves.
+
+## Fidelity and current limits
+
+The Release 119 story file (serial 880429) is taken from the ZIP in this repository. It controls the original puzzles, turns, combat, random events, deaths, score and ending. The renderer uses procedural room templates and selected landmarks. The presentation is a playable desktop work in progress. Rooms change at logical boundaries. Some objects and characters use simplified geometry. A full-score test exercises a particular route with a fixed random stream. Normal play is random, so the same route can play out differently.
+
+Game logic runs in a Web Worker through ifvms.js. The adapter reads version-specific object flags, containment, exits, global variables and score. It submits the original commands behind contextual controls. The ZIL catalogue reconciles all 110 room identifiers and 311 directional entries with the compiled object table. The catalogue and test route contain spoilers.
 
 ## Development
 
-Use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run check` for type checks and game tests. `npm run build` outputs dist. `npm run publish:pages` checks and builds docs for GitHub Pages on main. Keep the CNAME and .nojekyll files in public. The published build needs no external API credentials.
+Install Node 24, then run the following from the repository root.
 
-The bundled ZIP is the source archive uploaded to this repository. The story and interpreter are copied into public so playing does not require a compiler. Treat the object IDs and bit masks as specific to serial 880429. The 3D layer uses shared procedural scenery across many locations. Some items have placeholder shapes and some original actions still need dedicated physical interactions. Full-score play and performance on all browsers remain under test.
+```sh
+npm ci
+npm run dev
+```
 
-## Attribution
+| Command | Purpose |
+| --- | --- |
+| `npm run check` | Type check, verify rooms, test persistence, audit audio and complete the 350-point story test |
+| `npm run catalogue` | Rebuild rooms.json from the supplied ZIP with unzip |
+| `npm run bake` | Trace three bounces of indirect light for the house, cavern and temple room shells using g++, OpenMP and ImageMagick |
+| `npm run build` | Build dist for local preview |
+| `npm run test:browser` | After building dist, launch a preview on port 4173 and replay the adventure through menu buttons in Chromium |
+| `npm run smoke` | Exercise controls, the opening sequence and save recovery against a running dev server, or set URL for another build |
+| `node tests/render.mjs` | Capture representative rooms from the dev server to /tmp |
+| `npm run publish:pages` | Run checks and regenerate docs for GitHub Pages |
 
-* Original adventure by Marc Blank, Dave Lebling, Bruce Daniels and Tim Anderson, published by Infocom. Source release © 2025 Microsoft, [MIT licence](public/LICENSE.txt). This independent project claims no ownership of the original trademarks.
-* [ifvms.js](public/ifvms.txt), Three.js, idb-keyval, Cinzel and EB Garamond. See [notices](public/notices.txt).
-* [Poly Haven](https://polyhaven.com) CC0 textures and evening_meadow sky. Tree cutouts rendered in Blender from fir_tree_01, tree_small_02 and pine_tree_01. Title artwork generated with OpenAI.
-* Original instrumental cues generated with ElevenLabs Music v2.5. See audio.jsonl for the production ledger. ElevenLabs cap is 80,000 credits inclusive of all attempts. Generated effects are reserved for Sound Effects v3.
+Playwright uses /usr/bin/chromium by default. Set CHROME to use a different executable. The browser replay injects a repeatable random stream into its **local test worker only**. No test command entry or debug controls are exposed on the public site.
+
+The site's configured publishing source is **main /docs**. Commit the regenerated docs directory with the source changes. GitHub runs its Pages build and deployment on push. Preserve the CNAME and .nojekyll files in public. Verify the deployed build at https://zork.guygregory.com.
+
+## Production assets
+
+The renderer uses Three.js and custom shaders, offline irradiance atlases, physically based materials, shadow maps, a moving lantern, animated water and locally rendered vegetation. The light baker models shared static shells. Detailed furniture and moving objects are lit at runtime. Three.js uses its WebGL 2 renderer and ACES filmic tone mapping. Native HDR monitor output and a mobile release remain future work.
+
+The original score has 16 instrumental cues generated with ElevenLabs Music v2.5. Credits lists the tracks for listening. The [audio ledger](audio.jsonl) records generated files, generation IDs, prompts, durations and rounded charges. Music used 7,200 of the 80,000 project credits.
+
+Effects are reserved for ElevenLabs Sound Effects v3. No v2 substitute is bundled. Run `python tools/effects.py` to inspect the pending cue list without spending credits. The optional offline generator requires a private ELEVENLABS_API_KEY with effects permission and a confirmed account-specific VERIFIED_V3_MAX_CREDITS_PER_SECOND. Only `python tools/effects.py --generate` makes paid requests. A reservation is recorded before each request. Reconcile any interrupted request with the provider's usage history before generating more. Keep secrets out of the client, environment files committed to Git, and Pages. After generation, rebuild and commit approved clips, the manifest and the updated ledger together.
+
+## Credits and licences
+
+* Zork I by Marc Blank, Dave Lebling, Bruce Daniels and Tim Anderson, published by Infocom. Source release © 2025 Microsoft, [MIT licence](public/LICENSE.txt). This independent adaptation claims no ownership of the original trademarks.
+* [ifvms.js](public/ifvms.txt), Three.js, idb-keyval, Cinzel and EB Garamond. See [third-party notices](public/notices.txt).
+* [Poly Haven](https://polyhaven.com) CC0 materials and evening_meadow sky. Tree cutouts rendered in Blender from fir_tree_01, tree_small_02 and pine_tree_01. Title artwork generated with OpenAI.
