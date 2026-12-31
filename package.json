@@ -1,0 +1,36 @@
+{
+  "name": "zork",
+  "version": "0.2.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test tests/*.mjs",
+    "build": "vite build",
+    "dev": "vite",
+    "check": "tsc && npm test",
+    "publish:pages": "npm run check && vite build --outDir docs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guygregory/zork.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/guygregory/zork/issues"
+  },
+  "homepage": "https://github.com/guygregory/zork#readme",
+  "dependencies": {
+    "@fontsource/cinzel": "^6.0.1",
+    "@fontsource/eb-garamond": "^6.0.2",
+    "@types/three": "^0.188.0",
+    "idb-keyval": "^6.3.0",
+    "ifvms": "^1.1.6",
+    "playwright": "^1.66.1",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "private": true
+}
