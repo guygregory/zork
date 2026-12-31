@@ -1,9 +1,9 @@
 """Offline, resumable ElevenLabs v3 sound generation with a project credit cap.
 
-Dry run by default. Production needs the private API key and a verified maximum
+Verify the existing v2 library by default. New v3 cues require a key and a verified maximum
 credits/second for this account. Never retry a paid request automatically.
 """
-import json, os, sys, urllib.request, uuid, math, pathlib
+import hashlib, json, os, sys, urllib.request, uuid, math, pathlib
 from decimal import Decimal
 
 MODEL = "eleven_text_to_sound_v3"
@@ -63,16 +63,38 @@ def run():
     if any(x.get("status")=="reserved" for x in active):
         sys.exit("Unreconciled request in audio.jsonl. Check billing before further generation.")
     spent=sum(x["credits"] for x in active)
-    library.mkdir(exist_ok=True)
+    # Account for fractional pricing as well as the per-generation integer
+    # charges when deciding whether a new request is safe.
+    def upper_bound(record):
+        if record.get("takes"):
+            return sum(max(t["credits"], math.ceil(t["priceCredits"])) for t in record["takes"])
+        return record["credits"]
+    reserved = sum(map(upper_bound, active))
+    if reserved > LIMIT:
+        sys.exit("Credit limit exceeded.")
+    if execute:
+        library.mkdir(exist_ok=True)
     index=root/"src/sfx.json"
     available=json.loads(index.read_text())
     for name,group,duration,prompt in effects:
-        if name in available: continue
+        if name in available:
+            clip = available[name]
+            path = library / clip["file"]
+            if not path.is_file() or not path.stat().st_size:
+                sys.exit(f"Missing published clip {path}. Restore the file from Git.")
+            selected = next((e for e in reversed(active) if e.get("file") == name and e.get("model", "").startswith("eleven_text_to_sound_")), None)
+            if not selected or selected.get("status") != "complete":
+                sys.exit(f"Missing generation record for {name}.")
+            if selected.get("sha256") != hashlib.sha256(path.read_bytes()).hexdigest():
+                sys.exit(f"Unexpected file contents for {name}.")
+            continue
+        if any(e.get("file") == name and e.get("model", "").startswith("eleven_text_to_sound_") for e in active):
+            sys.exit(f"Found a previous charge for {name}. Restore the manifest before requesting more clips.")
         credit=math.ceil(rate*Decimal(str(duration)))
-        subtotal=sum(x["credits"] for x in active if x.get("category")==group)
+        subtotal=sum(upper_bound(x) for x in active if x.get("category")==group)
         print(name, duration, "seconds",credit or "unpriced")
         if not execute: continue
-        if spent+credit>LIMIT or subtotal+credit>caps[group]:
+        if reserved+credit>LIMIT or subtotal+credit>caps[group]:
             sys.exit("Request exceeds credit allowance.")
         entry=dict(id=str(uuid.uuid4()), file=name,category=group,model=MODEL,duration=duration,prompt=prompt,credits=credit,status="reserved")
         append(entry)
@@ -82,14 +104,19 @@ def run():
             buf=res.read()
             (library/(name+".mp3")).write_bytes(buf)
             actual=math.ceil(Decimal(res.headers["character-cost"]))
-        entry.update(status="complete",credits=actual)
+        entry.update(status="complete",credits=actual,sha256=hashlib.sha256(buf).hexdigest(),
+                     loop=group=="ambient" or name in ["river","falls","machine"])
         append(entry)
         active.append(entry)
         spent+=actual
-        available[name]=name+".mp3"
-        index.write_text(json.dumps(available,indent=2))
+        reserved += actual
+        # Review and mix new takes before release. Keep unreviewed audio low.
+        available[name]=dict(file=name+".mp3", gainDb=-15, offset=0, loop=entry["loop"])
+        index.write_text(json.dumps(available,indent=2)+"\n")
         if actual>credit: sys.exit("Rate changed, further generation stopped.")
-    print("Credits spent or reserved:",spent,"Remaining:",LIMIT-spent)
+    print(f"Verified {len(available)} published clips. Planned cues: {len(effects)}")
+    print("Reported credits:",spent,"Remaining:",LIMIT-spent)
+    print("Conservative total including rounded-up take prices:", reserved)
 if __name__=='__main__':
     if '--generate' in sys.argv:
         import fcntl

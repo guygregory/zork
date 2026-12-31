@@ -831,7 +831,7 @@ export function world(host: HTMLElement, select: (id: number | string) => void) 
       dist += motion.z ** 2
     }
     phase += Math.sqrt(dist) * 3.5
-    footfall(Math.sqrt(dist))
+    footfall(Math.sqrt(dist), keys.has('ShiftLeft'))
     p.y = T.MathUtils.lerp(p.y, (keys.has('ControlLeft') ? 1 : 1.6) + Math.sin(phase) * bob, 0.18)
     let next: number | string = 0
     if (!state.dark) {
@@ -884,6 +884,13 @@ export function world(host: HTMLElement, select: (id: number | string) => void) 
     },
     build,
     pick,
+    // Static point in the player's local frame at the moment of interaction.
+    soundPosition(id: number): [number, number, number] | undefined {
+      const target = hits.find((g) => g.userData.id === id)
+      if (!target) return undefined
+      const point = camera.worldToLocal(target.getWorldPosition(new vec()))
+      return [point.x, point.y, point.z]
+    },
     inspectItem,
     turn,
     keys,

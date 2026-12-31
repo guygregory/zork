@@ -2,6 +2,32 @@
 
 Each edition below is a version of the 3D adaptation. Infocom's original story remains Release 119, serial 880429.
 
+## 0.4.0 — 2026-12-31
+
+Listen for the mailbox hinge, the creak of the house and the rush of water underground. This release adds 30 sound effects and ambience recordings to the existing 16-track score. Saves from versions 0.2.0 and 0.3.0 remain compatible.
+
+[Listen to the 23-second sound preview](https://raw.githubusercontent.com/guygregory/zork/v0.4.0/samples/foley-v0.4.0.mp3) · MP3, 552 KiB
+
+To start playing, drag to look around, use **WASD** to move and click the mailbox. Press **R** for nearby objects, **Tab** for inventory and **M** for travel and the field map.
+
+### Sound in the world
+
+- Added eight looping environments for the meadow, woods, house, caves, mines, river, falls and dam. Ambience fades between locations and continues through changes in the music.
+- Added distinct footsteps on grass, wood and rock. The cadence follows distance and running speed. Footsteps stop when you board a boat.
+- Added 19 cues for objects, encounters and events. A sound can come from the position of an object or creature. Entering darkness can bring a sound from behind you.
+- Connected the effects to the results of story actions. A failed attempt to reopen the mailbox stays silent, for example. Restoring a save does not repeat the last interaction.
+
+### Audio controls
+
+- Adjust **Music volume**, **Sound effects** and **Ambience** separately in Settings. Changing the effects level previews the mailbox sound.
+- The speaker button now mutes all three channels together. Unmuting after travel restores the current location's ambience.
+- The score uses ElevenLabs Music v2.5. All 30 effects use ElevenLabs Sound Effects v2. The game serves the audio files locally without contacting ElevenLabs during play.
+
+### Compatibility
+
+- This desktop release requires WebGL 2, a keyboard and a mouse. Headphones help with directional sounds.
+- The original Release 119 story, 350-point scoring, room boundaries and save format are unchanged. Some locations share scenery and ambient recordings.
+
 ## 0.3.0 — 2026-12-31
 
 Explore the Great Underground Empire in first person using the original story, with a compass, more detailed environments and direct controls for climbing, boating and using objects together. Desktop saves from 0.2.0 remain compatible.

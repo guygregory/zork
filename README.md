@@ -30,6 +30,8 @@ Explore the Great Underground Empire in first person. Start beside the mailbox, 
 
 The compass shows your heading. Gold diamonds mark directions you can try. Walking inside a location is free. Select an exit marker or a direction under Travel to enter another room. The original game controls when turns advance. Select **Field map** under Travel to review the six regional maps as you discover them. Arrows show trips recorded in one direction. You can use a known exit to an adjacent room. The maze stays uncharted. Pick an item in the inventory and choose a second object under **Use with** to combine, give, throw or use a tool. You can drag a portable item's model to turn it around. Change key bindings and field of view under Settings.
 
+The speaker button mutes the whole game. Settings has independent controls for music, sound effects and ambience. Use headphones to hear the direction of nearby objects and creatures.
+
 The game saves automatically in IndexedDB. The pause menu has ten manual slots, a portable JSON export and a matching import tool. Browser storage is local to the site and device. Export a save before clearing site data or moving to another device. Import only your own saves.
 
 ## Fidelity and current limits
@@ -55,6 +57,7 @@ npm run dev
 | `npm run build` | Build dist for local preview |
 | `npm run test:browser` | After building dist, launch a preview on port 4173 and replay the adventure through menu buttons in Chromium |
 | `npm run smoke` | Exercise controls, the opening sequence and save recovery against a running dev server, or set URL for another build |
+| `npm run test:audio` | Verify Web Audio playback, positioning, volume controls, transitions and all 30 decodes against dist or URL |
 | `npm run test:storage` | Verify manual save and restore, export, invalid file rejection and reimport against a running server |
 | `npm run test:map` | Check six regional maps, travel actions and label fit at two desktop sizes |
 | `npm run test:world` | Use a temporary server on port 5179 to render all 110 locations in Chromium and check browser and WebGL errors |
@@ -72,7 +75,7 @@ The site's configured publishing source is **main /docs**. Commit the regenerate
 
 Each release commit must include the version in package.json and package-lock.json, a dated entry at the top of [CHANGELOG.md](CHANGELOG.md), and the matching tested build under docs. The first paragraph is the player-facing summary. Put the list of changes and any known limitations below it.
 
-1. Run `npm run publish:pages`, `npm run build`, `npm run test:browser` and `npm run test:world`. Preview the release notes with `npm run release:notes`.
+1. Run `npm run publish:pages`, `npm run build`, `npm run test:browser`, `npm run test:audio` and `npm run test:world`. Preview the release notes with `npm run release:notes`.
 2. Commit the changes to main and push. Verify the GitHub Pages deployment for that commit and run `URL=https://zork.guygregory.com/ npm run smoke`.
 3. Run `npm run release` using an authenticated GitHub CLI with permission to create releases. The command checks that the working tree is clean and HEAD matches the remote main commit. It publishes and verifies the matching version tag, player-facing notes and links to the versioned changelog and game download.
 4. Use `npm run release:verify` to check the public notes, tag and published files. Verify the ZIP contents and any separate attachments. Use a fresh version number for subsequent releases. Never move an existing tag to another commit.
@@ -87,9 +90,11 @@ The web ZIP can be served from any static HTTP server. For a local copy, extract
 
 The renderer uses Three.js and custom shaders, offline irradiance atlases, physically based materials, shadow maps, a moving lantern, animated water and locally rendered vegetation. The light baker models shared static shells. Detailed furniture and moving objects are lit at runtime. The custom lighting pass uses a 16-bit floating-point framebuffer and three sizes of highlight diffusion when available, followed by ACES tone mapping to sRGB. Auto mode bypasses the extra passes for software rendering. Repeated solid details share instanced geometry. The room geometry includes cave portals based on the original compass bearings and hand-placed landmarks that reflect the story flags. Native HDR monitor output and a mobile release remain future work.
 
-The original score has 16 instrumental cues generated with ElevenLabs Music v2.5. Credits lists the tracks for listening. The [audio ledger](audio.jsonl) records generated files, generation IDs, prompts, durations and rounded charges. Music used 7,200 of the 80,000 project credits.
+The original score has 16 instrumental cues generated with ElevenLabs Music v2.5. Listen to individual tracks in Credits. The sound design uses 30 recordings generated with ElevenLabs Sound Effects v2. Eight ambient loops crossfade according to the location, even if an encounter changes the music. The engine positions interactions and creatures relative to the camera. Footsteps follow the ground material and distance walked. All audio is bundled in this repository. [Listen to a short mix of 13 recordings](samples/foley-v0.4.0.mp3).
 
-Effects are reserved for ElevenLabs Sound Effects v3. No v2 substitute is bundled. Run `python tools/effects.py` to inspect the pending cue list without spending credits. The optional offline generator requires a private ELEVENLABS_API_KEY with effects permission and a confirmed account-specific VERIFIED_V3_MAX_CREDITS_PER_SECOND. Only `python tools/effects.py --generate` makes paid requests. A reservation is recorded before each request. Reconcile any interrupted request with the provider's usage history before generating more. Keep secrets out of the client, environment files committed to Git, and Pages. After generation, rebuild and commit approved clips, the manifest and the updated ledger together.
+The [audio ledger](audio.jsonl) records the generation IDs, selected files, prompts, durations and reported costs. The selected ID for each effect is at the top level. Its four candidates are listed under `takes`. The cost of a group includes all four takes. Sum the top-level costs once. The 16 tracks cost 7,200 credits and the effects cost 996 according to the provider's integer generation charges. The total is 8,196 of the 80,000 project credits. The unrounded pricing data is also recorded for each take. The budget test uses the higher of the reported charge and the rounded-up price for each take.
+
+The [effect manifest](src/sfx.json) holds the individual clip levels and start offsets. Run `python tools/effects.py` to check the local library and credit balance without spending credits. All current clips are present. The optional v3 generation path is for missing cues only. It requires an explicit `--generate` flag and private `ELEVENLABS_API_KEY` and `VERIFIED_V3_MAX_CREDITS_PER_SECOND` settings. Reconcile interrupted requests before generating more. Keep credentials out of the client and repository.
 
 ## Credits and licences
 

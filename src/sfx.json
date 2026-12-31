@@ -1,1 +1,182 @@
-{}
+{
+  "bell": {
+    "file": "bell.mp3",
+    "gainDb": -7.84,
+    "offset": 0,
+    "loop": false
+  },
+  "bird": {
+    "file": "bird.mp3",
+    "gainDb": -2.76,
+    "offset": 0,
+    "loop": false
+  },
+  "case": {
+    "file": "case.mp3",
+    "gainDb": 2.02,
+    "offset": 0.102,
+    "loop": false
+  },
+  "cave": {
+    "file": "cave.mp3",
+    "gainDb": 7.49,
+    "offset": 0,
+    "loop": true
+  },
+  "cyclops": {
+    "file": "cyclops.mp3",
+    "gainDb": -16.01,
+    "offset": 0.102,
+    "loop": false
+  },
+  "door": {
+    "file": "door.mp3",
+    "gainDb": -2.6,
+    "offset": 0,
+    "loop": false
+  },
+  "falls": {
+    "file": "falls.mp3",
+    "gainDb": -9.88,
+    "offset": 0,
+    "loop": true
+  },
+  "grue": {
+    "file": "grue.mp3",
+    "gainDb": 14.93,
+    "offset": 0.022,
+    "loop": false
+  },
+  "hatch": {
+    "file": "hatch.mp3",
+    "gainDb": -5.88,
+    "offset": 0,
+    "loop": false
+  },
+  "home": {
+    "file": "home.mp3",
+    "gainDb": 23.63,
+    "offset": 0,
+    "loop": true
+  },
+  "lantern": {
+    "file": "lantern.mp3",
+    "gainDb": -2.27,
+    "offset": 0,
+    "loop": false
+  },
+  "machine": {
+    "file": "machine.mp3",
+    "gainDb": -16.65,
+    "offset": 0,
+    "loop": true
+  },
+  "mailbox": {
+    "file": "mailbox.mp3",
+    "gainDb": -1.18,
+    "offset": 0,
+    "loop": false
+  },
+  "meadow": {
+    "file": "meadow.mp3",
+    "gainDb": 12.51,
+    "offset": 0,
+    "loop": true
+  },
+  "mine": {
+    "file": "mine.mp3",
+    "gainDb": 34.79,
+    "offset": 0,
+    "loop": true
+  },
+  "mirror": {
+    "file": "mirror.mp3",
+    "gainDb": -0.84,
+    "offset": 0,
+    "loop": false
+  },
+  "paper": {
+    "file": "paper.mp3",
+    "gainDb": 6.15,
+    "offset": 0,
+    "loop": false
+  },
+  "river": {
+    "file": "river.mp3",
+    "gainDb": -12.98,
+    "offset": 0,
+    "loop": true
+  },
+  "rug": {
+    "file": "rug.mp3",
+    "gainDb": -1.35,
+    "offset": 0,
+    "loop": false
+  },
+  "step-grass": {
+    "file": "step-grass.mp3",
+    "gainDb": -2.29,
+    "offset": 0,
+    "loop": false
+  },
+  "step-rock": {
+    "file": "step-rock.mp3",
+    "gainDb": 19.84,
+    "offset": 0,
+    "loop": false
+  },
+  "step-wood": {
+    "file": "step-wood.mp3",
+    "gainDb": 5.25,
+    "offset": 0,
+    "loop": false
+  },
+  "sword": {
+    "file": "sword.mp3",
+    "gainDb": -7.21,
+    "offset": 0,
+    "loop": false
+  },
+  "take": {
+    "file": "take.mp3",
+    "gainDb": 17.4,
+    "offset": 0,
+    "loop": false
+  },
+  "thief": {
+    "file": "thief.mp3",
+    "gainDb": 1.06,
+    "offset": 0.132,
+    "loop": false
+  },
+  "troll": {
+    "file": "troll.mp3",
+    "gainDb": -10.25,
+    "offset": 0,
+    "loop": false
+  },
+  "valve": {
+    "file": "valve.mp3",
+    "gainDb": -0.37,
+    "offset": 0,
+    "loop": false
+  },
+  "water": {
+    "file": "water.mp3",
+    "gainDb": -4.35,
+    "offset": 0.042,
+    "loop": false
+  },
+  "window": {
+    "file": "window.mp3",
+    "gainDb": -0.58,
+    "offset": 0.352,
+    "loop": false
+  },
+  "woods": {
+    "file": "woods.mp3",
+    "gainDb": 11.04,
+    "offset": 0,
+    "loop": true
+  }
+}

@@ -35,7 +35,11 @@ test('all paid music is pinned, unique and accounted for', () => {
   for (const e of music) assert.ok(read('public/music/' + e.file + '.mp3').length > 1000)
   const complete = new Set(lines.filter((e) => e.status === 'complete').map((e) => e.id))
   const costs = lines.filter((e) => e.status !== 'reserved' || !complete.has(e.id))
-  assert.ok(costs.every((e) => ['eleven_music_v2_5', 'eleven_text_to_sound_v3'].includes(e.model)))
+  assert.ok(
+    costs.every((e) =>
+      ['eleven_music_v2_5', 'eleven_text_to_sound_v2', 'eleven_text_to_sound_v3'].includes(e.model),
+    ),
+  )
   assert.ok(costs.reduce((a, e) => a + e.credits, 0) <= 80000)
 })
 

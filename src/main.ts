@@ -135,6 +135,8 @@ function play(t = track) {
   } else if (audio.paused) audio.play().catch(() => {})
 }
 function soundIcon() {
+  $('sound').setAttribute('aria-pressed', String(config.mute))
+  $('sound').title = config.mute ? 'Unmute all audio' : 'Mute all audio'
   $('sound').innerHTML =
     '<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="' +
     (config.mute ? 'M16 10l5 5m-5 0l5-5' : 'M16 8q4 4 0 8M19 5q7 7 0 14') +
@@ -143,6 +145,7 @@ function soundIcon() {
 soundIcon()
 $('sound').onclick = () => {
   config.mute = !config.mute
+  fx.enable(config)
   play()
   soundIcon()
   configSave()
@@ -301,6 +304,8 @@ function settings() {
     const r = el('label', panel, name, 'row'),
       input = document.createElement('input')
     input.type = 'range'
+    input.setAttribute('aria-label', name)
+    if (key === 'effects') input.onchange = fx.preview
     input.min = '' + min
     input.max = '' + max
     input.step = '' + step
@@ -383,7 +388,7 @@ function credits() {
   el(
     'p',
     panel,
-    'Built with Three.js, ifvms.js and Poly Haven materials. Original score generated with ElevenLabs Music v2.5. Title art generated with OpenAI.',
+    'Built with Three.js, ifvms.js and Poly Haven materials. Original score generated with ElevenLabs Music v2.5. Location ambience and sound effects generated with ElevenLabs Sound Effects v2. Title art generated with OpenAI.',
   )
   const release = el('a', panel, '3D Edition v' + version + ' · Release notes') as HTMLAnchorElement
   release.href = 'https://github.com/guygregory/zork/releases/tag/v' + version
@@ -646,7 +651,7 @@ worker.onmessage = ({ data }) => {
     Math.min(22000, 4700 + message.length * 42),
   )
   play(cue(s, message))
-  fx.arrive(s, message, pending)
+  fx.arrive(prev, s, message, pending, render.soundPosition)
   document.body.dataset.turn = String(s.moves)
   document.body.dataset.serial = String(Number(document.body.dataset.serial || 0) + 1)
   if (/restart, restore|restart[\s\S]*quit/i.test(message) || s.quit) {
