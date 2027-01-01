@@ -31,6 +31,7 @@ export function prompts(
   hover: HTMLElement,
   caption: HTMLElement,
   lookup: (id: Target, walking?: boolean) => Hint | undefined,
+  touch = false,
 ) {
   let centre: Target = 0
   let pointer: Target = 0
@@ -39,11 +40,19 @@ export function prompts(
     bottom = 0
   let pressed: { id: Target; time: number } | undefined
   let held = 0
+  let tip: HTMLElement | undefined
+  function gesture(ready: boolean) {
+    if (!tip) return
+    const route = typeof centre === 'string'
+    if (ready) tip.textContent = route ? 'Release for routes' : 'Release for options'
+    else tip.textContent = route ? 'Tap · Hold for routes' : 'Tap · Hold for more'
+  }
   function current() {
     return hover.hidden ? centre : pointer
   }
   function draw(node: HTMLElement, hint?: Hint) {
     node.replaceChildren()
+    if (node === reticle) tip = undefined
     if (!hint) return
     const add = (tag: string, text: string) => {
       const item = document.createElement(tag)
@@ -51,18 +60,23 @@ export function prompts(
       node.append(item)
       return item
     }
-    if (hint.key) add('kbd', hint.key)
-    else node.append(shortcutIcon(walking ? 'Travel' : 'Action'))
+    if (touch) node.append(shortcutIcon(walking ? 'Travel' : 'Action'))
+    else add('kbd', hint.key)
     const verb = add('span', '')
     const text = document.createElement('b')
     text.textContent = hint.verb
     verb.append(text)
     if (hint.name) add('small', hint.name)
+    if (touch && node === reticle && !walking) {
+      tip = add('em', '')
+      gesture(hud.classList.contains('actions-ready'))
+    }
   }
   function cancel() {
     if (!pressed) return
     window.clearTimeout(held)
     hud.classList.remove('holding', 'actions-ready')
+    gesture(false)
     pressed = undefined
   }
   function clear() {
@@ -80,7 +94,7 @@ export function prompts(
       if (walking && centre === id) return
       clear()
     }
-    if (hover.hidden && centre !== id) cancel()
+    if (hover.hidden && (centre !== id || walking !== moving)) cancel()
     centre = id
     walking = moving
     reticle.classList.toggle('walking', moving)
@@ -124,16 +138,19 @@ export function prompts(
     cancel()
     const id = current()
     pressed = { id, time: performance.now() }
-    if (typeof id === 'number' && id) {
+    if (id && !walking && (touch || typeof id === 'number')) {
       hud.classList.add('holding')
-      held = window.setTimeout(() => hud.classList.add('actions-ready'), holdTime)
+      held = window.setTimeout(() => {
+        hud.classList.add('actions-ready')
+        gesture(true)
+      }, holdTime)
     }
   }
   function release() {
     if (!pressed) return
     const { id, time } = pressed
     cancel()
-    if (id === current()) return { id, more: performance.now() - time >= holdTime }
+    if (id === current()) return { id, more: !walking && performance.now() - time >= holdTime }
   }
   hud.style.setProperty('--hold-time', holdTime + 'ms')
   return { focus, clear, pointAt, press, release, cancel, current }

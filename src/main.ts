@@ -509,13 +509,13 @@ function controls() {
       ['Look around', 'Swipe the scene with your other thumb. You can turn while walking.'],
       [
         'Action',
-        'Aim the centre dot and tap the action above it, or tap an object directly. Hold the action until it says Actions, then lift your thumb for more choices.',
+        'Aim the centre dot and tap the button at the bottom right. Hold it until it says Release, then lift your thumb for more choices. You can also tap an object directly.',
       ],
       [
         'Travel',
         config.walkThrough
-          ? 'Push forward toward an exit until the bar fills. Let go or turn away to stop. Lift your thumb before walking again. You can also tap an exit or choose Travel.'
-          : 'Tap an exit or choose Travel. You can enable walking through exits in Settings.',
+          ? 'Push forward toward an exit until the bar fills. Let go or turn away to stop. Lift your thumb before walking again. Tap a direction to go immediately or hold it to see routes.'
+          : 'Tap a direction to go immediately or hold it to see routes. You can enable walking through exits in Settings.',
       ],
       [
         'Nearby and inventory',
@@ -1064,14 +1064,21 @@ function journal() {
     el('p', panel, msg.join('\n'))
   }
 }
-const hints = prompts(hud, $('target'), $('hover'), $('story'), (id, walking) => {
-  if (walking && typeof id === 'string')
-    return { key: touch ? '' : binding('KeyW'), verb: walkingLabel(id), name: 'Release to stop' }
-  const o = s.visible.find((o) => o.id === id)
-  const key = touch ? '' : binding('KeyE')
-  if (o) return { key, verb: actions(o, s)[0][0], name: o.name }
-  if (typeof id === 'string') return { key, verb: 'Go ' + direction(id) }
-})
+const hints = prompts(
+  hud,
+  $('target'),
+  $('hover'),
+  $('story'),
+  (id, walking) => {
+    if (walking && typeof id === 'string')
+      return { key: binding('KeyW'), verb: walkingLabel(id), name: 'Release to stop' }
+    const o = s.visible.find((o) => o.id === id)
+    const key = binding('KeyE')
+    if (o) return { key, verb: actions(o, s)[0][0], name: o.name }
+    if (typeof id === 'string') return { key, verb: 'Go ' + direction(id) }
+  },
+  touch,
+)
 function use(point: string | number, alt = false) {
   if (paused() || busy) return
   if (scenic) {
@@ -1080,7 +1087,7 @@ function use(point: string | number, alt = false) {
   }
   const o = s.visible.find((i) => i.id === point)
   if (o) alt ? inspect(o) : send(actions(o, s)[0][1])
-  else if (typeof point === 'string') send(point)
+  else if (typeof point === 'string') touch && alt ? travel() : send(point)
   else nearby()
 }
 const playable = () => playing && !busy && !finished && !paused() && !scenic
@@ -1204,11 +1211,13 @@ for (const [key, t, fn] of touch ? [...shortcuts].reverse() : shortcuts) {
   const run = () => {
     if (playable()) fn()
   }
-  const b = button($('tools'), t, run)
   if (touch) {
+    if (t === 'Controls') continue
+    const b = button($('tools'), t, run)
     b.prepend(shortcutIcon(t))
     cancelButtons.push(t === 'Action' ? touchButton(b, releaseAction, hints) : touchButton(b, run))
   } else {
+    const b = button($('tools'), t, run)
     const k = el('kbd', b, key)
     k.dataset.key = key.length === 1 ? 'Key' + key : key
     b.prepend(k)

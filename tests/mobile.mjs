@@ -130,9 +130,18 @@ async function layout() {
           issues.push(id + ' overlaps ' + other)
       }
     }
-    if (box('#target').bottom >= box('#reticle').top) issues.push('action not above centre')
+    const name = get('#target small')
+    if (name && name.scrollHeight > name.clientHeight && getComputedStyle(name).overflowY === 'hidden')
+      issues.push('action clips descenders')
+    const action = box('#target')
+    if (action.right < innerWidth - 32 || action.bottom < innerHeight - 32 || action.top < innerHeight / 2)
+      issues.push('action out of thumb reach')
+    if (action.left < box('#joystick').right + 8) issues.push('insufficient space between thumbs')
     if (box('#tools').right < innerWidth - 30 || box('#tools').top > 30) issues.push('shortcuts moved')
-    if (box('#joystick').left > 40 || box('#joystick').bottom < innerHeight - 48) issues.push('stick moved')
+    const stick = box('#joystick')
+    const centre = (stick.top + stick.bottom) / 2
+    if (stick.left > 40 || centre < 0.55 * innerHeight || centre > 0.83 * innerHeight)
+      issues.push('stick moved')
     for (const b of document.querySelectorAll('#tools button,#target')) {
       if (b.offsetWidth < 44 || b.offsetHeight < 44 || b.scrollWidth > b.clientWidth + 1)
         issues.push('bad tap target ' + b.innerText)
@@ -213,7 +222,6 @@ try {
   await page.locator('#hud').waitFor()
   assert.deepEqual(await page.locator('#tools button').allTextContents(), [
     'Menu',
-    'Controls',
     'Travel',
     'Inventory',
     'Nearby',
@@ -221,6 +229,9 @@ try {
   ])
   for (const [width, height] of [
     [320, 568],
+    [375, 460],
+    [417, 320],
+    [568, 320],
     [844, 390],
     [768, 1024],
     [390, 674],
@@ -237,6 +248,7 @@ try {
     ['Inventory', 'Inventory'],
     ['Controls', 'Controls'],
   ]) {
+    if (name === 'Controls') await tap('Menu')
     await tap(name)
     assert.equal(await heading(), title)
     const gap = await page
@@ -260,6 +272,7 @@ try {
     }
     if (name === 'Controls') {
       assert.match(await page.locator('#panel').innerText(), /joystick/i)
+      assert.match(await page.locator('#panel').innerText(), /bottom right/i)
       const finger = { x: 200, y: 544, id: 1 }
       await start(finger)
       for (let i = 1; i <= 8; i++) await move({ ...finger, y: finger.y - 45 * i })
@@ -285,10 +298,33 @@ try {
   await changed(initial)
   console.log('Passed touch shortcuts, scrolling, journal and sound preference')
 
+  const target = page.locator('#target')
+  const hint = target.locator('em')
+  const hold = async (releaseText) => {
+    const bounds = await target.boundingBox()
+    await start(await point('#target'))
+    await page.locator('#hud.actions-ready').waitFor({ timeout: 10000 })
+    assert.equal(await hint.textContent(), releaseText)
+    assert.deepEqual(await target.boundingBox(), bounds, 'The button shifted under the thumb')
+    await end()
+  }
+  await load([], [6.25, 0, -0.045, -1.3])
+  const west = await serial()
+  assert.equal(await target.locator('b').textContent(), 'Go South')
+  assert.equal(await hint.textContent(), 'Tap · Hold for routes')
+  await hold('Release for routes')
+  assert.equal(await heading(), 'Travel')
+  await tap('Close')
+  assert.equal(await serial(), west)
+  await target.tap()
+  await changed(west)
+  assert.equal(await page.locator('#region').textContent(), 'South of House')
+  console.log('Passed holding a direction to see routes and tapping once to travel')
+
   const back = ['north', 'east']
   await load(back, [3.228, -3.169, 0.003, 0])
   const closed = await serial()
-  const target = page.locator('#target')
+  assert.equal(await hint.textContent(), 'Tap · Hold for more')
   assert.match(await target.textContent(), /open.*window/i)
   const resting = await point('#reticle', 2)
   const idle = await point('#joystick')
@@ -301,11 +337,10 @@ try {
   assert.equal(await serial(), closed)
   const action = await point('#target')
   await start(action)
-  await move({ ...action, y: action.y + 105 })
+  await move({ ...action, y: action.y - 105 })
   await end()
-  await start(action)
-  await page.locator('#hud.actions-ready').waitFor({ timeout: 10000 })
-  await end()
+  await still()
+  await hold('Release for options')
   assert.match(await heading(), /kitchen window/i)
   await tap('Close')
   assert.equal(await serial(), closed)
@@ -320,8 +355,12 @@ try {
   const push = (x, z) => ({ ...stick, x: stick.x + x, y: stick.y + z })
   const forward = push(0, -68)
   const look = { x: 236, y: 490, id: 2 }
+  const opacity = () => page.locator('#joystick').evaluate((el) => Number(getComputedStyle(el).opacity))
+  const restingOpacity = await opacity()
+  assert.ok(restingOpacity >= 0.25 && restingOpacity <= 0.7)
   let p = await pose()
   await start(stick)
+  assert.equal(await opacity(), 1)
   await move(push(2, 2))
   await frames()
   assert.deepEqual(await pose(), p)
@@ -344,6 +383,7 @@ try {
   }
   await end()
   await still()
+  assert.equal(await opacity(), restingOpacity)
   await frames()
   assert.deepEqual(await pose(), p)
   console.log('Passed neutral zone, forward, back, both strafes and return to rest')
@@ -416,6 +456,8 @@ try {
   await move(forward)
   await crossing.waitFor()
   assert.equal(await crossing.locator('b').textContent(), 'Going East')
+  assert.equal(await hint.count(), 0)
+  assert.equal(await crossing.locator('small').textContent(), 'Release to stop')
   assert.equal(await crossing.locator('kbd').count(), 0)
   await end()
   await still()

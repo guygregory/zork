@@ -24,7 +24,12 @@ html.touch {
 .touch #hud {
   --pad: clamp(110px, 33vw, 144px);
   --pad-left: calc(var(--left) + 9px);
-  --pad-bottom: calc(var(--bottom) + 12px);
+  --pad-bottom: calc(var(--bottom) + clamp(62px, 16dvh, 128px));
+  --action-right: calc(var(--right) + 5px);
+  --action-width: min(
+    clamp(166px, 46vw, 206px),
+    100vw - var(--pad-left) - var(--pad) - var(--action-right) - 12px
+  );
   --tool: clamp(60px, 16.5vw, 72px);
   --tool-h: clamp(46px, 6.9dvh, 56px);
   --gap: clamp(4px, 0.75dvh, 7px);
@@ -52,7 +57,7 @@ html.touch {
   display: none;
 }
 
-/* Keep the lower right free for looking, including during a walk. */
+/* The shortcut strip leaves the centre clear for looking around. */
 .touch #tools {
   left: auto;
   top: var(--top);
@@ -96,32 +101,45 @@ html.touch {
   width: calc(var(--tool-h) * 0.43);
 }
 .touch #target:not(:empty) {
+  left: auto;
+  right: var(--action-right);
   top: auto;
-  bottom: calc(50% + clamp(18px, 3.2dvh, 32px));
-  width: max-content;
-  min-width: min(156px, 100% - 2 * var(--rail));
-  max-width: min(294px, 100% - 2 * var(--rail));
-  min-height: 56px;
-  padding: 9px 15px;
+  bottom: calc(var(--bottom) + 6px);
+  transform: none;
+  width: var(--action-width);
+  min-height: 80px;
+  padding: 10px 11px 9px;
   display: grid;
-  grid-template-columns: 25px minmax(0, 1fr);
-  gap: 2px 11px;
-  border-color: #f2d092;
-  background: linear-gradient(160deg, #49381ef7, #171811f2 85%);
+  grid-template-columns: 24px minmax(0, max-content);
+  place-content: center;
+  gap: 2px 9px;
+  border-color: #f2d092ba;
+  background: linear-gradient(155deg, #20190d7a, #06110f82 85%);
+  -webkit-backdrop-filter: blur(0.75px) brightness(0.69);
+  backdrop-filter: blur(0.75px) brightness(0.69);
   box-shadow:
-    0 3px 14px #0009,
-    inset 0 0 0 3px #efc67917;
+    0 3px 12px #0006,
+    inset 0 0 0 3px #efc67912;
+  text-shadow:
+    0 1px 2px black,
+    0 0 6px #000b;
   white-space: normal;
   font-size: 15px;
   font-weight: 600;
+  letter-spacing: 0.045em;
   line-height: 1.1;
+}
+@supports not ((backdrop-filter: brightness(1)) or (-webkit-backdrop-filter: brightness(1))) {
+  .touch #target:not(:empty) {
+    background-color: #0006;
+  }
 }
 .touch #target svg {
   grid-row: span 2;
-  width: 25px;
+  width: 24px;
   color: #ffda93;
 }
-.touch #target span:last-child {
+.touch #target span:not(:has(+ small)) {
   grid-row: span 2;
 }
 .touch #target span {
@@ -130,7 +148,9 @@ html.touch {
 }
 .touch #target small {
   display: block;
-  color: #f4d6a0;
+  /* Wrapped names need the full descenders of the typeface. */
+  overflow: visible;
+  color: #ffebc7;
   border: 0;
   padding: 0;
   font:
@@ -141,8 +161,27 @@ html.touch {
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.touch #tools button.touch-down,
+.touch #target em {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  color: #f8dfb0;
+  font:
+    400 14px/1 'EB Garamond',
+    serif;
+  letter-spacing: 0.015em;
+}
 .touch #target.touch-down:not(:empty) {
+  border-color: #fff0b7;
+  background-color: #884e1199;
+}
+.touch #hud.holding #target::after {
+  inset: -1px 10% auto;
+  height: 3px;
+}
+.touch #hud.actions-ready #target em {
+  color: #fff6dd;
+}
+.touch #tools button.touch-down {
   background: #66491cf5;
   border-color: #fff0b7;
   box-shadow:
@@ -156,6 +195,7 @@ html.touch {
 
 .touch #joystick {
   display: block;
+  opacity: 0.46;
   position: absolute;
   pointer-events: auto;
   left: var(--pad-left);
@@ -203,15 +243,22 @@ html.touch {
   box-shadow: 0 0 6px #ffd07473;
 }
 .touch #joystick.engaged {
+  opacity: 1;
   border-color: #ffe8ae;
   background-color: #a38040a8;
 }
+/* Above the reticle on narrow screens, leaving the thumb area open. */
 .touch #story {
-  --story-bottom: calc(var(--pad) + var(--pad-bottom) + 8px);
-  --rail-end: calc(var(--top) + 6 * var(--tool-h) + 5 * var(--gap) + 4px);
-  --space: min(26dvh, 100dvh - max(53dvh, var(--rail-end)) - var(--story-bottom));
-  max-width: 98vw;
-  padding-inline: 6vw;
+  --story-bottom: calc(50dvh + 24px);
+  --space: min(26dvh, 50dvh - var(--top) - 110px);
+  --start: var(--left);
+  --end: var(--rail);
+  /* Centre short lines, moving longer ones just far enough to clear the controls. */
+  transform: translateX(clamp(var(--start) - 50vw, -50%, 50vw - var(--end) - 100%));
+  max-width: min(800px, 100vw - var(--start) - var(--end));
+  padding-inline: 4vw;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .touch #story.continued {
   --dot: #f0cf94 1.3px, transparent 1.8px;
@@ -226,6 +273,9 @@ html.touch {
   transition: none;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .touch #joystick:not(.engaged) {
+    transition: opacity 240ms ease-out;
+  }
   .touch #joystick:not(.engaged) .knob {
     transition: transform 100ms ease-out;
   }
@@ -364,6 +414,23 @@ html.touch {
     font-size: 17px;
   }
 }
+/* Short windows need two columns to leave room for a multi-line action. */
+@media (max-width: 457px) and (max-height: 480px) {
+  .touch #hud {
+    --tool: 56px;
+    --tool-h: 44px;
+    --rail: calc(var(--right) + 2 * var(--tool) + var(--gap) + 10px);
+    --pad: clamp(90px, 26dvh, 121px);
+    --pad-bottom: calc(var(--bottom) + 10dvh);
+  }
+  .touch #tools {
+    display: grid;
+    grid-template-columns: repeat(2, var(--tool));
+  }
+  .touch #tools button {
+    font-size: 13px;
+  }
+}
 /* A row across the upper right of a wide screen keeps the shortcuts
    clear of the action button and leaves the scene open below. */
 @media (orientation: landscape) and (min-width: 458px) {
@@ -371,10 +438,11 @@ html.touch {
     --tool: clamp(52px, 8.45vw, 72px);
     --tool-h: clamp(46px, 12dvh, 54px);
     --gap: clamp(3px, 0.6vw, 7px);
-    --rail: calc(var(--right) + 6 * var(--tool) + 5 * var(--gap) + 8px);
+    --rail: calc(var(--right) + 5 * var(--tool) + 4 * var(--gap) + 8px);
     --pad: clamp(96px, 32dvh, 142px);
     --pad-left: calc(var(--left) + 8px);
-    --pad-bottom: calc(var(--bottom) + 6px);
+    --pad-bottom: calc(var(--bottom) + clamp(30px, 12dvh, 104px));
+    --action-width: clamp(166px, 24vw, 211px);
   }
   .touch #tools {
     flex-direction: row-reverse;
@@ -382,26 +450,17 @@ html.touch {
   .touch #tools button {
     font-size: clamp(13px, 1.95vw, 16px);
   }
-  .touch #target:not(:empty) {
-    min-width: 160px;
-    max-width: min(285px, 48vw);
-  }
   .touch #story {
     --story-bottom: var(--bottom);
     --space: min(30dvh, 46dvh - var(--story-bottom));
-    max-width: min(800px, 100vw - 2 * (var(--pad-left) + var(--pad) + 8px));
-    padding-inline: 3vw;
-  }
-}
-@media (orientation: landscape) and (min-width: 458px) and (max-width: 558px) {
-  .touch #hud {
-    --heading-width: calc(25vw - var(--left) - 6px);
+    --start: calc(var(--pad-left) + var(--pad) + 6px);
+    --end: calc(var(--action-right) + var(--action-width) + 6px);
+    padding-inline: 2.5vw;
   }
 }
 @media (orientation: landscape) and (max-height: 300px) {
   .touch #target:not(:empty) {
-    bottom: calc(50% + 12px);
-    min-height: 46px;
+    min-height: 68px;
     padding-block: 5px;
     font-size: 14px;
   }
@@ -429,7 +488,7 @@ html.touch {
     margin-block: 2cqw;
   }
 }
-@media (max-height: 410px) {
+@media (max-height: 440px) {
   .touch .crest,
   .touch .orn {
     display: none;
@@ -451,15 +510,7 @@ html.touch {
     display: none;
   }
 }
-@media (orientation: portrait) and (max-height: 599px) {
-  .touch #story {
-    --space: calc(47dvh - var(--story-bottom));
-    left: 0;
-    transform: none;
-    width: calc(100vw - var(--rail));
-  }
-}
-@media (orientation: landscape) and (max-height: 329px) {
+@media (orientation: landscape) and (max-height: 329px), (orientation: portrait) and (max-height: 440px) {
   .touch #mast {
     left: 50%;
     width: min(90vw, 420px);

@@ -2,6 +2,19 @@
 
 Each edition below is a version of the 3D adaptation. Infocom's original story remains Release 119, serial 880429.
 
+## 0.7.1 — 2027-01-01
+
+The current action is now within reach of your right thumb. The joystick sits higher on the left and fades when you lift your thumb.
+
+### Mobile controls
+
+- Tap the translucent button at the bottom right to perform the action shown. Hold it until the hint reads **Release for options**, then lift your thumb to see other choices.
+- Tap a direction such as **Go South** to travel. Hold it and release to see routes without spending a turn.
+- The joystick brightens as soon as you touch it. In portrait, story text appears above the centre dot so your thumbs leave it visible.
+- **Controls** is still available in **Menu**. Removing its shortcut leaves five buttons at the upper right.
+
+Desktop controls and existing saves are unchanged.
+
 ## 0.7.0 — 2027-01-01
 
 Explore with both thumbs. Move with the joystick at the lower left, swipe the scene to look around and tap the action above the centre dot. The mobile game keeps the page at its original scale while you play.

@@ -22,11 +22,11 @@ The [walkthrough](https://zork.guygregory.com/walkthrough/) includes 12 scenes w
 
 ### Phone and tablet
 
-Move the lower-left stick with one thumb and swipe anywhere on the scene with the other to look around. Push gently to line up a doorway, or push farther to walk faster. Release the stick to stop. Two fingers can move independently without zooming the page.
+Move the stick on the left with one thumb and swipe the scene with the other to look around. Push gently to line up a doorway, or push farther to walk faster. Release the stick to stop and it fades back into the scene. Two fingers can move independently without zooming the page.
 
-Aim the dot and tap the **action above it**. Hold until the verb changes to **Actions**, then release for more choices. You can also tap an object directly. Use **Nearby** to find small objects, reach **Speech & gestures** or inspect something out of view.
+Aim the dot and tap the **bottom-right button** for the action shown. To see more choices, hold until the hint says **Release for options**, then lift your thumb. For a direction like **Go South**, a tap travels immediately and a hold opens the route list. You can also tap an object directly. Use **Nearby** to find small objects, reach **Speech & gestures** or inspect something out of view.
 
-The six shortcuts sit at the upper right. **Menu** contains the sound switch, journal, saves and settings. Adjust **Look speed** and **Caption size** in Settings. Drag the field map to see more of a region, then tap a room to see its routes.
+Five shortcuts sit at the upper right. **Menu** contains **Controls**, the sound switch, journal, saves and settings. Adjust **Look speed** and **Caption size** in Settings. Drag the field map to see more of a region, then tap a room to see its routes.
 
 [Portrait controls](screenshots/mobile-portrait.jpg) · [Landscape controls](screenshots/mobile-landscape.jpg)
 

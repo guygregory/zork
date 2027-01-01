@@ -664,12 +664,12 @@ a {
   background: #775221;
   color: #fff6cd;
 }
-:is(#hover, #target) span:has(+ small) {
+:is(#hover, #target) kbd + span:has(+ small) {
   display: grid;
   grid-template-areas: 'verb';
   text-align: center;
 }
-:is(#hover, #target) span:has(+ small)::before {
+:is(#hover, #target) kbd + span:has(+ small)::before {
   grid-area: verb;
   content: 'Actions';
   visibility: hidden;
@@ -678,10 +678,10 @@ a {
   grid-area: verb;
   font-weight: inherit;
 }
-#hud.actions-ready :is(#hover, #target) span:has(+ small) b {
+#hud.actions-ready :is(#hover, #target) kbd + span:has(+ small) b {
   visibility: hidden;
 }
-#hud.actions-ready :is(#hover, #target) span:has(+ small)::before {
+#hud.actions-ready :is(#hover, #target) kbd + span:has(+ small)::before {
   visibility: inherit;
 }
 @media (prefers-reduced-motion: no-preference) {
