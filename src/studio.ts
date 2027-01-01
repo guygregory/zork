@@ -89,11 +89,20 @@ export function rotateItem(renderer: T.WebGLRenderer, scene: T.Scene, model: T.O
     pivot.position.copy(center).multiplyScalar(-scale)
     renderer.render(scene, eye)
   }
-  screen.onpointerdown = (e) => screen.setPointerCapture(e.pointerId)
+  let x = 0,
+    y = 0
+  screen.onpointerdown = (e) => {
+    if (!e.isPrimary) return
+    x = e.clientX
+    y = e.clientY
+    screen.setPointerCapture(e.pointerId)
+  }
   screen.onpointermove = (e) => {
-    if (!screen.hasPointerCapture(e.pointerId)) return
-    pivot.rotateOnWorldAxis(new T.Vector3(0, 1, 0), 0.014 * e.movementX)
-    pivot.rotateOnWorldAxis(new T.Vector3(1, 0, 0), 0.014 * e.movementY)
+    if (!e.isPrimary || !screen.hasPointerCapture(e.pointerId)) return
+    pivot.rotateOnWorldAxis(new T.Vector3(0, 1, 0), 0.014 * (e.clientX - x))
+    pivot.rotateOnWorldAxis(new T.Vector3(1, 0, 0), 0.014 * (e.clientY - y))
+    x = e.clientX
+    y = e.clientY
     draw()
   }
   draw()

@@ -185,6 +185,54 @@ try {
   }
   console.log('Whole lines fit between the action and toolbar at 100% and 150% caption sizes')
   await page.close()
+
+  const phone = await browser.newPage({
+    viewport: { width: 390, height: 674 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  })
+  phone.on('pageerror', (e) => errors.push(e.message))
+  await phone.goto(server.resolvedUrls.local[0])
+  await phone.clock.install()
+  await phone.evaluate(async () => {
+    const { captions } = await import('/src/captions.ts')
+    const story = document.getElementById('story')
+    document.getElementById('title').hidden = true
+    document.getElementById('hud').hidden = false
+    story.style.fontSize = '27px'
+    await document.fonts.ready
+    window.reading = captions(story, true)
+    reading.show(Array.from({ length: 13 }, (_, i) => 'Line ' + i).join('\n'))
+    reading.pause('moving', true)
+  })
+  const position = () =>
+    phone.locator('#story').evaluate((node) => ({
+      top: node.scrollTop,
+      height: node.clientHeight,
+      end: node.scrollHeight,
+      more: node.classList.contains('continued'),
+      visible: node.style.opacity === '1',
+    }))
+  await phone.clock.fastForward(30000)
+  let current = await position()
+  assert.ok(current.top === 0 && current.more && current.visible)
+  await phone.evaluate(() => reading.pause('moving', false))
+  for (let i = 0; i < 13 && current.more; i++) {
+    await phone.clock.fastForward(30000)
+    const next = await position()
+    assert.ok(next.visible && next.top > current.top && next.top <= current.top + current.height + 1)
+    current = next
+  }
+  assert.ok(!current.more && Math.abs(current.top + current.height - current.end) <= 1)
+  await phone.clock.fastForward(30000)
+  assert.equal((await position()).visible, false)
+  await phone.evaluate(() => reading.show('A new turn.'))
+  current = await position()
+  assert.ok(current.visible && !current.more && current.top === 0)
+  await phone.close()
+  console.log('Phone captions pause while moving, show every line and start each turn at the top')
+
   const game = await browser.newPage({ viewport: { width: 1050, height: 700 } })
   game.setDefaultTimeout(180000)
   game.on('pageerror', (e) => errors.push(e.message))

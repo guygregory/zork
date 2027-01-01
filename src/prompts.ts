@@ -1,3 +1,5 @@
+import { shortcutIcon } from './icons'
+
 type Target = number | string
 type Hint = { key: string; verb: string; name?: string }
 const holdTime = 350
@@ -49,7 +51,8 @@ export function prompts(
       node.append(item)
       return item
     }
-    add('kbd', hint.key)
+    if (hint.key) add('kbd', hint.key)
+    else node.append(shortcutIcon(walking ? 'Travel' : 'Action'))
     const verb = add('span', '')
     const text = document.createElement('b')
     text.textContent = hint.verb

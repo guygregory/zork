@@ -1,5 +1,7 @@
 import { version } from '../package.json'
 import { prompts } from './prompts'
+import { joystick, pushingForward, touchButton, touchLayout, trackPointer } from './touch'
+import { shortcutIcon } from './icons'
 import { remappable, upgradeKeys } from './controls'
 import { direction, straightAhead, walkingLabel } from './walking'
 import { captions } from './captions'
@@ -9,6 +11,7 @@ import { sketch, record, inMaze, type Route } from './map'
 import * as fx from './sound'
 import { cue } from './score'
 import './style.css'
+import './mobile.css'
 import { get, set, getMany } from 'idb-keyval'
 import type { State, Item, world } from './world'
 import { actions, label, noun, pairing, type Action } from './actions'
@@ -18,8 +21,14 @@ const panel = $('panel'),
   menu = $('menu'),
   hud = $('hud'),
   title = $('title')
+const touch = touchLayout(releaseInput)
+if (touch) {
+  $('top').hidden = true
+  $('keys').remove()
+  $('target').tabIndex = 0
+}
 const loading = travelIndicator($('world'))
-const narration = captions($('story'))
+const narration = captions($('story'), touch)
 const base = new URL('./', location.href).href
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
 $('version').textContent = '3D Edition v' + version
@@ -156,12 +165,25 @@ function soundIcon() {
     '"/></svg>'
 }
 soundIcon()
-$('sound').onclick = () => {
+function toggleSound() {
   config.mute = !config.mute
   fx.enable(config)
   play()
   soundIcon()
   configSave()
+}
+$('sound').onclick = toggleSound
+function soundSetting() {
+  const toggle = row('Sound', () => {
+    toggleSound()
+    update()
+  })
+  toggle.setAttribute('role', 'switch')
+  function update() {
+    toggle.setAttribute('aria-checked', String(!config.mute))
+    toggle.querySelector('small')!.textContent = config.mute ? 'Off' : 'On'
+  }
+  update()
 }
 $('full').onclick = async () => {
   try {
@@ -212,6 +234,7 @@ function compareLight(hold: boolean) {
 function sceneryOnly(hide: boolean) {
   if (scenic === hide) return
   scenic = hide
+  if (hide) releaseInput()
   narration.pause('scenery', hide)
   document.body.classList.toggle('scenic', hide)
   render?.showMarkers(!hide)
@@ -225,7 +248,7 @@ function lookAround() {
   const [, , pitch, yaw] = render.pose()
   const back = button(document.body, 'Return to ending', () => returnToEnding?.())
   back.id = 'backToEnding'
-  el('kbd', back, 'Esc')
+  if (!touch) el('kbd', back, 'Esc')
   returnToEnding = () => {
     returnToEnding = undefined
     back.remove()
@@ -242,11 +265,9 @@ function lookAround() {
   render.activate(true, true)
 }
 function modal(name: string, back: () => void = close) {
-  compareLight(false)
+  releaseInput()
   narration.pause('menu', true)
   sceneryOnly(false)
-  hints.cancel()
-  hints.clear()
   if (document.pointerLockElement) document.exitPointerLock()
   render?.activate(false)
   shade.hidden = false
@@ -344,6 +365,7 @@ function remap() {
 }
 function settings() {
   modal('Settings')
+  if (touch) soundSetting()
   let syncAdaptive = () => {}
   let syncScale = () => {}
   for (const [key, name, min, max, step] of [
@@ -477,10 +499,35 @@ function settings() {
     config.walkThrough ? 'On' : 'Off',
   )
   row('Controls', controls)
-  row('Key bindings', remap)
+  if (!touch) row('Key bindings', remap)
 }
 function controls() {
   modal('Controls')
+  if (touch) {
+    for (const [name, tip] of [
+      ['Move', 'Drag the joystick to walk forward, back or sideways. Push farther to walk faster.'],
+      ['Look around', 'Swipe the scene with your other thumb. You can turn while walking.'],
+      [
+        'Action',
+        'Aim the centre dot and tap the action above it, or tap an object directly. Hold the action until it says Actions, then lift your thumb for more choices.',
+      ],
+      [
+        'Travel',
+        config.walkThrough
+          ? 'Push forward toward an exit until the bar fills. Let go or turn away to stop. Lift your thumb before walking again. You can also tap an exit or choose Travel.'
+          : 'Tap an exit or choose Travel. You can enable walking through exits in Settings.',
+      ],
+      [
+        'Nearby and inventory',
+        'Nearby lists objects you can reach. Open Inventory to inspect, combine or use what you carry.',
+      ],
+      ['Menu', 'Change the sound, save or load a game, or open the journal to read earlier descriptions.'],
+    ]) {
+      el('h3', panel, name)
+      el('p', panel, tip)
+    }
+    return
+  }
   el(
     'p',
     panel,
@@ -695,6 +742,10 @@ function importGame() {
 function pause() {
   modal('Adventure paused')
   row('Resume', close)
+  if (touch) {
+    soundSetting()
+    row('Journal', journal)
+  }
   row('Save game', () => slots(true))
   row('Load game', () => slots(false))
   row('Settings', settings)
@@ -731,6 +782,7 @@ async function start(f?: any) {
       render = world($('world'), hints.focus, false, {
         enabled: () => config.walkThrough && !busy && !finished && !paused(),
         enter: send,
+        stick: pad?.axes,
       })
       defaultHdr = render.processing.active
       render.processing.metering(config.metering)
@@ -739,7 +791,7 @@ async function start(f?: any) {
       render.quality(config.resolution, config.adaptive)
       render.fieldOfView(config.fov)
       render.setBob(config.bob ? 0.029 : 0)
-      bindMouse()
+      bindView()
     }
     restored = f
     routes = f?.routes || []
@@ -759,6 +811,7 @@ function send(cmd: string) {
   compareLight(false)
   pending = cmd
   busy = true
+  releaseInput()
   render.activate(false)
   close()
   loading.begin()
@@ -820,7 +873,8 @@ worker.onmessage = async ({ data }) => {
       render.activate(true)
     }
     el('p', panel, s.epilogue ? message.split('Would you like to restart')[0].trim() : message)
-    if (s.epilogue) row('Look around', lookAround, 'Drag or use arrows').id = 'lookAround'
+    if (s.epilogue)
+      row('Look around', lookAround, touch ? 'Swipe to turn' : 'Drag or use arrows').id = 'lookAround'
     row('Load game', () => slots(false))
     row('New game', () => start())
     row('Return to title', home)
@@ -1012,9 +1066,9 @@ function journal() {
 }
 const hints = prompts(hud, $('target'), $('hover'), $('story'), (id, walking) => {
   if (walking && typeof id === 'string')
-    return { key: binding('KeyW'), verb: walkingLabel(id), name: 'Release to stop' }
+    return { key: touch ? '' : binding('KeyW'), verb: walkingLabel(id), name: 'Release to stop' }
   const o = s.visible.find((o) => o.id === id)
-  const key = binding('KeyE')
+  const key = touch ? '' : binding('KeyE')
   if (o) return { key, verb: actions(o, s)[0][0], name: o.name }
   if (typeof id === 'string') return { key, verb: 'Go ' + direction(id) }
 })
@@ -1029,84 +1083,136 @@ function use(point: string | number, alt = false) {
   else if (typeof point === 'string') send(point)
   else nearby()
 }
-function bindMouse() {
+const playable = () => playing && !busy && !finished && !paused() && !scenic
+const pad = touch
+  ? joystick($('joystick'), playable, (axes) => {
+      const moving = !!(axes.x || axes.z)
+      hud.classList.toggle('moving', moving)
+      narration.pause('moving', moving)
+      if (!pushingForward(axes)) render?.stopWalking()
+      render?.invalidate()
+    })
+  : undefined
+let cancelLook: () => void
+const cancelButtons: (() => void)[] = []
+function bindView() {
   const c = render.canvas
   c.addEventListener('webglcontextlost', () => {
-    drag = false
-    hints.cancel()
+    releaseInput()
     if (document.pointerLockElement === c) document.exitPointerLock()
     toast('Graphics paused. Waiting for the browser to reconnect.')
     clearTimeout(timer)
   })
   c.addEventListener('webglcontextrestored', () => toast('Graphics restored.'))
-  let drag = false,
-    movement = 0
   c.addEventListener('wheel', narration.scroll, { passive: false })
-  c.onpointerdown = (e) => {
-    if (paused() || busy) return
-    hints.cancel()
-    hints.clear()
-    drag = true
-    movement = 0
-    c.setPointerCapture(e.pointerId)
-  }
-  c.onpointerleave = () => {
-    hints.clear()
-  }
-  c.onpointercancel = () => {
-    drag = false
-    hints.clear()
-  }
-  c.onpointermove = (e) => {
-    if (paused() || busy) return
-    if (drag || document.pointerLockElement) {
+  const pick = (e: PointerEvent) =>
+    render.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
+  let x = 0,
+    y = 0,
+    moved = false,
+    distance = 0,
+    started = 0,
+    canTap = false
+  const drag = trackPointer(c, {
+    start(e) {
+      if (paused() || busy) return false
+      hints.cancel()
       hints.clear()
-      movement += Math.abs(e.movementX) + Math.abs(e.movementY)
-      const m = config.sensitivity * 0.000055
-      if (movement >= 5) narration.look()
-      render.turn(e.movementX * m, e.movementY * m)
-    } else if (!scenic && !render.keys.size) {
-      const id = render.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
-      const active = hints.pointAt(id, e.clientX, e.clientY)
+      moved = false
+      canTap = e.isPrimary
+      distance = 0
+      x = e.clientX
+      y = e.clientY
+      started = performance.now()
+      return true
+    },
+    move(e) {
+      hints.clear()
+      // Touch movementX/Y can be zero or expressed in device pixels.
+      // Use CSS pixels and ignore small finger tremors until a drag begins.
+      const finger = e.pointerType !== 'mouse'
+      const dx = finger ? e.clientX - x : e.movementX
+      const dy = finger ? e.clientY - y : e.movementY
+      if (finger && !moved && Math.hypot(dx, dy) < 7) return
+      x = e.clientX
+      y = e.clientY
+      distance += Math.abs(dx) + Math.abs(dy)
+      moved ||= distance >= 5
+      if (moved) narration.look()
+      const scale = config.sensitivity * (finger ? 0.00012 : 0.000055)
+      render.turn(dx * scale, dy * scale)
+    },
+    end(e) {
+      if (!e || !canTap || moved || paused() || busy) return
+      if (e.pointerType !== 'mouse' && Math.hypot(e.clientX - x, e.clientY - y) >= 7) return
+      if (returnToEnding) {
+        returnToEnding()
+        return
+      }
+      if (scenic) {
+        sceneryOnly(false)
+        return
+      }
+      const id = document.pointerLockElement ? hints.current() : pick(e)
+      if (id) use(id, e.button === 2 || (e.pointerType === 'touch' && performance.now() - started >= 450))
+    },
+  })
+  // A resting thumb must not turn into an object tap when the stick
+  // finger lifts first. Both fingers may still steer independently.
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!e.isPrimary && drag.active()) canTap = false
+    },
+    true,
+  )
+  cancelLook = drag.cancel
+  c.onpointerleave = () => hints.clear()
+  c.onpointermove = (e) => {
+    if (paused() || busy || drag.active() || e.pointerType !== 'mouse') return
+    if (document.pointerLockElement) {
+      hints.clear()
+      narration.look()
+      const scale = config.sensitivity * 0.000055
+      render.turn(e.movementX * scale, e.movementY * scale)
+    } else if (!touch && !scenic && !render.keys.size) {
+      const active = hints.pointAt(pick(e), e.clientX, e.clientY)
       c.style.cursor = active ? 'pointer' : 'grab'
     }
   }
-  c.onpointerup = (e) => {
-    drag = false
-    if (movement >= 5 || paused() || busy) return
-    if (returnToEnding) {
-      returnToEnding()
-      return
-    }
-    if (scenic) {
-      sceneryOnly(false)
-      return
-    }
-    const id = document.pointerLockElement
-      ? hints.current()
-      : render.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
-    if (id) use(id, e.button === 2)
-  }
   c.oncontextmenu = (e) => e.preventDefault()
   c.ondblclick = () => {
-    if (!paused() && !busy && !finished && !hints.current())
+    if (!touch && !paused() && !busy && !finished && !hints.current())
       c.requestPointerLock()?.catch(() => toast('Drag to look around'))
   }
 }
-for (const [key, t, fn] of [
+function releaseAction() {
+  const hit = hints.release()
+  if (hit) use(hit.id, hit.more)
+}
+const shortcuts = [
   ['E', 'Action', () => use(hints.current())],
   ['R', 'Nearby', nearby],
   ['Tab', 'Inventory', inventory],
   ['T', 'Travel', travel],
   ['C', 'Controls', controls],
   ['Esc', 'Menu', pause],
-] as const) {
-  const b = button($('tools'), t, () => {
-    if (!busy && !finished) fn()
-  })
-  const k = el('kbd', b, key)
-  k.dataset.key = key.length === 1 ? 'Key' + key : key
-  b.prepend(k)
+] as const
+$('target').onclick = () => use(hints.current())
+if (touch) cancelButtons.push(touchButton($('target'), releaseAction, hints))
+for (const [key, t, fn] of touch ? [...shortcuts].reverse() : shortcuts) {
+  const run = () => {
+    if (playable()) fn()
+  }
+  const b = button($('tools'), t, run)
+  if (touch) {
+    b.prepend(shortcutIcon(t))
+    cancelButtons.push(t === 'Action' ? touchButton(b, releaseAction, hints) : touchButton(b, run))
+  } else {
+    const k = el('kbd', b, key)
+    k.dataset.key = key.length === 1 ? 'Key' + key : key
+    b.prepend(k)
+  }
 }
 function captionSize() {
   $('story').style.fontSize = 'calc(clamp(18px,1.55vw,24px) * ' + config.captions / 100 + ')'
@@ -1226,12 +1332,12 @@ window.onkeyup = (e) => {
   if (code === 'KeyW') render?.stopWalking()
   if (code === 'KeyG') compareLight(false)
   if (code === 'ControlLeft') render?.invalidate()
-  if (code === 'KeyE') {
-    const hit = hints.release()
-    if (hit) use(hit.id, hit.more)
-  }
+  if (code === 'KeyE') releaseAction()
 }
 function releaseInput() {
+  cancelLook?.()
+  pad?.cancel()
+  for (const cancel of cancelButtons) cancel()
   render?.stopWalking()
   compareLight(false)
   if (render?.keys.has('ControlLeft')) render.invalidate()

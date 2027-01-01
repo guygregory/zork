@@ -20,7 +20,12 @@ const boundsOf = new WeakMap<T.Object3D, T.Box3>()
 // material can take over 10 MiB with normals and both mip chains. Keep the
 // current room and everything viewed in the inventory pinned until a new
 // room is assembled. Eviction never detaches assets from the active view.
-type Allocation = { stamp: number; bytes: number; release: () => void; remove: () => void }
+// Keep just the resources here. When the bundler inlines a loader inside
+// place(), a stored cleanup closure can also pin the original mount point
+// and its entire room until the model falls out of the cache.
+type Allocation = { stamp: number; bytes: number } & (
+  { name: Asset; images: Set<T.Texture>; geos: Set<T.BufferGeometry> } | { name: string; map: T.Texture }
+)
 const recent = new Map<string, Allocation>()
 let stamp = 0
 const sizeOf = (map: T.Texture) => {
@@ -51,6 +56,21 @@ function touch(key: string) {
 export function beginVisit() {
   stamp++
 }
+function release(item: Allocation, evict = false) {
+  if ('geos' in item) {
+    for (const g of item.geos) releaseDetail(g)
+    for (const t of item.images) t.dispose()
+    if (evict) models.delete(item.name)
+  } else {
+    for (const [key, t] of tiles) {
+      if (t.source !== item.map.source) continue
+      t.dispose()
+      if (evict) tiles.delete(key)
+    }
+    item.map.dispose()
+    if (evict) textures.delete(item.name)
+  }
+}
 export function trim(mib: number) {
   let total = 0,
     active = 0
@@ -63,8 +83,7 @@ export function trim(mib: number) {
     const oldest = Array.from(recent.entries()).sort((a, b) => a[1].stamp - b[1].stamp)
     for (const [key, r] of oldest) {
       if (r.stamp === stamp || total <= budget) break
-      r.release()
-      r.remove()
+      release(r, true)
       recent.delete(key)
       total -= r.bytes
     }
@@ -87,15 +106,7 @@ function retain(name: Asset, model: T.Group) {
     for (const attr of Object.values(geo.attributes))
       bytes += attr.count * attr.itemSize * attr.array.BYTES_PER_ELEMENT
   }
-  recent.set('model:' + name, {
-    bytes,
-    stamp,
-    release: () => {
-      for (const g of geos) releaseDetail(g)
-      for (const t of images) t.dispose()
-    },
-    remove: () => models.delete(name),
-  })
+  recent.set('model:' + name, { name, bytes, stamp, images, geos })
   return model
 }
 
@@ -121,18 +132,7 @@ export function tex(name: string, repeat = 1, angle = 0) {
     map.anisotropy = 8
     map.name = name
     const tracked = ready.then(() => {
-      recent.set(name, {
-        stamp,
-        bytes: sizeOf(map),
-        release: () => {
-          for (const t of tiles.values()) if (t.source === map.source) t.dispose()
-          map.dispose()
-        },
-        remove: () => {
-          for (const [key, t] of tiles) if (t.source === map.source) tiles.delete(key)
-          textures.delete(name)
-        },
-      })
+      recent.set(name, { name, stamp, bytes: sizeOf(map), map })
     })
     textures.set(name, { image: map, ready: tracked })
   }
@@ -304,7 +304,7 @@ export function interior() {
 
 export function releaseLibrary() {
   grid?.dispose()
-  for (const item of recent.values()) item.release()
+  for (const item of recent.values()) release(item)
   for (const sculpture of sculptures.values())
     sculpture.traverse((o) => {
       if (o instanceof T.Mesh) o.geometry.dispose()

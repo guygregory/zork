@@ -1,10 +1,10 @@
 # Zork I · The Great Underground Empire
 
-[Play the desktop adventure](https://zork.guygregory.com) · [Watch the 51-second walkthrough](https://zork.guygregory.com/walkthrough/) · [Release notes](https://github.com/guygregory/zork/releases/latest) · [Changelog](CHANGELOG.md) · [Original source archive](zork1-master.zip)
+[Play on mobile or desktop](https://zork.guygregory.com) · [Watch the 51-second walkthrough](https://zork.guygregory.com/walkthrough/) · [Release notes](https://github.com/guygregory/zork/releases/latest) · [Changelog](CHANGELOG.md) · [Original source archive](zork1-master.zip)
 
 ![A white clapboard house beyond a mailbox at sunset](public/house.webp)
 
-Explore the Great Underground Empire in first person. Start beside the mailbox, find a way inside the house and collect treasures for the trophy case. This independent adaptation runs the original Infocom story in your browser. It requires WebGL 2, a keyboard and a mouse. No account, server-side game logic, microphone or text entry is needed.
+Explore the Great Underground Empire in first person. Start beside the mailbox, find a way inside the house and collect treasures for the trophy case. This independent adaptation runs the original Infocom story in your browser. It requires WebGL 2 and supports touch or a mouse and keyboard. No account, server-side game logic, microphone or text entry is needed.
 
 | West of House | Three stops on the field map |
 | --- | --- |
@@ -14,11 +14,23 @@ Explore the Great Underground Empire in first person. Start beside the mailbox, 
 | --- | --- |
 | [![Light through a kitchen window falls across the boards and the table](screenshots/kitchen.jpg)](screenshots/kitchen.jpg) | [![Wet tiles catch the light beneath the dam’s arched windows](screenshots/dam-lobby.jpg)](screenshots/dam-lobby.jpg) |
 
-Hold **G** in either room to see how sunlight bouncing off the floor lights the rest of the room. [Compare the dam lobby at the same exposure](RENDERING.md#compare-bounced-light).
+On desktop, hold **G** in either room to see how sunlight bouncing off the floor lights the rest of the room. [Compare the dam lobby at the same exposure](RENDERING.md#compare-bounced-light).
 
 The [walkthrough](https://zork.guygregory.com/walkthrough/) includes 12 scenes with sound, optional English captions and links to individual chapters. Jump to the [rug and trapdoor](https://zork.guygregory.com/walkthrough/#living-room) or the [troll encounter](https://zork.guygregory.com/walkthrough/#troll-room). The game loads independently of the video.
 
 ## Controls
+
+### Phone and tablet
+
+Move the lower-left stick with one thumb and swipe anywhere on the scene with the other to look around. Push gently to line up a doorway, or push farther to walk faster. Release the stick to stop. Two fingers can move independently without zooming the page.
+
+Aim the dot and tap the **action above it**. Hold until the verb changes to **Actions**, then release for more choices. You can also tap an object directly. Use **Nearby** to find small objects, reach **Speech & gestures** or inspect something out of view.
+
+The six shortcuts sit at the upper right. **Menu** contains the sound switch, journal, saves and settings. Adjust **Look speed** and **Caption size** in Settings. Drag the field map to see more of a region, then tap a room to see its routes.
+
+[Portrait controls](screenshots/mobile-portrait.jpg) · [Landscape controls](screenshots/mobile-landscape.jpg)
+
+### Keyboard and mouse
 
 | Input | Action |
 | --- | --- |
@@ -43,29 +55,29 @@ Point at an object with the mouse or aim the centre dot at it. **E** acts on the
 
 **Walking between rooms**
 
-Face a marked exit and walk straight toward it with **W**. When **Go East** changes to **Going East**, keep holding forward for 1.25 seconds to cross. Release the key, turn away or strafe to cancel. Walking inside a location costs no turns. Press forward again after arrival to keep walking.
+Face a marked exit and push the stick firmly forward or hold **W**. When **Go East** changes to **Going East**, keep holding forward for 1.25 seconds to cross. Release the stick or key, turn away or strafe to cancel. Walking inside a location costs no turns. Press forward again after arrival to keep walking.
 
 You can also climb through the open kitchen window and use the White House stairs this way. Look down as you approach the open trapdoor. Opening a door, handling an object or fighting still requires an action. Switch off **Walk through exits** in Settings if you prefer to travel manually.
 
 **Choosing a route**
 
-The compass shows your heading. Gold diamonds mark directions you can try. Click an exit marker, press **E** while aiming at it or choose a direction under **Travel** to go immediately. Use Travel to try a blocked path, feel your way in the dark or navigate the boat. Select **Field map** under Travel to review the six regional maps as you discover them. Arrows show trips recorded in one direction. You can use a known exit to an adjacent room. The maze stays uncharted.
+On wide desktop screens the compass shows your heading and gold diamonds mark directions you can try. Tap or click an exit marker, use the action while aiming at it or choose a direction under **Travel** to go immediately. Use Travel to try a blocked path, feel your way in the dark or navigate the boat. Select **Field map** under Travel to review the six regional maps as you discover them. Arrows show trips recorded in one direction. You can use a known exit to an adjacent room. The maze stays uncharted.
 
-Pick an item in the inventory and choose a second object under **Use with** to combine, give, throw or use a tool. You can drag a portable item's model to turn it around. Change key bindings and field of view under Settings.
+Pick an item in the inventory and choose a second object under **Use with** to combine, give, throw or use a tool. You can drag a portable item's model to turn it around. Settings lets you adjust the field of view and, on desktop, change key bindings.
 
-Story captions fade while you turn or walk. They leave the view clickable, including the ground below the text. Scroll over a long passage to read more, or press **J** to read it again in the journal.
+Story captions fade while you turn or walk. They leave the view clickable, including the ground below the text. On mobile, three dots mean more lines will follow automatically. Stand still to read them. Read the full text under **Menu → Journal** on mobile or press **J** on desktop. A mouse wheel also scrolls long captions.
 
-Try holding **G** in the kitchen, then release it. The direct sun stays in place on the floor. Look at the wall beside the window to see how much light the floor sends back into the room. Exposure holds steady during the comparison. Press **H** first for an unobstructed view.
+On desktop, try holding **G** in the kitchen, then release it. The direct sun stays in place on the floor. Look at the wall beside the window to see how much light the floor sends back into the room. Exposure holds steady during the comparison. Press **H** first for an unobstructed view.
 
 To keep the camera steady while you walk, turn **Camera sway** off in Settings. The game also respects your device’s reduced motion preference.
 
-The speaker button mutes the whole game. Settings has independent controls for music, sound effects and ambience. Use headphones to hear the direction of nearby objects and creatures.
+Use **Menu → Sound** on mobile or the speaker button on desktop to mute the whole game. Settings has independent controls for music, sound effects and ambience. Use headphones to hear the direction of nearby objects and creatures.
 
 The game saves automatically in IndexedDB. The pause menu has ten manual slots, a portable JSON export and a matching import tool. Browser storage is local to the site and device. Export a save before clearing site data or moving to another device. Import only your own saves.
 
 ## Fidelity and current limits
 
-The Release 119 story file (serial 880429) is taken from the ZIP in this repository. It controls the original puzzles, turns, combat, random events, deaths, score and ending. The 3D world follows the story’s rooms, compass directions and changing object states. Movement within a room is continuous. Choosing an exit loads the next location, including when it is already visible in the distance. The White House, rivers, excavations, underground machinery and inhabitants are interpretations of the text. The engine shares scenery between views and uses simpler geometry for distant objects. This release targets desktop browsers. A full-score test exercises a particular route with a fixed random stream. Normal play is random, so the same route can play out differently.
+The Release 119 story file (serial 880429) is taken from the ZIP in this repository. It controls the original puzzles, turns, combat, random events, deaths, score and ending. The 3D world follows the story’s rooms, compass directions and changing object states. Movement within a room is continuous. Choosing an exit loads the next location, including when it is already visible in the distance. The White House, rivers, excavations, underground machinery and inhabitants are interpretations of the text. The engine shares scenery between views and uses simpler geometry for distant objects. On phones the game adjusts to portrait and landscape. Rendering speed and maximum detail depend on the device. A full-score test exercises a particular route with a fixed random stream. Normal play is random, so the same route can play out differently.
 
 Game logic runs in a Web Worker through ifvms.js. The adapter reads version-specific object flags, containment, exits, global variables and score. It submits the original commands behind contextual controls. The ZIL catalogue reconciles all 110 room identifiers and 315 travel entries, including four boat landings, with the compiled object table. The catalogue and test route contain spoilers.
 
@@ -84,13 +96,14 @@ npm run dev
 | `npm run catalogue` | Rebuild rooms.json from the supplied ZIP with unzip |
 | `npm run bake` | Rebuild lighting, lamp visibility and echoes for the rooms and ending using Embree 4, g++, OpenMP and ImageMagick. See the [rendering guide](RENDERING.md) |
 | `npm run build` | Build dist for local preview |
-| `npm run test:browser` | After building dist, launch a preview on port 4173 and replay the adventure through menu buttons in Chromium |
+| `npm run test:browser` | After building dist, replay the 350-point route through menu buttons in Chromium and check that previous rooms are released. Set TOUCH=1 to play the full route by touch in portrait (port 4174). The desktop replay uses port 4173. |
 | `npm run smoke` | Exercise controls, the opening sequence and save recovery against a running dev server, or set URL for another build |
 | `npm run test:navigation` | After building dist, exercise walking, cancellation, buttons, shortcuts and the White House stairs in Chromium. Set URL to test another build. |
+| `npm run test:mobile` | Test two simultaneous touches, page zoom, dragging, actions, movement, menus, the map and walk-through travel against dist or URL |
 | `npm run test:audio` | Verify Web Audio playback, sword and landing timing, positioning, volume controls, transitions and all 71 sound effect decodes against dist or URL |
 | `npm run test:acoustics` | Check 111 room responses and compare the browser’s stereo convolution at three sample rates |
 | `npm run test:storage` | Verify manual save and restore, export, invalid file rejection and reimport against a running server |
-| `npm run test:map` | Check six regional maps, travel actions and label fit at two desktop sizes |
+| `npm run test:map` | Check six regional maps, travel actions and label fit at two desktop and three phone sizes |
 | `npm run test:world` | Use a temporary server on port 5179 to render all 110 locations in Chromium and check browser and WebGL errors |
 | `HDR=1 ROOM_IDS=64,27,33,52,178,47 npm run test:world` | Test the floating-point lighting path in six rooms on port 5181 |
 | `npm run test:layout` | Check the arrival positions and replay the route against the collision geometry. Use `LEGACY=1` for earlier save positions |
@@ -105,7 +118,7 @@ npm run dev
 | `npm run test:occlusion` | Check contact shading against empty floors at multiple render scales |
 | `npm run test:penumbra` | Exchange two blockers at different heights and check the shadow edges on stone, water and the bed |
 | `npm run test:programs` | Compile and link all scene materials in both quality tiers, including those outside the camera’s field of view |
-| `npm run test:interface` | Check direction labels against light and dark surfaces and test scrolling, hiding and pausing the story captions |
+| `npm run test:interface` | Check direction labels against light and dark surfaces and test scrolling, automatic caption pages on phones and pausing the story captions |
 | `npm run test:display` | Check the WebGPU highlight transfer, graphics-device loss and the sRGB fallback |
 | `npm run test:rendering` | Compare the same views with and without instance culling and reflection clipping |
 | `npm run test:landscape` | Check opening downloads, then compare cached and rebuilt forest views after carrying out actions |
@@ -123,7 +136,7 @@ The site's configured publishing source is **main /docs**. Commit the regenerate
 
 Each release commit must include the version in package.json and package-lock.json, a dated entry at the top of [CHANGELOG.md](CHANGELOG.md), and the matching tested build under docs. The first paragraph is the player-facing summary. Put the list of changes and any known limitations below it.
 
-1. Run `npm run publish:pages`, `npm run build`, `npm run test:browser`, `npm run test:audio` and `npm run test:world`. Preview the release notes with `npm run release:notes`.
+1. Run `npm run publish:pages`, `npm run build`, `npm run test:browser`, `npm run test:mobile`, `npm run test:navigation`, `npm run test:audio` and `npm run test:world`. Preview the release notes with `npm run release:notes`.
 2. Commit the changes to main and push. Verify the GitHub Pages deployment for that commit and run `URL=https://zork.guygregory.com/ npm run smoke`.
 3. Run `npm run release` using an authenticated GitHub CLI with permission to create releases. The command checks that the working tree is clean and HEAD matches the remote main commit. It publishes and verifies the matching version tag, player-facing notes and links to the versioned changelog and game download.
 4. Use `npm run release:verify` to check the public notes, tag and published files. Verify the ZIP contents and any separate attachments. Use a fresh version number for subsequent releases. Never move an existing tag to another commit.

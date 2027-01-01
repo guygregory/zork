@@ -33,7 +33,7 @@ assert.ok(content.includes('### ') && content.includes('- '), 'Add release notes
 const title = 'Zork I 3D ' + tag
 const notes =
   [
-    '[Play the desktop game](' +
+    '[Play on mobile or desktop](' +
       site +
       ') · [Full changelog](' +
       changelogUrl +
@@ -44,7 +44,7 @@ const notes =
       '/README.md)',
     content.replace(
       '\n\n### ',
-      '\n\n![West of House in game](' + raw + '/screenshots/west-of-house.jpg)\n\n### ',
+      '\n\n![West of House with the mobile controls](' + raw + '/screenshots/mobile-landscape.jpg)\n\n### ',
     ),
     '### Run a local copy',
     'Download the [' +

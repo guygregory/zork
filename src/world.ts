@@ -2,6 +2,7 @@ import { belowNest, visit } from './songbird'
 import { deliversBauble } from './effects'
 import { arrival, footing } from './arrival'
 import { approach, crossing, passages, straightAhead } from './walking'
+import { pushingForward, type Axes } from './touch'
 import { updateFires, releaseFlow } from './combustion'
 import { releaseBindings } from './reset'
 import { pacing, scaledRatio } from './pacing'
@@ -145,8 +146,9 @@ export function world(
   host: HTMLElement,
   select: (id: number | string, progress?: number) => void,
   baking = false,
-  walk?: { enabled: () => boolean; enter: (dir: string) => void },
+  walk?: { enabled: () => boolean; enter: (dir: string) => void; stick?: Axes },
 ) {
+  const stick = walk?.stick
   const departure = crossing()
   let routes: ReturnType<typeof passages> = []
   function stopWalking() {
@@ -458,7 +460,10 @@ export function world(
     if (same && grounds?.key === landscapeKey(s, economy())) grounds.view.layer.removeFromParent()
     else grounds = undefined
     seed = s.here
-    const retired = new Set<T.Material>()
+    // Queue directly into the shared set emptied after the next draw.
+    // A separate set in build's closure would let a deferred lighting
+    // callback retain the last scene through its materials, turn by turn.
+    const retired = baking ? new Set<T.Material>() : releaseLater
     scene.traverse((o: any) => {
       if (
         o.geometry &&
@@ -482,9 +487,9 @@ export function world(
     } else if (previous.dug !== s.dug) tracks?.dig()
     // Keep the old programs alive through the next draw so an inventory
     // change doesn't recompile every shader in a furnished room.
-    for (const material of retired) {
-      if (baking) material.dispose()
-      else releaseLater.add(material)
+    if (baking) {
+      for (const material of retired) material.dispose()
+      retired.clear()
     }
     // The lamp attaches the camera to the prior scene. A detached camera
     // must become a root again for matrix updates on unlit and outdoor views.
@@ -1128,7 +1133,9 @@ export function world(
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let skipped = false
   function resting() {
-    return !dirty && !keys.size && onDemand() && !transitions.length && !sounds.length
+    return (
+      !dirty && !keys.size && !stick?.x && !stick?.z && onDemand() && !transitions.length && !sounds.length
+    )
   }
   function frame(timestamp: number) {
     if (!state || !active || suspended) return
@@ -1151,18 +1158,23 @@ export function world(
     scene.userData.waveTime = reduceMotion.matches ? 0 : now * 0.001
     const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))
     turn(axis('ArrowRight', 'ArrowLeft') * dt * 1.9, axis('ArrowDown', 'ArrowUp') * dt * 1.45)
+    const steering = stick && (stick.x || stick.z)
     const destination =
       markers &&
       routes.length &&
-      straightAhead(keys) &&
+      (steering ? pushingForward(stick) : straightAhead(keys)) &&
       !document.hidden &&
       walk?.enabled() &&
       !(scene.userData.escape && scene.userData.flight < 5.052)
         ? approach(routes, camera.position, camera.rotation.y, camera.rotation.x, can)
         : undefined
     if (!destination) stopWalking()
-    const motion = new vec(axis('KeyD', 'KeyA'), 0, axis('KeyS', 'KeyW'))
-      .normalize()
+    // The stick already has a length in [0,1]. Only keyboard diagonals
+    // need normalising. Both inputs share the same collisions and gait.
+    const motion = steering
+      ? new vec(stick.x, 0, stick.z)
+      : new vec(axis('KeyD', 'KeyA'), 0, axis('KeyS', 'KeyW')).normalize()
+    motion
       .applyAxisAngle(new vec(0, 1, 0), camera.rotation.y)
       .multiplyScalar(destination ? 0 : dt * (keys.has('ShiftLeft') ? 5.3 : 2.9))
     stance.stand()

@@ -1,0 +1,527 @@
+#joystick {
+  display: none;
+}
+
+/* Keep game gestures on the page and let menus scroll vertically. */
+html.touch {
+  touch-action: pan-y;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  --left: max(12px, env(safe-area-inset-left));
+  --right: max(12px, env(safe-area-inset-right));
+  --top: max(12px, env(safe-area-inset-top));
+  --bottom: max(12px, env(safe-area-inset-bottom));
+}
+.touch :is(#title, #world, #hud, button) {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.touch :is(#world, #hud) {
+  touch-action: none;
+}
+.touch #hud {
+  --pad: clamp(110px, 33vw, 144px);
+  --pad-left: calc(var(--left) + 9px);
+  --pad-bottom: calc(var(--bottom) + 12px);
+  --tool: clamp(60px, 16.5vw, 72px);
+  --tool-h: clamp(46px, 6.9dvh, 56px);
+  --gap: clamp(4px, 0.75dvh, 7px);
+  --rail: calc(var(--right) + var(--tool) + 10px);
+  --heading-width: calc(100vw - var(--left) - var(--rail) - 8px);
+  padding: var(--top) 0 0 calc(var(--left) + 4px);
+}
+.touch :is(#region, #score) {
+  position: static;
+  width: var(--heading-width);
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 1px 4px #000,
+    0 2px 8px #000;
+}
+.touch #region {
+  margin: 4px 0 3px;
+  font-size: clamp(17px, 4.75vw, 24px);
+  line-height: 1.15;
+}
+.touch #score {
+  font-size: clamp(12px, 3.4vw, 15px);
+}
+.touch #compass {
+  display: none;
+}
+
+/* Keep the lower right free for looking, including during a walk. */
+.touch #tools {
+  left: auto;
+  top: var(--top);
+  right: var(--right);
+  bottom: auto;
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  pointer-events: none;
+}
+.touch #tools button,
+.touch #target:not(:empty) {
+  pointer-events: auto;
+  appearance: none;
+  border: 1px solid #eed09299;
+  border-radius: 13px;
+  background: linear-gradient(160deg, #23271fe6, #070e0de3);
+  box-shadow:
+    0 2px 7px #0006,
+    inset 0 1px #ffedbd18;
+  color: #fff2d7;
+  text-shadow: 0 1px 3px #000;
+}
+.touch #tools button {
+  width: var(--tool);
+  height: var(--tool-h);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font:
+    400 clamp(14px, 3.6vw, 16px)/1 'EB Garamond',
+    serif;
+  letter-spacing: 0.01em;
+}
+.touch #tools svg {
+  color: #f2d39c;
+  width: calc(var(--tool-h) * 0.43);
+}
+.touch #target:not(:empty) {
+  top: auto;
+  bottom: calc(50% + clamp(18px, 3.2dvh, 32px));
+  width: max-content;
+  min-width: min(156px, 100% - 2 * var(--rail));
+  max-width: min(294px, 100% - 2 * var(--rail));
+  min-height: 56px;
+  padding: 9px 15px;
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr);
+  gap: 2px 11px;
+  border-color: #f2d092;
+  background: linear-gradient(160deg, #49381ef7, #171811f2 85%);
+  box-shadow:
+    0 3px 14px #0009,
+    inset 0 0 0 3px #efc67917;
+  white-space: normal;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.touch #target svg {
+  grid-row: span 2;
+  width: 25px;
+  color: #ffda93;
+}
+.touch #target span:last-child {
+  grid-row: span 2;
+}
+.touch #target span {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.touch #target small {
+  display: block;
+  color: #f4d6a0;
+  border: 0;
+  padding: 0;
+  font:
+    400 17px/1 'EB Garamond',
+    serif;
+  letter-spacing: 0.02em;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.touch #tools button.touch-down,
+.touch #target.touch-down:not(:empty) {
+  background: #66491cf5;
+  border-color: #fff0b7;
+  box-shadow:
+    0 0 12px #e1aa5366,
+    inset 0 2px 5px #0006;
+}
+.touch #target.walking::after {
+  height: 3px;
+  border-radius: 3px;
+}
+
+.touch #joystick {
+  display: block;
+  position: absolute;
+  pointer-events: auto;
+  left: var(--pad-left);
+  bottom: var(--pad-bottom);
+  width: var(--pad);
+  height: var(--pad);
+  border-radius: 50%;
+  border: 1px solid #f5d69d9c;
+  color: #ffe3ad;
+  background: radial-gradient(circle, #080e0be6 8%, #0b110eb3 53%, #201f17a8);
+  box-shadow:
+    inset 0 0 0 3px #15171055,
+    0 3px 16px #0005;
+}
+.touch #joystick > * {
+  pointer-events: none;
+}
+.touch #joystick svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 2.5;
+}
+.touch #joystick circle {
+  stroke-width: 1.1;
+  stroke-dasharray: 1 4.37;
+  opacity: 0.52;
+}
+.touch .knob {
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 43% 23%, #a98c55, #5c4729 53%, #291d0f);
+  border: 1px solid #ffe4ac;
+  box-shadow:
+    0 3px 8px #000b,
+    inset 0 0 0 3px #251a116b,
+    inset 0 1px 2px #fff3bf;
+}
+.touch .knob::before {
+  content: '';
+  position: absolute;
+  inset: 42%;
+  background: #ffe8b3;
+  transform: rotate(45deg);
+  box-shadow: 0 0 6px #ffd07473;
+}
+.touch #joystick.engaged {
+  border-color: #ffe8ae;
+  background-color: #a38040a8;
+}
+.touch #story {
+  --story-bottom: calc(var(--pad) + var(--pad-bottom) + 8px);
+  --rail-end: calc(var(--top) + 6 * var(--tool-h) + 5 * var(--gap) + 4px);
+  --space: min(26dvh, 100dvh - max(53dvh, var(--rail-end)) - var(--story-bottom));
+  max-width: 98vw;
+  padding-inline: 6vw;
+}
+.touch #story.continued {
+  --dot: #f0cf94 1.3px, transparent 1.8px;
+  background:
+    radial-gradient(circle at calc(50% - 7px) calc(100% - 5px), var(--dot)) border-box,
+    radial-gradient(circle at 50% calc(100% - 5px), var(--dot)) border-box,
+    radial-gradient(circle at calc(50% + 7px) calc(100% - 5px), var(--dot)) border-box,
+    linear-gradient(90deg, transparent, #030807d9 8%, #030807d9 92%, transparent);
+}
+.touch #hud.moving #story {
+  opacity: 0 !important;
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .touch #joystick:not(.engaged) .knob {
+    transition: transform 100ms ease-out;
+  }
+}
+.touch #shade {
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+}
+.touch #panel {
+  max-height: calc(100dvh - var(--top) - var(--bottom));
+  max-width: calc(100vw - var(--left) - var(--right));
+  padding: 22px;
+  overscroll-behavior: contain;
+  scroll-padding-block-start: 72px;
+  touch-action: pan-y;
+}
+.touch #close {
+  position: sticky;
+  right: auto;
+  z-index: 2;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0 -10px -44px auto;
+  background: #111b18f5;
+}
+.touch h2 {
+  margin: 0 0 14px;
+  font-size: clamp(19px, 5.15vw, 26px);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.touch #close:not([hidden]) + h2 {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: grid;
+  place-items: center;
+  margin: 0 -10px 10px;
+  padding: 6px 46px;
+  min-height: 44px;
+  background: #14201f;
+  /* Cover text scrolling through the top padding. Keep the inset gold rule. */
+  box-shadow: 0 -22px #14201f;
+}
+.touch #close:not([hidden]) + h2::before {
+  content: '';
+  position: absolute;
+  inset: -17px 0 auto;
+  height: 1px;
+  background: #b894584d;
+}
+.touch [role='switch'][aria-checked='true'] small {
+  color: #ffe0a2;
+}
+.touch [role='switch'] small {
+  min-width: 53px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+}
+.touch [role='switch'] small::after {
+  content: '';
+  width: 30px;
+  height: 18px;
+  border-radius: 10px;
+  border: 1px solid #c8b79294;
+  background: radial-gradient(circle 7px at 9px center, #c1b79c 90%, transparent);
+}
+.touch [role='switch'][aria-checked='true'] small::after {
+  border-color: #ffd991;
+  background: radial-gradient(circle 7px at 21px center, #ffecbb 90%, transparent) #8d6932;
+}
+.touch .row,
+.touch .choices button,
+.touch :is(.atlas-tabs, .atlas-info) button,
+.touch #backToEnding,
+.touch #menu button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.touch #panel summary {
+  line-height: 44px;
+  margin-block: 4px;
+}
+.touch .row {
+  padding: 7px 10px;
+  text-align: left;
+}
+.touch .sketch canvas {
+  height: clamp(230px, 60vw, 304px);
+}
+.touch .sketch button {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 23%;
+  padding: 3px;
+  font-size: clamp(10px, 2.8vw, 14px);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.touch .row small {
+  text-align: right;
+}
+.touch .row input {
+  width: 40%;
+  margin: 0;
+  min-width: 70px;
+  height: 30px;
+}
+.touch #menu button {
+  font-size: clamp(14px, 4.2cqw, 20px);
+  width: max(78%, 178px);
+}
+.touch footer {
+  bottom: var(--bottom);
+  left: var(--left);
+  font-size: 11px;
+  gap: 8px;
+}
+.touch #backToEnding {
+  bottom: var(--bottom);
+  right: var(--right);
+}
+@media (max-width: 360px) {
+  .touch #target:not(:empty) {
+    font-size: 13px;
+    padding-inline: 8px;
+    gap: 2px 6px;
+  }
+  .touch #target small {
+    font-size: 16px;
+  }
+  .touch #panel {
+    padding-inline: 18px;
+    font-size: 17px;
+  }
+}
+/* A row across the upper right of a wide screen keeps the shortcuts
+   clear of the action button and leaves the scene open below. */
+@media (orientation: landscape) and (min-width: 458px) {
+  .touch #hud {
+    --tool: clamp(52px, 8.45vw, 72px);
+    --tool-h: clamp(46px, 12dvh, 54px);
+    --gap: clamp(3px, 0.6vw, 7px);
+    --rail: calc(var(--right) + 6 * var(--tool) + 5 * var(--gap) + 8px);
+    --pad: clamp(96px, 32dvh, 142px);
+    --pad-left: calc(var(--left) + 8px);
+    --pad-bottom: calc(var(--bottom) + 6px);
+  }
+  .touch #tools {
+    flex-direction: row-reverse;
+  }
+  .touch #tools button {
+    font-size: clamp(13px, 1.95vw, 16px);
+  }
+  .touch #target:not(:empty) {
+    min-width: 160px;
+    max-width: min(285px, 48vw);
+  }
+  .touch #story {
+    --story-bottom: var(--bottom);
+    --space: min(30dvh, 46dvh - var(--story-bottom));
+    max-width: min(800px, 100vw - 2 * (var(--pad-left) + var(--pad) + 8px));
+    padding-inline: 3vw;
+  }
+}
+@media (orientation: landscape) and (min-width: 458px) and (max-width: 558px) {
+  .touch #hud {
+    --heading-width: calc(25vw - var(--left) - 6px);
+  }
+}
+@media (orientation: landscape) and (max-height: 300px) {
+  .touch #target:not(:empty) {
+    bottom: calc(50% + 12px);
+    min-height: 46px;
+    padding-block: 5px;
+    font-size: 14px;
+  }
+  .touch #target small {
+    font-size: 15px;
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .touch #region {
+    font-size: clamp(15px, 2.4vw, 20px);
+  }
+  .touch #score {
+    font-size: clamp(11px, 1.65vw, 14px);
+  }
+  .touch #mast {
+    top: 50%;
+    left: 26%;
+    width: min(40vw, 68dvh);
+  }
+  .touch footer {
+    left: auto;
+    right: var(--right);
+  }
+  .touch .orn {
+    margin-block: 2cqw;
+  }
+}
+@media (max-height: 410px) {
+  .touch .crest,
+  .touch .orn {
+    display: none;
+  }
+  .touch #menu {
+    margin-top: 8px;
+    gap: 0;
+  }
+  .touch #menu button {
+    font-size: 13px;
+  }
+}
+@media (orientation: portrait) and (max-height: 560px) {
+  .touch #mast {
+    top: 50%;
+  }
+  .touch .crest,
+  .touch .orn {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-height: 599px) {
+  .touch #story {
+    --space: calc(47dvh - var(--story-bottom));
+    left: 0;
+    transform: none;
+    width: calc(100vw - var(--rail));
+  }
+}
+@media (orientation: landscape) and (max-height: 329px) {
+  .touch #mast {
+    left: 50%;
+    width: min(90vw, 420px);
+    top: 45%;
+  }
+  .touch h1 {
+    font-size: min(22dvh, 20cqw);
+  }
+  .touch .subtitle {
+    font-size: 10px;
+  }
+  .touch #menu {
+    grid-template-columns: 1fr 1fr;
+  }
+  .touch #menu button {
+    width: 100%;
+  }
+  .touch #menu button:first-child:nth-last-child(odd) {
+    grid-column: 1/-1;
+    width: 50%;
+  }
+  .touch footer {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 10px;
+  }
+}
+
+/* A complete regional map has up to nineteen locations. Give each
+   room a full touch target and scroll just the paper under the frame. */
+.touch .atlas-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(44%, 132px), 1fr));
+}
+.touch .atlas-tabs button {
+  padding: 4px 6px;
+  line-height: 1.05;
+}
+.atlas-tip {
+  display: block;
+  margin-block: 12px 6px;
+  text-align: center;
+}
+.atlas-viewport {
+  overflow: auto;
+  max-height: min(51dvh, 520px);
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  margin-bottom: 14px;
+  border: 1px solid var(--line);
+}
+.atlas-viewport .atlas-sheet {
+  margin: 0;
+  min-width: 860px;
+  border: 0;
+}
+.atlas-viewport .atlas-sheet button {
+  font-size: 15px;
+  max-width: 13%;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 4px 6px;
+}

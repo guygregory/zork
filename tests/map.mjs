@@ -24,10 +24,10 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/chromium',
   args: ['--no-sandbox'],
 })
-const page = await browser.newPage()
-const errors = []
-page.on('pageerror', (err) => errors.push(String(err)))
-try {
+async function charts(touch) {
+  const page = await browser.newPage({ hasTouch: touch, isMobile: touch })
+  const errors = []
+  page.on('pageerror', (err) => errors.push(String(err)))
   await page.goto(server.resolvedUrls.local[0])
   await page.evaluate(async (rooms) => {
     const { drawAtlas } = await import('/src/atlas.ts')
@@ -58,12 +58,23 @@ try {
   assert.equal(await page.locator('.atlas-sheet [aria-pressed="true"]').count(), 1)
   await page.getByRole('button', { name: 'Go north' }).click()
   assert.equal(await page.evaluate(() => window.destination), 'north')
-  for (const w of [1280, 900]) {
-    await page.setViewportSize({ width: w, height: 800 })
+  const sizes = touch
+    ? [
+        [390, 674],
+        [320, 568],
+        [844, 390],
+      ]
+    : [
+        [1280, 800],
+        [900, 800],
+      ]
+  for (const [w, height] of sizes) {
+    await page.setViewportSize({ width: w, height })
     const tabs = page.locator('.atlas-tabs button')
     assert.equal(await tabs.count(), regions.length)
     for (let i = 0; i < regions.length; i++) {
-      await tabs.nth(i).click()
+      if (touch) await tabs.nth(i).tap()
+      else await tabs.nth(i).click()
       assert.equal(
         await page.locator('.atlas-sheet button[data-room]').count(),
         Object.keys(regions[i].layout).length,
@@ -72,6 +83,8 @@ try {
         const collisions = []
         nodes.forEach((a, i) => {
           const rect = a.getBoundingClientRect()
+          if (a.closest('.atlas-viewport') && (rect.width < 44 || rect.height < 44))
+            collisions.push([a.innerText, 'too small'])
           for (let k = 0; k < i; k++) {
             const other = nodes[k].getBoundingClientRect()
             if (
@@ -90,7 +103,12 @@ try {
     }
   }
   assert.deepEqual(errors, [])
-  console.log('All six charts fit at 900px and 1280px, with contextual travel intact')
+  await page.close()
+}
+try {
+  await charts(false)
+  await charts(true)
+  console.log('Passed all six field maps at desktop and phone sizes, including contextual travel')
 } finally {
   await browser.close()
   await server.close()

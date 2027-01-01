@@ -14,12 +14,23 @@ export function drawAtlas(
 ) {
   panel.classList.add('atlas')
   const tabs = document.createElement('nav'),
+    viewport = document.createElement('div'),
     sheet = document.createElement('div'),
     info = document.createElement('div')
   tabs.className = 'atlas-tabs'
   sheet.className = 'atlas-sheet'
   info.className = 'atlas-info'
-  panel.append(tabs, sheet, info)
+  panel.append(tabs)
+  if (document.documentElement.classList.contains('touch')) {
+    // Keep the labels large enough to tap without zooming the whole page.
+    const tip = document.createElement('small')
+    tip.className = 'atlas-tip'
+    tip.textContent = 'Swipe the map to explore. Tap a room for routes.'
+    viewport.className = 'atlas-viewport'
+    viewport.append(sheet)
+    panel.append(tip, viewport)
+  } else panel.append(sheet)
+  panel.append(info)
   const makeButton = (parent: HTMLElement, text: string, choose: () => void) => {
     const b = document.createElement('button')
     b.type = 'button'
@@ -122,7 +133,13 @@ export function drawAtlas(
       b.dataset.room = String(id)
       if (id === state.here) b.setAttribute('aria-current', 'location')
     }
-    choose(here.includes(state.here) ? state.here : here[0])
+    const selected = here.includes(state.here) ? state.here : here[0]
+    choose(selected)
+    if (viewport.isConnected) {
+      const [x, y] = chart.layout[selected]
+      viewport.scrollLeft = (sheet.offsetWidth * x) / 100 - viewport.clientWidth / 2
+      viewport.scrollTop = (sheet.offsetHeight * y) / 100 - viewport.clientHeight / 2
+    }
   }
   for (const chart of available)
     buttons.set(

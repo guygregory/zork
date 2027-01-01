@@ -2,6 +2,29 @@
 
 Each edition below is a version of the 3D adaptation. Infocom's original story remains Release 119, serial 880429.
 
+## 0.7.0 — 2027-01-01
+
+Explore with both thumbs. Move with the joystick at the lower left, swipe the scene to look around and tap the action above the centre dot. The mobile game keeps the page at its original scale while you play.
+
+### Walking and looking
+
+- Push the stick forward or back to walk, or sideways to strafe. A light push makes small adjustments. Release either thumb and the other keeps working.
+- Face an exit and keep pushing forward for 1.25 seconds to cross. Release, turn or strafe during the countdown to cancel. After arriving, lift your thumb and push again.
+- Opening a menu, rotating the device or leaving the page stops movement. A two-finger gesture won't activate an object when you lift your thumbs.
+
+### Actions and menus
+
+- Tap the large action above the crosshair, or tap an object directly. Hold the action until it says **Actions** and release for other choices.
+- The six shortcuts move to the upper right, with icons and labels in place of keyboard hints. They stack in portrait and form a row in landscape.
+- **Menu** now includes **Sound** and **Journal** on mobile. The fullscreen button is gone from the touch layout. **Controls** explains touch gestures.
+- Swipe the field map to explore, then tap a room for routes. You can still scroll menus with one finger and enlarge captions in Settings.
+- Three dots under a long description mean there’s more to read. The next lines appear automatically. Moving, looking around or opening a menu pauses the reading time.
+- Desktop controls and existing saves carry over.
+
+### Longer sessions
+
+- Leaving a room now frees its scenery for reuse or cleanup. This reduces memory use on long trips through the house and underground.
+
 ## 0.6.0 — 2027-01-01
 
 Walk straight toward a marked exit and hold **W** to go through. When **Go East** changes to **Going East**, a bar gives you 1.25 seconds to stop. Release forward, turn away or strafe to cancel. Press forward again after arriving to keep exploring.

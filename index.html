@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0c1414" />
     <meta
       name="description"
-      content="Explore Zork I in 3D, with the original Release 119 adventure, first-person controls, an interactive map and an original score. Play on desktop with WebGL 2."
+      content="Explore Zork I in 3D, with the original Release 119 adventure, first-person controls, an interactive map and an original score. Play on mobile or desktop with WebGL 2."
     />
     <title>Zork I — The Great Underground Empire</title>
     <link rel="icon" href="./star.svg" />
@@ -32,9 +32,16 @@
       <canvas id="compass" aria-hidden="true"></canvas>
       <div id="hover" hidden></div>
       <div id="reticle"></div>
-      <div id="target"></div>
+      <button type="button" id="target" tabindex="-1"></button>
       <article id="story" aria-live="polite"></article>
-      <nav id="tools"></nav>
+      <div id="joystick" role="group" aria-label="Movement joystick">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="41" />
+          <path d="m53 17 7-7 7 7M53 103l7 7 7-7M17 53l-7 7 7 7M103 53l7 7-7 7" />
+        </svg>
+        <i class="knob"></i>
+      </div>
+      <nav id="tools" aria-label="Shortcuts"></nav>
     </div>
     <div id="top">
       <button id="sound" aria-label="Mute all audio" title="Mute all audio"></button>
