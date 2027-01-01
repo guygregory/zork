@@ -1,5 +1,7 @@
 import { version } from '../package.json'
 import { prompts } from './prompts'
+import { remappable, upgradeKeys } from './controls'
+import { direction, straightAhead, walkingLabel } from './walking'
 import { captions } from './captions'
 import { travelIndicator } from './loading'
 import { drawAtlas } from './atlas'
@@ -32,6 +34,7 @@ const config = {
   fov: 65,
   captions: 100,
   keys: {},
+  walkThrough: true,
   volume: 45,
   effects: 70,
   ambience: 55,
@@ -44,6 +47,10 @@ const config = {
   adaptive: true,
   metering: true,
   ...preferences(),
+}
+if (!config.keyLayout) {
+  config.keys = upgradeKeys(config.keys || {})
+  config.keyLayout = 2
 }
 let render: ReturnType<typeof world>,
   s: State,
@@ -276,24 +283,6 @@ function row(t: string, f: () => void, desc = '›') {
   el('small', b, desc)
   return b
 }
-const remappable: Record<string, string> = {
-  KeyW: 'Forward',
-  KeyS: 'Back',
-  KeyA: 'Strafe left',
-  KeyD: 'Strafe right',
-  ShiftLeft: 'Run',
-  ControlLeft: 'Crouch',
-  KeyE: 'Interact',
-  KeyR: 'Nearby',
-  Tab: 'Inventory',
-  KeyF: 'Lantern',
-  KeyM: 'Travel',
-  KeyJ: 'Journal',
-  KeyV: 'Speech',
-  KeyT: 'Wait',
-  KeyH: 'Toggle interface',
-  KeyG: 'Compare lighting',
-}
 function keyName(key: string) {
   return key
     .replace(/^Key/, '')
@@ -303,11 +292,15 @@ function keyName(key: string) {
 function originalKey(code: string) {
   return Object.keys(remappable).find((k) => (config.keys[k] || k) === code) || (remappable[code] ? '' : code)
 }
+function binding(key: string) {
+  return keyName(config.keys[key] || key)
+}
 function refreshKeys() {
-  for (const key of ['KeyR', 'Tab', 'KeyM', 'KeyJ']) {
-    const kbd = document.querySelector<HTMLElement>('#tools [data-key="' + key + '"]')
-    if (kbd) kbd.textContent = keyName(config.keys[key] || key)
-  }
+  document.querySelectorAll<HTMLElement>('#tools kbd[data-key]').forEach((kbd) => {
+    const name = binding(kbd.dataset.key!)
+    kbd.textContent = name
+    kbd.parentElement!.setAttribute('aria-keyshortcuts', name === 'Esc' ? 'Escape' : name)
+  })
 }
 function remap() {
   modal('Key bindings', settings)
@@ -474,12 +467,29 @@ function settings() {
       },
       config.bob ? 'On' : 'Off',
     )
+  row(
+    'Walk through exits',
+    () => {
+      config.walkThrough = !config.walkThrough
+      configSave()
+      settings()
+    },
+    config.walkThrough ? 'On' : 'Off',
+  )
   row('Controls', controls)
   row('Key bindings', remap)
 }
 function controls() {
   modal('Controls')
-  const binding = (key: string) => keyName(config.keys[key] || key)
+  el(
+    'p',
+    panel,
+    config.walkThrough
+      ? 'Walk straight toward an exit and hold ' +
+          binding('KeyW') +
+          ' until the bar fills. Release it or turn away to stop. You can also walk through the open kitchen window or take the stairs.'
+      : 'Walking through exits is off. You can turn it on in Settings.',
+  )
   const keysFor = (...keys: string[]) => keys.map(binding).join(' · ')
   for (const [name, keys] of [
     [
@@ -488,12 +498,13 @@ function controls() {
     ],
     ['Look around', 'Drag mouse or arrows'],
     ['Capture / release mouse', 'Double click · Esc'],
-    ['Primary action · Other actions', binding('KeyE') + ' · Hold ' + binding('KeyE')],
+    ['Action · Other actions', binding('KeyE') + ' · Hold ' + binding('KeyE')],
     ['Select · Other actions', 'Click · Right click'],
     ['Nearby objects', binding('KeyR')],
     ['Inventory · Lamp', keysFor('Tab', 'KeyF')],
-    ['Travel', binding('KeyM') + ' · Space'],
-    ['Speech and gestures · Wait', keysFor('KeyV', 'KeyT')],
+    ['Travel', binding('KeyT') + ' · Space'],
+    ['Controls', binding('KeyC')],
+    ['Speech and gestures · Wait', keysFor('KeyV', 'KeyM')],
     ['Hide or show interface', binding('KeyH')],
     ['Preview without bounced light', 'Hold ' + binding('KeyG')],
     ['Journal · Pause', binding('KeyJ') + ' · Esc'],
@@ -506,7 +517,7 @@ function controls() {
     panel,
     'Aim at an object or move the pointer over it and press ' +
       binding('KeyE') +
-      ', or open Nearby to browse everything in reach. Select a compass marker to travel. The gold diamonds on the compass mark directions you can try. Walking inside a room costs no turns.',
+      ', or open Nearby to browse everything in reach. Select an exit marker to travel immediately. Gold diamonds on the compass mark directions you can try. Walking inside a room costs no turns.',
   )
 }
 function credits() {
@@ -717,7 +728,10 @@ async function start(f?: any) {
       worker.postMessage({ base, prepare: true })
       if (!f) loading.openingScenery()
       const { world } = await engine
-      render = world($('world'), hints.focus)
+      render = world($('world'), hints.focus, false, {
+        enabled: () => config.walkThrough && !busy && !finished && !paused(),
+        enter: send,
+      })
       defaultHdr = render.processing.active
       render.processing.metering(config.metering)
       render.processing.configure(config.hdr ?? defaultHdr)
@@ -996,11 +1010,13 @@ function journal() {
     el('p', panel, msg.join('\n'))
   }
 }
-const hints = prompts(hud, $('target'), $('hover'), $('story'), (id) => {
+const hints = prompts(hud, $('target'), $('hover'), $('story'), (id, walking) => {
+  if (walking && typeof id === 'string')
+    return { key: binding('KeyW'), verb: walkingLabel(id), name: 'Release to stop' }
   const o = s.visible.find((o) => o.id === id)
-  const key = keyName(config.keys.KeyE || 'KeyE')
+  const key = binding('KeyE')
   if (o) return { key, verb: actions(o, s)[0][0], name: o.name }
-  if (typeof id === 'string') return { key, verb: 'Go ' + id }
+  if (typeof id === 'string') return { key, verb: 'Go ' + direction(id) }
 })
 function use(point: string | number, alt = false) {
   if (paused() || busy) return
@@ -1078,10 +1094,11 @@ function bindMouse() {
   }
 }
 for (const [key, t, fn] of [
+  ['E', 'Action', () => use(hints.current())],
   ['R', 'Nearby', nearby],
   ['Tab', 'Inventory', inventory],
-  ['M', 'Travel', travel],
-  ['J', 'Journal', journal],
+  ['T', 'Travel', travel],
+  ['C', 'Controls', controls],
   ['Esc', 'Menu', pause],
 ] as const) {
   const b = button($('tools'), t, () => {
@@ -1119,6 +1136,11 @@ window.onkeydown = (e) => {
     return
   }
   if (!shade.hidden) {
+    if (originalKey(e.code) === 'KeyC' && $('heading')?.textContent === 'Controls') {
+      e.preventDefault()
+      if (!e.repeat) close()
+      return
+    }
     if (e.code === 'Tab') {
       const choices = Array.from(
         panel.querySelectorAll<HTMLElement>('button:not(:disabled),a,input,summary'),
@@ -1150,8 +1172,11 @@ window.onkeydown = (e) => {
     }
     return
   }
-  if (code !== 'KeyE') hints.clear()
   if (['F5', 'F9', 'Tab', 'Space', 'ControlLeft'].includes(code) || e.code === 'Tab') e.preventDefault()
+  // A held movement key must be pressed again after changing rooms,
+  // dismissing a menu or returning to the tab.
+  if (e.repeat) return
+  if (code !== 'KeyE') hints.clear()
   if (
     [
       'ArrowLeft',
@@ -1168,17 +1193,18 @@ window.onkeydown = (e) => {
   ) {
     if (code !== 'ShiftLeft') narration.look()
     render.keys.add(code)
+    if (!straightAhead(render.keys)) render.stopWalking()
   }
-  if (e.repeat) return
   const bindings: Record<string, () => void> = {
     KeyH: () => sceneryOnly(!scenic),
     KeyE: hints.press,
     KeyR: nearby,
-    KeyM: travel,
+    KeyT: travel,
+    KeyC: controls,
     Tab: inventory,
     KeyJ: journal,
     KeyV: speech,
-    KeyT: () => send('wait'),
+    KeyM: () => send('wait'),
     KeyF: () => send(s.inventory.find((o) => o.id === 146)?.lit ? 'turn off lantern' : 'turn on lantern'),
     Space: travel,
     F5: () => save('quick'),
@@ -1197,6 +1223,7 @@ window.onkeydown = (e) => {
 window.onkeyup = (e) => {
   const code = originalKey(e.code)
   render?.keys.delete(code)
+  if (code === 'KeyW') render?.stopWalking()
   if (code === 'KeyG') compareLight(false)
   if (code === 'ControlLeft') render?.invalidate()
   if (code === 'KeyE') {
@@ -1204,10 +1231,15 @@ window.onkeyup = (e) => {
     if (hit) use(hit.id, hit.more)
   }
 }
-window.onblur = () => {
+function releaseInput() {
+  render?.stopWalking()
   compareLight(false)
   if (render?.keys.has('ControlLeft')) render.invalidate()
   render?.keys.clear()
   hints.cancel()
   hints.clear()
 }
+window.onblur = releaseInput
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) releaseInput()
+})

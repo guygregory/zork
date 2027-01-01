@@ -115,13 +115,16 @@ function strand(kit: Kit, id: number, shoreline?: T.Group) {
   const wall = (v: number) => bank(v) + d * setback(v + z, d)
   if (base) scene.userData.folded = [1.461, ground(1.461, -0.861) - 0.008, -0.861]
   if (sand) scene.userData.shovel = [0.31, ground(0.31, -0.313), -0.313]
-  const u = -d * (base ? 1.469 : sand ? 1.763 : 1.521)
+  // On the narrower White Cliffs beach, land parallel to the river.
+  // A boat broadside across this strip blocks the entire path north.
+  const narrow = id === 166
+  const u = -d * (base ? 1.469 : sand ? 1.763 : narrow ? 2.356 : 1.521)
   const v = base ? -0.853 : -1.498
   scene.userData.berth = {
     x: u,
     y: ground(u, v) - 0.042,
     z: v,
-    yaw: d * (base ? 0.731 : 1.213),
+    yaw: d * (base ? 0.731 : narrow ? 0.414 : 1.213),
     afloat: false,
   }
   if (sand || id === 184) passage(seeded(k, id), !sand, shoreline)
@@ -392,6 +395,14 @@ function strand(kit: Kit, id: number, shoreline?: T.Group) {
     )
   }
   if (base) scene.userData.thresholds = { north: 3.216 }
+  if (narrow) {
+    // The shoreline bends east on the way to the next cove.
+    const dx = 2.32,
+      dz = -5.82
+    scene.userData.mouths = {
+      north: { a: Math.atan2(dx, -dz), r: Math.hypot(dx, dz), y: ground(dx, dz) + 1.47 },
+    }
+  }
   return (x: number, z: number) =>
     Math.abs(x) < 7.33 && Math.abs(z) < 7.418 && d * (x - bank(z)) > 0.063 && d * (x - wall(z)) < -1.329
 }

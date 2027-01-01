@@ -28,7 +28,7 @@ export function prompts(
   reticle: HTMLElement,
   hover: HTMLElement,
   caption: HTMLElement,
-  lookup: (id: Target) => Hint | undefined,
+  lookup: (id: Target, walking?: boolean) => Hint | undefined,
 ) {
   let centre: Target = 0
   let pointer: Target = 0
@@ -69,10 +69,19 @@ export function prompts(
       pointer = 0
     }
   }
-  function focus(id: Target) {
+  let walking = false
+  function focus(id: Target, progress?: number) {
+    const moving = progress !== undefined
+    if (moving) {
+      reticle.style.setProperty('--crossing', String(progress))
+      if (walking && centre === id) return
+      clear()
+    }
     if (hover.hidden && centre !== id) cancel()
     centre = id
-    draw(reticle, lookup(id))
+    walking = moving
+    reticle.classList.toggle('walking', moving)
+    draw(reticle, lookup(id, moving))
   }
   function pointAt(id: Target, x: number, y: number) {
     const close = id === centre && Math.hypot(x - innerWidth * 0.5, y - innerHeight * 0.5) < 45

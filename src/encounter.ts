@@ -47,9 +47,10 @@ export function beforeFall(scene: T.Scene, from: State, to: State) {
   if (target.id === 150 && to.visible.some((o) => o.id === 36 && o.parent === to.here)) {
     const axe = root.getObjectByName('Axe grip')
     if (axe) {
-      grip = poseOf(axe)
       axe.updateWorldMatrix(true, false)
-      axe.matrixWorld.decompose(grip.at, grip.turn, grip.size)
+      grip = { ...poseOf(axe), frame: axe.matrixWorld.clone() }
+      grip.frame.decompose(grip.at, grip.turn, grip.size)
+      grip.turn.normalize()
     }
   }
   return { id: target.id, origin: root.position.clone(), yaw: root.rotation.y, joints: rig.map(poseOf), grip }
@@ -118,6 +119,17 @@ export function continueFall(
     dropped.position.y += 4.905 * seconds * seconds * u * (1 - u) + 0.09 * bounce * (1 - bounce)
     dropped.quaternion.slerpQuaternions(prior.grip.turn, end.turn, ease(u, 0, 0.95))
     dropped.scale.lerpVectors(prior.grip.size, end.size, u)
+    // Breathing stretches the torso unevenly. A rotated hand inherits
+    // shear that position, rotation and scale alone cannot reproduce.
+    // Preserve the exact grip through contact, then ease just the three
+    // basis columns into free flight without changing the falling path.
+    dropped.matrixAutoUpdate = u >= 0.12
+    if (!dropped.matrixAutoUpdate) {
+      dropped.updateMatrix()
+      const basis = dropped.matrix.elements
+      const blend = ease(u, 0, 0.12)
+      for (let i = 0; i < 12; i++) basis[i] = T.MathUtils.lerp(prior.grip.frame.elements[i], basis[i], blend)
+    }
     if (contact) contact.opacity = opacity * ease(u, 0.74, 1)
   }
 }

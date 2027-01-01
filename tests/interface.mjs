@@ -156,6 +156,34 @@ try {
       }
     hints.clear()
   })
+  for (const [width, height] of [
+    [1280, 800],
+    [768, 480],
+    [640, 360],
+    [390, 700],
+    [320, 260],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(async () => {
+      const story = document.getElementById('story')
+      const box = (id) => document.getElementById(id).getBoundingClientRect()
+      const tools = box('tools')
+      if (tools.left < 0 || tools.right > innerWidth || tools.bottom > innerHeight)
+        throw Error('Toolbar clipped')
+      await document.fonts.ready
+      reading.show(Array(40).fill('An old key.').join('\n'))
+      for (const size of [1, 1.5]) {
+        story.style.fontSize = 'calc(clamp(18px, 1.55vw, 24px) * ' + size + ')'
+        const lines = (40 * story.clientHeight) / story.scrollHeight
+        if (lines < 1 || Math.abs(lines - Math.round(lines)) > 0.01)
+          throw Error('Partial line at ' + [innerWidth, innerHeight, size, lines])
+        const rect = box('story')
+        if (rect.top < Math.max(box('target').bottom, box('reticle').bottom) || rect.bottom > tools.top)
+          throw Error('Story overlaps controls at ' + [innerWidth, innerHeight, size])
+      }
+    })
+  }
+  console.log('Whole lines fit between the action and toolbar at 100% and 150% caption sizes')
   await page.close()
   const game = await browser.newPage({ viewport: { width: 1050, height: 700 } })
   game.setDefaultTimeout(180000)

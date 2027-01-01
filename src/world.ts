@@ -1,6 +1,7 @@
 import { belowNest, visit } from './songbird'
 import { deliversBauble } from './effects'
 import { arrival, footing } from './arrival'
+import { approach, crossing, passages, straightAhead } from './walking'
 import { updateFires, releaseFlow } from './combustion'
 import { releaseBindings } from './reset'
 import { pacing, scaledRatio } from './pacing'
@@ -140,7 +141,20 @@ const house = (s: State) => [64, 137, 209, 85].includes(s.here)
 const vec = T.Vector3,
   pi = Math.PI
 const colors = { brass: 0xbf8739, iron: 0x292925, white: 0xe5ddc4, wood: 0x664326 }
-export function world(host: HTMLElement, select: (id: number | string) => void, baking = false) {
+export function world(
+  host: HTMLElement,
+  select: (id: number | string, progress?: number) => void,
+  baking = false,
+  walk?: { enabled: () => boolean; enter: (dir: string) => void },
+) {
+  const departure = crossing()
+  let routes: ReturnType<typeof passages> = []
+  function stopWalking() {
+    if (departure.cancel()) {
+      select(focus)
+      dirty = true
+    }
+  }
   let dirty = true,
     suspended = false
   // Time spent loading or browsing a menu never advances the scene.
@@ -379,8 +393,9 @@ export function world(host: HTMLElement, select: (id: number | string) => void, 
       if (state.here === 111 && e.dir === 'north') g.position.x = -1.848
       if (state.here === 245 && e.dir === 'north') g.position.x = 0.863
       const sprite = signs.add(g, e.dir)
-      portals.push({ x, z, dir: e.dir, sprite })
+      portals.push({ x: g.position.x, z: g.position.z, dir: e.dir, sprite })
     }
+    routes = passages(state, portals)
   }
   async function build(
     s: State,
@@ -491,6 +506,7 @@ export function world(host: HTMLElement, select: (id: number | string) => void, 
     blocks = []
     signs.clear()
     portals = []
+    routes = []
     orbiting = []
     gravel = undefined
     clearance = null
@@ -1041,7 +1057,7 @@ export function world(host: HTMLElement, select: (id: number | string) => void, 
   }
   const screenPoint = new T.Vector3()
   let markers = true
-  function fadeSigns() {
+  function fadeSigns(departing?: string) {
     camera.updateMatrixWorld()
     for (const { sprite, dir } of portals) {
       screenPoint.copy(sprite.parent!.position).applyMatrix4(camera.matrixWorldInverse)
@@ -1065,7 +1081,13 @@ export function world(host: HTMLElement, select: (id: number | string) => void, 
         1 - Math.abs(screenPoint.y) - allowance * 0.75 * camera.aspect,
       )
       const f = T.MathUtils.smoothstep(edge, -0.02, 0.064) * T.MathUtils.smoothstep(z, 0.62, 1.68)
-      sprite.material.opacity = 0.94 * f
+      // The reticle already names the exit under the player's aim.
+      // Keep its pick area, but avoid printing the word twice where
+      // the direction marker would overlap the action or progress bar.
+      const centred =
+        Math.abs(screenPoint.x) * innerWidth < 104 &&
+        Math.abs(screenPoint.y * innerHeight + innerHeight * 0.084) < 128
+      sprite.material.opacity = dir === departing || (centred && dir === focus) ? 0 : 0.94 * f
       sprite.visible = f > 0.008
     }
   }
@@ -1129,10 +1151,20 @@ export function world(host: HTMLElement, select: (id: number | string) => void, 
     scene.userData.waveTime = reduceMotion.matches ? 0 : now * 0.001
     const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))
     turn(axis('ArrowRight', 'ArrowLeft') * dt * 1.9, axis('ArrowDown', 'ArrowUp') * dt * 1.45)
+    const destination =
+      markers &&
+      routes.length &&
+      straightAhead(keys) &&
+      !document.hidden &&
+      walk?.enabled() &&
+      !(scene.userData.escape && scene.userData.flight < 5.052)
+        ? approach(routes, camera.position, camera.rotation.y, camera.rotation.x, can)
+        : undefined
+    if (!destination) stopWalking()
     const motion = new vec(axis('KeyD', 'KeyA'), 0, axis('KeyS', 'KeyW'))
       .normalize()
       .applyAxisAngle(new vec(0, 1, 0), camera.rotation.y)
-      .multiplyScalar(dt * (keys.has('ShiftLeft') ? 5.3 : 2.9))
+      .multiplyScalar(destination ? 0 : dt * (keys.has('ShiftLeft') ? 5.3 : 2.9))
     stance.stand()
     const p = camera.position
     const berth = scene.userData.berth as Berth | undefined
@@ -1255,7 +1287,7 @@ export function world(host: HTMLElement, select: (id: number | string) => void, 
     // Render updates the camera and object transforms before raycasting.
     // The very first frame matters on devices which render only on demand.
     bearing(state, camera.rotation.y)
-    if (portals.length) fadeSigns()
+    if (portals.length) fadeSigns(destination?.dir)
     if (gravel) gravel(camera, renderer.domElement.height)
     // Use the real frame clock for the sampling interval. The simulation
     // caps its time step, so it can lag far behind a stalled display.
@@ -1288,7 +1320,16 @@ export function world(host: HTMLElement, select: (id: number | string) => void, 
       const near = portals.find((a) => Math.hypot(a.x - p.x, a.z - p.z) < 0.8)
       if (near) next = near.dir
     }
-    if (next !== focus) {
+    if (destination) {
+      // Keep the manual target ready for an immediate cancellation.
+      focus = next
+      const progress = departure.step(destination, since)
+      select(destination.dir, progress)
+      if (progress >= 1) walk!.enter(destination.dir)
+    } else if (next !== focus) {
+      // On-demand rendering also needs one frame to retire or restore
+      // a sign when the reticle changes on the last frame of motion.
+      if (typeof next === 'string' || typeof focus === 'string') dirty = true
       focus = next
       select(next)
     }
@@ -1299,6 +1340,7 @@ export function world(host: HTMLElement, select: (id: number | string) => void, 
   renderer.domElement.addEventListener('webglcontextlost', (e) => {
     e.preventDefault()
     suspended = true
+    stopWalking()
     meter.reset(true)
     processing.release()
     reflections.release()
@@ -1427,7 +1469,9 @@ export function world(host: HTMLElement, select: (id: number | string) => void, 
       reflections.invalidate()
       dirty = true
     },
+    stopWalking,
     showMarkers(visible: boolean) {
+      stopWalking()
       markers = visible
       dirty = true
     },
@@ -1452,6 +1496,7 @@ export function world(host: HTMLElement, select: (id: number | string) => void, 
         if (auto) meter.reset()
       }
       active = v
+      stopWalking()
       if (keys.has('ControlLeft') || redraw) dirty = true
       keys.clear()
       if (v) {

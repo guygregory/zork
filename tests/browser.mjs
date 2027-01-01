@@ -61,7 +61,7 @@ try {
       items = state.visible.concat(state.inventory)
     let key = 'KeyV',
       ids = []
-    if (state.exits.some((x) => x.dir === cmd)) key = 'KeyM'
+    if (state.exits.some((x) => x.dir === cmd)) key = 'KeyT'
     else if (cmd === 'look') key = 'KeyR'
     else {
       const direct = items.find((x) => actions(x, state).some(([, c]) => c === cmd))

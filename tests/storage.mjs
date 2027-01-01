@@ -88,7 +88,7 @@ try {
   assert.equal(json.name, 'West of House')
   assert.equal(json.version, 1)
   await press('Escape')
-  await press('m')
+  await press('Space')
   await turn('north')
   await press('Escape')
   await choose('Load game')

@@ -198,6 +198,17 @@ vec3 incidentReflection(vec3 r,float rough,vec3 normalWorld) {
   #endif
 }
 `
+// Kitchen fill and reflections reach past the open stairwell. Fade
+// them over the last steps and above the ceiling, where the unlit
+// loft begins. The full attic has its own lighting when entered.
+const stairShadow = `
+  float topStep=smoothstep(3.12,4.56,roomPoint.y)
+    *(1.-smoothstep(.81,1.03,abs(roomPoint.x+4.035)))*smoothstep(3.3,4.8,roomPoint.z);
+  // Do not shade the garden seen through the kitchen windows.
+  float bay=step(abs(roomPoint.x+3.7),3.04)*step(abs(roomPoint.z-2.4),6.1);
+  float loftShade=bay*max(topStep,smoothstep(4.04,4.64,roomPoint.y));
+  outgoingLight*=mix(vec3(1.),vec3(.022,.031,.049),loftShade);
+`
 const reflection = `
 uniform sampler2D wetView;
 uniform mat4 wetMatrix;
@@ -431,6 +442,7 @@ export function indirect(
         : undefined
     const key = [
       'transport',
+      zone === 27,
       !!m.userData.modelMap,
       !!gilding,
       sawn,
@@ -727,8 +739,14 @@ export function indirect(
           )
           .replace(
             '#include <opaque_fragment>',
-            lobe + (spar ? cleavage : '') + '\n#include <opaque_fragment>',
+            lobe + (spar ? cleavage : '') + (zone === 27 ? stairShadow : '') + '\n#include <opaque_fragment>',
           )
+      // The warm haze belongs to the sunlit room below the opening.
+      if (zone === 27)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <fog_fragment>',
+          T.ShaderChunk.fog_fragment.replace('fogColor', '(fogColor*(1.-.91*loftShade))'),
+        )
     }
     if (m.userData.cornea) cornea(m)
   })

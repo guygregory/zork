@@ -183,6 +183,10 @@ try {
         let armed
         if (label === 'fall') {
           viewer.activate(true, true)
+          // A fresh animation clock starts at zero stretch. Advance the
+          // breathing cycle to exercise the grip even in an isolated run.
+          window.testTime += 119
+          advance(window.testTime)
           armed = stance(previous, previous.getObjectByName('Axe grip'))
           viewer.activate(false)
         }

@@ -1,9 +1,9 @@
 {
   "name": "zork",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "An independent first-person browser adaptation of Zork I, powered by the original Release 119 story.",
   "scripts": {
-    "test": "node --test tests/story.mjs tests/solution.mjs tests/coverage.mjs tests/foley.mjs tests/release.mjs tests/targeting.mjs tests/pacing.mjs tests/preflight.mjs tests/visibility.mjs tests/reflections.mjs tests/clearance.mjs tests/batch.mjs tests/physics.mjs tests/chips.mjs tests/contact.mjs tests/mirror.mjs tests/heights.mjs tests/aperture.mjs",
+    "test": "node --test tests/story.mjs tests/solution.mjs tests/coverage.mjs tests/foley.mjs tests/release.mjs tests/targeting.mjs tests/pacing.mjs tests/preflight.mjs tests/visibility.mjs tests/reflections.mjs tests/clearance.mjs tests/batch.mjs tests/physics.mjs tests/chips.mjs tests/contact.mjs tests/mirror.mjs tests/heights.mjs tests/aperture.mjs tests/walking.mjs",
     "build": "vite build",
     "dev": "vite",
     "check": "tsc && npm test",
@@ -36,6 +36,7 @@
     "test:equipment": "node tests/equipment.mjs",
     "test:occlusion": "node tests/occlusion.mjs",
     "test:penumbra": "node tests/penumbra.mjs",
+    "test:navigation": "node tests/navigation.mjs",
     "test:interface": "node tests/interface.mjs",
     "test:display": "node tests/display.mjs"
   },

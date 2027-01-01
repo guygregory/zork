@@ -2,6 +2,28 @@
 
 Each edition below is a version of the 3D adaptation. Infocom's original story remains Release 119, serial 880429.
 
+## 0.6.0 — 2027-01-01
+
+Walk straight toward a marked exit and hold **W** to go through. When **Go East** changes to **Going East**, a bar gives you 1.25 seconds to stop. Release forward, turn away or strafe to cancel. Press forward again after arriving to keep exploring.
+
+### Moving between rooms
+
+- Walk through the open kitchen window in either direction, climb the White House stairs or look down and approach the open trapdoor to descend.
+- Opening a window, collecting items and fighting still take an explicit action. You can use **E**, click a marker or open **Travel** to move immediately. **Settings → Walk through exits** lets you turn walking between rooms off.
+- A menu or a loss of focus cancels a crossing. Walking within a room and stopping before an exit cost no turns.
+
+### Controls and lighting
+
+- **T** opens Travel. **Space** still works. Wait moves to **M**. Existing custom shortcuts carry over.
+- The bottom bar adds **E Action** and **C Controls**. Press **C** again to return to the game. **J** still opens the journal from the keyboard.
+- On small screens the shortcuts wrap into two rows. Long room descriptions show whole lines, even at the largest caption size.
+- Loading screens say **Loading**. Look up the kitchen stairs to see the sunlit steps fade into a dark attic.
+
+### Scene fixes
+
+- The boat now rests along the bank at White Cliffs Beach, leaving the north path clear.
+- The troll keeps a steady grip on the axe until the sword strikes, even if you attack midway through a breath.
+
 ## 0.5.0 — 2027-01-01
 
 Look through the kitchen window, cross the sunlit floorboards and take the brass lantern underground. This edition rebuilds the scenery and lighting in all 110 locations and the ending. Infocom’s Release 119 still controls the story, puzzles and 350 points.

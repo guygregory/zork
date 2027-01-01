@@ -32,7 +32,7 @@ const item = async (name, cmd) => {
   await action(cmd)
 }
 const move = async (dir) => {
-  await press('m')
+  await press('t')
   await action(dir)
 }
 try {
@@ -54,7 +54,7 @@ try {
   await press('Escape')
   assert.equal(await page.locator('#hud').isVisible(), true)
   assert.equal(await page.locator('body').getAttribute('data-turn'), '0')
-  await press('m')
+  await press('t')
   await click('Field map')
   assert.equal(await page.locator('.atlas-sheet button').count(), 1)
   assert.equal(await page.locator('.atlas-tabs button').count(), 1)
@@ -71,7 +71,7 @@ try {
   await press('F5')
   await page.waitForSelector('#toast:visible')
   await move('north')
-  await press('m')
+  await press('t')
   await click('Field map')
   assert.equal(await page.locator('.atlas-sheet button').count(), 2)
   await press('Escape')

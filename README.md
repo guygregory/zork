@@ -24,14 +24,15 @@ The [walkthrough](https://zork.guygregory.com/walkthrough/) includes 12 scenes w
 | --- | --- |
 | Drag or arrow keys | Look around |
 | WASD, left Shift, left Ctrl | Move, run, crouch |
-| E or left click | Interact |
+| E or left click | Use the primary action |
 | Hold E and release, or right click | Browse actions for an object |
 | R | Browse everything nearby |
 | Tab | Open inventory and combine items |
-| M or Space | Travel and see the explored area |
+| T or Space | Travel and see the explored area |
+| C | Show or dismiss Controls |
 | V | Speak, gesture or perform special actions |
 | F | Toggle the brass lantern |
-| T | Wait |
+| M | Wait |
 | J | Read the journal |
 | H | Hide or restore the heads-up display |
 | Hold G | Preview the scene without bounced diffuse light |
@@ -40,7 +41,17 @@ The [walkthrough](https://zork.guygregory.com/walkthrough/) includes 12 scenes w
 
 Point at an object with the mouse or aim the centre dot at it. **E** acts on the object named by the prompt. Hold until the prompt reads **Actions**, then release to see other choices.
 
-The compass shows your heading. Gold diamonds mark directions you can try. Walking inside a location is free. Select an exit marker or a direction under Travel to enter another room. The original game controls when turns advance. Select **Field map** under Travel to review the six regional maps as you discover them. Arrows show trips recorded in one direction. You can use a known exit to an adjacent room. The maze stays uncharted. Pick an item in the inventory and choose a second object under **Use with** to combine, give, throw or use a tool. You can drag a portable item's model to turn it around. Change key bindings and field of view under Settings.
+**Walking between rooms**
+
+Face a marked exit and walk straight toward it with **W**. When **Go East** changes to **Going East**, keep holding forward for 1.25 seconds to cross. Release the key, turn away or strafe to cancel. Walking inside a location costs no turns. Press forward again after arrival to keep walking.
+
+You can also climb through the open kitchen window and use the White House stairs this way. Look down as you approach the open trapdoor. Opening a door, handling an object or fighting still requires an action. Switch off **Walk through exits** in Settings if you prefer to travel manually.
+
+**Choosing a route**
+
+The compass shows your heading. Gold diamonds mark directions you can try. Click an exit marker, press **E** while aiming at it or choose a direction under **Travel** to go immediately. Use Travel to try a blocked path, feel your way in the dark or navigate the boat. Select **Field map** under Travel to review the six regional maps as you discover them. Arrows show trips recorded in one direction. You can use a known exit to an adjacent room. The maze stays uncharted.
+
+Pick an item in the inventory and choose a second object under **Use with** to combine, give, throw or use a tool. You can drag a portable item's model to turn it around. Change key bindings and field of view under Settings.
 
 Story captions fade while you turn or walk. They leave the view clickable, including the ground below the text. Scroll over a long passage to read more, or press **J** to read it again in the journal.
 
@@ -75,6 +86,7 @@ npm run dev
 | `npm run build` | Build dist for local preview |
 | `npm run test:browser` | After building dist, launch a preview on port 4173 and replay the adventure through menu buttons in Chromium |
 | `npm run smoke` | Exercise controls, the opening sequence and save recovery against a running dev server, or set URL for another build |
+| `npm run test:navigation` | After building dist, exercise walking, cancellation, buttons, shortcuts and the White House stairs in Chromium. Set URL to test another build. |
 | `npm run test:audio` | Verify Web Audio playback, sword and landing timing, positioning, volume controls, transitions and all 71 sound effect decodes against dist or URL |
 | `npm run test:acoustics` | Check 111 room responses and compare the browser’s stereo convolution at three sample rates |
 | `npm run test:storage` | Verify manual save and restore, export, invalid file rejection and reimport against a running server |

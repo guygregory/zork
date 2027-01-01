@@ -50,8 +50,9 @@ export function travelIndicator(world: HTMLElement) {
   emblem.alt = ''
   const label = document.createElement('span')
   label.setAttribute('role', 'status')
+  label.textContent = 'Loading'
   const bar = document.createElement('progress')
-  bar.setAttribute('aria-label', 'Scene preparation')
+  bar.setAttribute('aria-label', 'Loading')
   section.append(emblem, label, bar)
   // Only after New Game. These large files are always used at the west
   // door. Match the CORS mode of the real image and glTF requests so the
@@ -81,16 +82,13 @@ export function travelIndicator(world: HTMLElement) {
     end()
     world.setAttribute('aria-busy', 'true')
     bar.removeAttribute('value')
-    label.textContent = 'Preparing the world…'
     if (panel) panel.append(section)
     else timer = window.setTimeout(() => document.body.append(section), 475)
   }
   function progress(ready: number, total: number) {
     if (!total || ready === total) {
-      label.textContent = 'Lighting the scene…'
       bar.removeAttribute('value')
     } else {
-      if (ready === 0) label.textContent = 'Preparing the scene…'
       bar.max = total
       bar.value = ready
     }

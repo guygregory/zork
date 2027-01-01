@@ -440,16 +440,40 @@ a {
 #target:empty {
   display: none;
 }
+#target.walking {
+  background: linear-gradient(90deg, transparent, #070c0bf2 12%, #090c0cf2 88%, transparent);
+}
+#target.walking kbd {
+  border-color: #edc078;
+  background: #654718;
+  color: #fff6dc;
+}
+#target.walking::after {
+  position: absolute;
+  content: '';
+  inset: auto 11% -1px;
+  height: 2px;
+  transform-origin: left;
+  transform: scaleX(var(--crossing));
+  background: linear-gradient(to right, #b98945, #ffe5a2);
+  box-shadow: 0 0 6px #efb14680;
+}
 #story {
   pointer-events: none;
-  bottom: 11vh;
+  --story-bottom: max(11vh, 1vh + 40px);
+  --space: min(26vh, 45.8vh - 44px - var(--story-bottom));
+  bottom: var(--story-bottom);
   width: max-content;
   max-width: min(800px, 90vw);
   font-size: clamp(18px, 1.55vw, 24px);
   white-space: pre-line;
   background: linear-gradient(90deg, transparent, #030807d9 8%, #030807d9 92%, transparent);
-  padding: 10px 6%;
-  max-height: 26vh;
+  /* Keep the margin outside the scrolling text. Otherwise the next
+     line can peek through the bottom padding of a long description. */
+  padding: 0 6%;
+  border-block: 10px solid transparent;
+  max-height: var(--space);
+  max-height: calc(20px + max(1lh, round(down, var(--space) - 20px, 1lh)));
   overflow: auto;
   transition: opacity 1s;
 }
@@ -458,9 +482,11 @@ a {
   pointer-events: auto;
   justify-content: center;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: clamp(12px, 1.6vw, 14px);
+  gap: clamp(6px, 1.1vw, 14px);
 }
 #tools button {
+  padding: 4px clamp(1px, 0.5vw, 6px);
   color: #fff;
   text-shadow: 0 1px 3px black;
 }
@@ -489,11 +515,15 @@ a {
 }
 @media (max-width: 780px) {
   #tools {
-    gap: 3px;
+    gap: 5px;
     font-size: 11px;
+    letter-spacing: 0.02em;
   }
   #tools kbd {
-    display: none;
+    margin-right: 4px;
+    font-size: 13px;
+    height: 21px;
+    min-width: 21px;
   }
   #mast {
     width: min(83vw, 65vh);
@@ -512,6 +542,46 @@ a {
   }
   #panel {
     padding: 26px;
+  }
+}
+@media (max-width: 640px) {
+  #tools {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 8px;
+    bottom: 1vh;
+  }
+  #tools button {
+    text-align: left;
+  }
+  #story {
+    --story-bottom: calc(2vh + 58px);
+  }
+}
+@media (max-width: 410px) {
+  #target.walking {
+    gap: 5px;
+    padding-inline: 14px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+  #target.walking small {
+    padding-left: 5px;
+  }
+}
+@media (max-height: 490px) {
+  #tools {
+    bottom: 1vh;
+  }
+}
+@media (max-height: 360px) {
+  /* Use opposite sides of the reticle so even enlarged text fits. */
+  #target {
+    top: auto;
+    bottom: 54.2%;
+  }
+  #story {
+    --space: min(28vh, 47vh - var(--story-bottom));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -563,13 +633,15 @@ a {
   border-color: var(--gold);
   box-shadow: 0 0 13px #bb87394a;
 }
-#story.aside {
+#story.aside,
+#target.walking ~ #story {
   opacity: 0 !important;
   transition-duration: 160ms;
 }
 @media (prefers-reduced-motion: reduce) {
   #story,
-  #story.aside {
+  #story.aside,
+  #target.walking ~ #story {
     transition: none;
   }
 }

@@ -108,7 +108,7 @@ const action = async (name, cmd) => {
   await turn(cmd)
 }
 const travel = async (dir) => {
-  await key('m')
+  await key('t')
   await turn(dir)
 }
 const heard = (name) => page.waitForFunction((name) => window.started.some((s) => s.name === name), name)
