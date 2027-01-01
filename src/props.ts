@@ -1,8 +1,35 @@
+import { perches } from './effects'
+import { packet } from './packet'
+import { nailed } from './threshold'
+import { grate, leaves } from './grating'
+import { dinghy, bundle, buoy } from './raft'
+import { hatch } from './hatch'
+import { wealth } from './mint'
+import { egg, nest, bauble, canary } from './clockwork'
+import { tool } from './implements'
+import { elvish, stiletto, knife } from './armory'
+import { bottle, sandwich, garlic } from './provisions'
+import { manuscript } from './parchment'
+import { stone as gemstone, bracelet, scarab, trident } from './jewels'
+import { vampire } from './roost'
+import { spoil } from './haulage'
+import { manual } from './museum'
+import { tex } from './library'
+import { treasure, ivoryTorch } from './reliquary'
+import { button, toolChests } from './station'
+import { literature } from './print'
+import { weapon } from './wardrobe'
+import { skeleton, skull } from './necropolis'
+import { mailbox } from './postbox'
+import * as T from 'three'
+import { worktable } from './scullery'
+import { persian, displayCase } from './residence'
+import { turn, hoop, bend } from './craft'
 import { actor } from './actors'
 import type { Item, State } from './world'
 // Coordinates are relative to each room. IDs are the Release 119 object numbers.
 export function model(k: any, o: Item, s: State, loose: number) {
-  const { scene, mat, mesh, box, group, block, orb, cyl, rock, orbiting } = k
+  const { scene, mat, mesh, box, group, block, orb, rock, orbiting } = k
   const id = o.id,
     has = (n: number) => s.visible.some((o) => o.id === n)
   if (
@@ -15,148 +42,82 @@ export function model(k: any, o: Item, s: State, loose: number) {
   const wood = mat(0x73452b, 'worn_planks'),
     iron = mat(0x282c2c, 'rust_coarse_01'),
     gold = mat(0xbf8739),
-    paper = mat(0xf2d9a5),
-    black = mat(0x141b1a),
-    steel = mat(0xb4b9b8),
-    red = mat(0xad3023)
-  const obj = (x: number, y: number, z: number) => group(scene, x, y, z, id)
-  const pole = (g: any, m: any, x: number, y: number, z: number, w: number, h: number) =>
-    mesh(g, cyl, m, x, y, z, w, h, w)
+    paper = mat(0xf2d9a5)
+  const container = k.inspecting
+    ? undefined
+    : o.parent === 99
+      ? scene.userData.packet
+      : o.parent === 208
+        ? scene.userData.raft
+        : o.parent === 185
+          ? scene.userData.buoy
+          : o.parent === 108
+            ? scene.userData.basket
+            : o.parent === 207
+              ? scene.userData.drum
+              : undefined
+  const obj = (x: number, y: number, z: number) => group(container || scene, x, y, z, id)
   const ball = (g: any, m: any, x: number, y: number, z: number, w: number, h = w, d = w) =>
     mesh(g, orb, m, x, y, z, w, h, d)
   if (!k.inspecting) {
     if (
-      [113, 190, 183, 234, 71, 84].includes(id) ||
+      [131, 113, 190, 183, 234, 71, 84, 35, 79, 108, 203, 101, 207].includes(id) ||
       (id === 57 && s.here === 11) ||
       (id === 58 && [11, 18].includes(s.here) && s.ropeTied)
     )
       return false
-    if (id === 208 && s.boat) return false
-    if (id === 9) {
-      const g = obj(1.71, 0, -2.97)
-      box(g, iron, 0, 0.88, 0, 1.51, 1.76, 0.62)
-      box(g, wood, 0, 1.24, 0.341, 1.29, 0.92, 0.061)
-      for (const x of [-0.534, 0.534]) for (const y of [0.876, 1.605]) ball(g, gold, x, y, 0.39, 0.055)
-      block(1.71, -2.97, 1.51, 0.62)
-      return false
-    }
-    if (id === 200) {
-      ball(
-        obj(1.71, 1.52, -2.554),
-        mat(s.gateReady ? 0x52ff82 : 0x294633, '', 1, s.gateReady),
-        0,
-        0,
-        0,
-        0.242,
-        0.242,
-        0.173,
-      )
-      return false
-    }
-    if (id === 210) {
-      const g = obj(1.71, 1.083, -2.52)
-      pole(g, steel, 0, 0, 0, 0.328, 0.23).rotation.x = Math.PI * 0.5
-      const nut = mesh(g, rock, gold, 0, 0, 0.177, 0.29, 0.29, 0.169)
-      nut.rotation.z = s.gatesOpen ? 0.88 : 0.09
-      return false
-    }
+    if (id === 208 && scene.userData.raft) return false
+    if ([9, 200, 210].includes(id)) return false
     if ([63, 151, 212, 225].includes(id)) {
-      const index = [225, 63, 151, 212].indexOf(id)
-      const g = obj(-1.099 + index * 0.737, 1.303, -4.05)
-      const tint = [0x2863c5, 0xebbe1e, 0x7c4626, 0xb71d1e][index]
-      pole(g, steel, 0, 0, 0, 0.469, 0.123).rotation.x = Math.PI * 0.5
-      pole(g, mat(tint), 0, 0, 0.088, 0.366, 0.158).rotation.x = Math.PI * 0.5
+      button(k, s, id)
       return false
     }
-    if (id === 101) {
-      const g = obj(-1.88, 1.121, -2.29)
-      box(g, steel, 0, 0, 0, 0.251, 0.244, 0.08)
-      box(g, gold, 0, 0, 0.055, 0.045, 0.122, 0.042)
+    if (id === 237) {
+      toolChests(k)
       return false
     }
+    if (id === 49) return false
   }
   if (id === 230) {
-    const g = obj(0.98, 0, 0.32)
-    g.rotation.y = -0.42
-    box(g, wood, 0, 0.62, 0, 0.16, 1.24, 0.18)
-    box(g, wood, 0, 1.13, 0, 0.28, 0.1, 0.83)
-    const roof = pole(g, iron, 0, 1.46, 0, 0.48, 0.78)
-    roof.rotation.x = Math.PI / 2
-    box(g, iron, 0, 1.32, 0, 0.48, 0.29, 0.78)
-    box(g, black, 0, 1.32, 0.397, 0.42, 0.26, 0.015)
-    ball(g, black, 0, 1.45, 0.395, 0.42, 0.42, 0.02)
-    const lid = group(g, 0, 1.18, 0.42)
-    lid.userData = { hinge: 'x', angle: 1.65 }
-    lid.rotation.x = o.open ? 1.65 : 0
-    box(lid, iron, 0, 0.135, 0, 0.455, 0.29, 0.026)
-    ball(lid, iron, 0, 0.28, 0, 0.454, 0.454, 0.04)
-    box(lid, gold, 0, 0.41, 0.036, 0.1, 0.03, 0.06)
-    box(g, red, 0.265, 1.63, 0.12, 0.035, 0.5, 0.045)
-    box(g, red, 0.265, 1.86, 0.02, 0.04, 0.14, 0.24)
-    block(0.98, 0.32, 0.43, 0.75)
+    mailbox(
+      k,
+      o.open,
+      s.visible.some((i) => i.id === 76 && i.parent === 230),
+    )
     return false
   }
-  if (id === 76 && o.parent === 230) {
-    box(obj(0.72, 1.26, 0.83), paper, 0, 0, 0, 0.29, 0.03, 0.36).rotation.y = -0.41
-    return false
-  }
-  if (id === 243) {
-    const g = obj(0, 1.9, -5.48)
-    box(g, mat(0xffda92, '', 1, true), 0, 0, 0, 2.2, 2, 0.1)
-    for (const i of [-1, 0, 1]) {
-      box(g, wood, i * 1.1, !i && o.open ? 0.54 : 0, 0.1, 0.08, !i && o.open ? 1.08 : 2.2, 0.17)
-      box(g, wood, 0, !i && o.open ? 0.15 : i, 0.1, 2.3, 0.08, 0.17)
-    }
-    return false
-  }
+  if (id === 76 && o.parent === 230 && !k.inspecting) return false
+  if (id === 243) return false
   if (id === 169 || id === 250) {
     const g = obj(0, 0, -1.8)
-    box(g, wood, 0, 0.97, 0, 3.4, 0.12, 1.5)
-    for (const x of [-1.46, 1.46]) for (const z of [-0.6, 0.6]) box(g, wood, x, 0.45, z, 0.14, 0.92, 0.14)
+    worktable(k, g)
     block(0, -1.8, 3.4, 1.5)
     return false
   }
   if (id === 197) {
     const g = obj(0, 0, -4.75)
-    box(g, wood, 0, 1, -0.45, 3, 2, 0.08)
-    for (const x of [-1.5, 1.5]) box(g, wood, x, 1, 0, 0.14, 2, 1)
-    for (let i = 0; i <= 4; i++) box(g, wood, 0, 0.16 + i * 0.48, 0, 3.15, 0.09, 1.05)
-    for (const x of [-1, 1]) {
-      const door = group(g, x * 1.5, 1.1, 0.55)
-      door.userData = { hinge: 'y', angle: x * 1.4 }
-      door.rotation.y = o.open ? x * 1.4 : 0
-      box(door, wood, -x * 1.43, 0, 0, 0.08, 1.9, 0.06)
-      ball(door, gold, -x * 1.4, 0, 0.07, 0.1)
-    }
+    displayCase(k, g, o.open)
     block(0, -4.75, 3, 1)
     return false
   }
   if (id === 55) {
     const g = obj(has(240) ? -3.1 : 0, 0.025, -0.12)
-    box(g, red, 0, 0, 0, 3.7, 0.03, 4.5)
-    for (let j = 0; j < 3; j++)
-      for (let i of [-1, 1]) {
-        box(g, gold, i * (1.76 - j * 0.055), 0.02, 0, 0.024, 0.01, 4.35)
-        box(g, gold, 0, 0.02, i * (2.18 - j * 0.055), 3.55, 0.01, 0.024)
-      }
-    for (let i = 0; i < 4; i++)
-      box(g, i % 2 ? red : gold, 0, 0.022 + i * 0.003, 0, 2 - i * 0.45, 0.012, 2 - i * 0.45).rotation.y =
-        0.785
+    persian(k, g)
     return false
   }
   if (id === 240) {
-    const g = obj(0, s.here === 33 ? 3.86 : 0.05, 0)
-    box(g, black, 0, 0, 0, 1.6, 0.06, 1.95)
-    const lid = group(g, 0, 0.07, -0.94)
-    lid.userData = { hinge: 'x', angle: -1.57 }
-    lid.rotation.x = o.open ? -1.57 : 0
-    box(lid, wood, 0, 0, 0.94, 1.64, 0.08, 1.9)
-    for (const i of [-1, 1]) box(lid, iron, i * 0.57, 0.05, 0.94, 0.11, 0.025, 1.9)
-    box(lid, gold, 0, 0.08, 1.57, 0.27, 0.07, 0.08)
+    const g = s.here === 33 ? obj(2.201, 4.014, -2.74) : obj(0, 0, 0)
+    hatch(k, g, s.here === 33 ? 'cellar' : 'living room', o.open)
     return false
   }
   if (id === 100 && s.breach) return false
-  if (id === 100 || id === 190) {
+  if (id === 100) {
+    const door = obj(-5.42, 1.5, 0)
+    door.rotation.y = Math.PI * 0.5
+    nailed(k, door)
+    return false
+  }
+  if (id === 190) {
     const g = obj(-5.42, 1.5, 0)
     g.rotation.y = Math.PI / 2
     box(g, wood, 0, 0, 0, 2, 3, 0.16)
@@ -170,372 +131,380 @@ export function model(k: any, o: Item, s: State, loose: number) {
   }
   if ([150, 164].includes(o.parent) && !k.inspecting) return false
   const places: Record<number, number[]> = {
-    108: [0, 0.45, -1.35],
-    203: [0, 0.09, -1.35],
-    207: [-1.88, 0, -2.81],
-    79: [-0.83, 0, -2.51],
-    35: [-2.65, 0.03, -1.1],
-    99: [-0.65, 1.05, -1.6],
-    138: [0.65, 1.05, -1.6],
-    146: [0.95, 2.15, -4.6],
+    99: [-0.65, 0.893, -1.6],
+    138: [0.65, 0.893, -1.6],
+    146: [0.95, 2.22, -4.6],
     227: [0, 2.9, -5.34],
-    58: [0.74, 1.07, -1.7],
-    165: [-0.73, 1.07, -1.56],
-    29: [0, 0.05, -1],
-    157: [0, 0.05, -1],
-    183: [0, 1.65, -4],
-    234: [0, 1.65, -4],
+    58: [0.74, 0.903, -1.7],
+    165: [-0.73, 0.925, -1.56],
+    29: [0, 0.083, -1],
+    157: has(29) && s.here === 160 ? [1.966, 0.018, -1.724] : [0, 0.018, -1],
   }
   let fixed: number[] | undefined = places[id]
   if (
     ((id === 146 || id === 227) && s.here !== 75) ||
     (id === 58 && s.here !== 187) ||
     (id === 165 && s.here !== 187) ||
-    ([99, 138].includes(id) && s.here !== 27)
+    ([99, 138].includes(id) && (s.here !== 27 || o.parent !== 169))
   )
     fixed = undefined
+  if (id === 133 && o.parent === s.here && !k.inspecting) fixed = perches[s.here]?.grass
+  if (s.here === 155 && id === 132) fixed = [1.743, 0, 0.361]
   if (s.here === 5 && id === 135) fixed = [-0.29, 0.62, -1.865]
-  if (s.here === 5 && o.parent === 135) fixed = [-0.29, 0.677, -1.865]
-  if (o.parent === 79) fixed = [-0.83, 0.957, -2.51]
-  if (o.parent === 108) fixed = [-0.227 + 0.17 * (id % 4), 0.656, -1.14]
-  if (s.here === 241 && id === 179) fixed = [0, 0.986, -2.73]
-  if (s.here === 122 && id === 92) fixed = [-3, 1.39, -5.55]
-  if (s.here === 120 && [17, 215].includes(id)) fixed = [id === 17 ? -2.57 : -3.27, 1.208, -2.99]
-  if (s.here === 4 && id === 23) fixed = [-1.82, 0.388, -2.24]
-  if (s.here === 216 && id === 29) fixed = [0, 4.15, -0.51]
+  if (s.here === 5 && o.parent === 135) fixed = [-0.29, 0.684, -1.865]
+  if (o.parent === 79) fixed = [0, 1.176, 0]
+  if (o.parent === 35 || (id === 26 && o.parent === 129)) fixed = [0, 1.236, 2.534]
+  if (s.here === 2 && id === 83) fixed = [-1.812, 0.876, -1.283]
+  if (s.here === 82 && id === 242) fixed = [1.269, 1.057, -2.602]
+  if (container)
+    fixed =
+      o.parent === 207
+        ? [0, 0.013, 0]
+        : id === 12
+          ? [-0.196, 0.097, -0.127]
+          : id === 114
+            ? [0.226, 0.276, 0.104]
+            : [0.038, 0.109, 0.186]
+  if (container && o.parent === 208) fixed = id === 180 ? [0.081, 0.449, -0.798] : [0.164, 0.251, -0.163]
+  if (container && o.parent === 185) fixed = [0, 0.459, 0]
+  if (s.here === 182 && id === 185) fixed = scene.userData.buoyAt
+  if (s.here === 111 && [68, 219].includes(id)) fixed = scene.userData.folded || [-1, 0, -0.77]
+  if (s.here === 95 && id === 229) fixed = scene.userData.trunk
+  if (s.here === 191 && id === 109) fixed = scene.userData.pump
+  if (s.here === 30 && id === 132) fixed = scene.userData.shovel
+  if (s.here === 125 && id === 154) fixed = scene.userData.gold
+  if (s.here === 241 && id === 179) fixed = [0, 0.796, -1.043]
+  if (s.here === 220 && id === 41) fixed = [0.413, 1.967, -5.721]
+  if (s.here === 122 && id === 92) fixed = [5.634, 1.524, 0]
+  if (s.here === 120 && [17, 215].includes(id))
+    fixed = [id === 17 ? -2.166 : -2.89, 1.208, id === 17 ? -1.201 : -1.307]
+  if (s.here === 224 && [114, 195, 236].includes(id))
+    fixed = [id === 114 ? -2.568 : id === 236 ? -1.739 : -3.048, 0.91, -2.398]
+  if (s.here === 4 && id === 23) fixed = [-1.82, 0.388, -2.05]
+  if (s.here === 13 && id === 140) fixed = [1.391, 0.611, -2.392]
+  if (s.here === 218) {
+    const remains: Record<number, number[]> = {
+      206: [-1.048, 0.004, 0.096],
+      91: [-1.969, 0, 0.814],
+      96: [-0.077, 0, 0.534],
+      97: [-0.442, 0, 0.312],
+      232: [0.379, 0, -0.441],
+    }
+    if (remains[id]) fixed = remains[id]
+  }
+  if (s.here === 156 && id === 60) fixed = [0.483, 0.007, 1.475]
+  if (s.here === 46 && id === 214) fixed = [-1.488, 0.049, -0.951]
+  if (s.here === 8 && id === 181) fixed = [-0.673, 0.04, -0.433]
+  if (s.here === 235 && id === 70) fixed = [-1.872, 3.549, -2.222]
+  if (s.here === 235 && id === 10) fixed = [-1.467, 0.822, -1.604]
+  if (s.here === 155 && id === 126) fixed = scene.userData.scarab
+  if (s.here === 205 && id === 201) fixed = [-1.723, 0.031, -0.93]
+  if (id === 157 && s.here !== 160) fixed = s.here === 216 ? [0.387, 0.015, -0.028] : undefined
+  if (s.here === 216 && id === 29) fixed = [0, 4.072, -0.51]
+  if (s.here === 82) {
+    const haul: Record<number, number[]> = {
+      10: [-1.434, 0, -0.586],
+      214: [0.623, 0, -0.594],
+      229: [-0.676, 0, -2.154],
+      246: [0.934, 0, 0.083],
+    }
+    if (haul[id]) fixed = haul[id]
+    if ([105, 115, 80, 149].includes(id)) fixed = [-0.107, 0, -1.084]
+  }
   if (o.parent === 197) {
-    const n = s.visible.filter((t) => t.parent === 197).indexOf(o)
-    fixed = [-1.15 + (n % 5) * 0.55, 0.22 + Math.floor(n / 5) * 0.48, -4.49]
-  } else if (o.parent === 138 || (o.parent === 208 && id === 180)) return false
-  else if (o.parent === 99) fixed = [id === 217 ? -0.35 : -1, 1.08, -1.14]
+    fixed = [0, 0, 0]
+  } else if (!k.inspecting && o.parent === 138) return false
+  else if (container && o.parent === 99) fixed = [0, 0, 0]
   const a = ((loose % 5) - 2) * 0.58,
     r = 2.9 + Math.floor(loose / 5)
   const [x, y, z] = fixed || [Math.sin(a) * r, 0.09, -Math.cos(a) * r]
   const g = obj(x, y, z)
-  if (s.here === 122 && id === 92) g.scale.set(1.78, 1.62, 1)
-  if (s.here === 241 && id === 179) g.scale.setScalar(2.31)
-  if (s.here === 245 && id === 203) {
-    pole(g, iron, 0, 2.05, 0, 0.058, 4.21)
-    return false
+  if (!k.inspecting && !container && fixed && ![29, 157, 185, 208, 227].includes(id) && s.here !== 5)
+    g.userData.contactCaster = true
+  if (s.here === 122 && id === 92) {
+    g.scale.set(3.139, 3.099, 1)
+    g.rotation.y = -Math.PI * 0.5
   }
-  if (s.here === 249 && id === 203) g.position.y = 3.38
-  if ([196, 26].includes(id) && o.parent === 35) {
-    g.position.set(id === 26 ? -2.4 : -2.9, 1, -1.1)
-  }
-  if (o.parent === 197) g.scale.setScalar(0.46)
-  const green = mat(0x179573),
-    ruby = mat(0xca2521),
-    blue = mat(0x22579f),
-    gem = mat(0x91ddeb)
-  const ring = (m: any, cx: number, cy: number, cz: number, r: number, count = 16) => {
-    for (let i = 0; i < count; i++) {
-      const a = (i * Math.PI * 2) / count
-      box(g, m, cx + r * Math.sin(a), cy, cz + r * Math.cos(a), (6.5 * r) / count, 0.045, 0.042).rotation.y =
-        a
+  if (!k.inspecting && [105, 115].includes(o.parent) && [80, 149].includes(id)) {
+    const shell = scene.userData.egg
+    if (shell) {
+      shell.add(g)
+      g.position.set(0.016, 0.153, 0)
+      g.scale.setScalar(0.439)
     }
   }
-  const fire = mat(0xffbb3d, '', 1, true)
-  const glitter = [blue, ruby, green, gem]
-
+  if (id === 179) scene.userData.coffin = g
+  if (o.parent === 179 && !k.inspecting && scene.userData.coffin) {
+    scene.userData.coffin.add(g)
+    g.position.set(-0.366, 0.25, 0)
+    g.rotation.z = -Math.PI * 0.5
+  }
+  if (!k.inspecting && o.parent === 197) {
+    const contents = s.visible.filter((item) => item.parent === 197)
+    const cols = Math.max(5, Math.ceil(contents.length / 4))
+    const n = contents.indexOf(o)
+    g.userData.shelf = { col: n % cols, row: Math.floor(n / cols), cols }
+    if ([23, 204].includes(id)) g.rotation.z = -1.027
+    if (id === 24) g.rotation.set(1.379, -0.139, 0.03, 'YXZ')
+    if ([126, 201, 214].includes(id)) g.rotation.x = 0.702
+  } else if (
+    !k.inspecting &&
+    (!fixed || (s.here === 218 && id !== 206) || (s.here === 82 && [10, 214, 246, 229].includes(id)))
+  ) {
+    g.userData.onFloor = true
+  }
+  if (container) {
+    if (o.parent === 185) g.scale.setScalar(0.43)
+    if (o.parent === 208 && id === 180) g.rotation.y = -0.156
+    if (id === 12) g.rotation.z = 0.168
+    if (id === 114) g.rotation.z = 1.176
+    g.userData.transient = true
+  }
+  if (container && o.parent === 99) {
+    if (id === 14 || id === 217) {
+      packFood(k, g, id, s)
+      return false
+    }
+    // The player can also put other small objects into the sack.
+    g.userData.packetSlot = s.visible.filter((item) => item.parent === 99).indexOf(o)
+  }
+  if (o.parent === 35 && id === 196) g.rotation.y = Math.PI
+  if (treasure(k, g, o, !!k.inspecting) || tool(k, g, o, !!k.inspecting) || wealth(k, g, o)) return !fixed
   if (id === 14 || id === 217) {
-    if (id === 14) {
-      for (let i = 0; i < 3; i++) box(g, i === 1 ? green : paper, 0, 0.04 + i * 0.043, 0, 0.28, 0.037, 0.23)
-    } else {
-      for (let i = 0; i < 7; i++)
-        ball(g, paper, 0.053 * Math.sin(i), 0.066, 0.053 * Math.cos(i), 0.083, 0.13, 0.078)
-      pole(g, green, 0, 0.14, 0, 0.027, 0.104)
-    }
+    if (id === 14) sandwich(k, g)
+    else garlic(k, g)
+    return !fixed
+  }
+  if (id === 76 || id === 24 || id === 180) {
+    manuscript(k, g, id)
+    return !fixed
+  }
+  if (id === 138 || id === 186) {
+    bottle(k, g, o.open, id === 186 || has(186) || s.inventory.some((t) => t.id === 186), id === 186)
     return !fixed
   }
   if (id === 60 || id === 142) {
-    mesh(g, rock, black, 0, 0.1, 0, 0.32, 0.23, 0.25)
+    spoil(k, g, 36, 0.207, 0, 0.018, 0, 0.428)
+    mesh(g, rock, mat(id === 60 ? 0x302e32 : 0x524e45, 'dark_rock_02'), 0, 0.058, 0, 0.372, 0.176, 0.267)
+    return !fixed
+  }
+  if (id === 36) {
+    const axe = weapon(k, g, 0)
+    if (s.here === 127 && o.parent === s.here && !k.inspecting) {
+      // Match the grip origin and scale in the troll's right hand. Let
+      // placeLoot settle the same forged head on the rock beside him.
+      axe.position.set(0, 0, 0)
+      axe.rotation.set(0, 0, 0)
+      g.scale.setScalar(1.19)
+      g.position.set(1.464, 0, -0.522)
+      g.rotation.set(-Math.PI * 0.5, 0, -0.843)
+    } else if (!k.inspecting) axe.rotation.set(-Math.PI * 0.5, 0.1, 0.437)
+    g.position.y = 0.093
     return !fixed
   }
   if (id === 70) {
-    ball(g, black, 0, 2, 0, 0.28, 0.58, 0.27)
-    ball(g, black, 0, 2.34, 0, 0.29)
-    for (const j of [-1, 1]) {
-      ball(g, red, 0.068 * j, 2.39, 0.129, 0.045)
-      ball(g, black, 0.43 * j, 2.13, 0, 0.84, 0.33, 0.07).rotation.z = j * 0.45
+    vampire(k, g)
+    return !fixed
+  }
+  if (id === 135) {
+    nest(k, g)
+    scene.userData.nest = g
+    return !fixed
+  }
+  if (id === 105 || id === 115) {
+    egg(k, g, o.open, id === 115)
+    scene.userData.egg = g
+    if (!k.inspecting && o.parent === 135 && scene.userData.nest) {
+      scene.userData.nest.add(g)
+      g.position.set(0, 0.061, 0)
     }
-    orbiting.push(g)
-    return !fixed
-  }
-  if (id === 96) {
-    box(g, steel, 0, 0.04, 0, 0.37, 0.05, 0.05)
-    ball(g, steel, -0.18, 0.04, 0, 0.13, 0.05, 0.16)
-    box(g, steel, 0.16, 0.04, 0.056, 0.09, 0.05, 0.075)
-    return !fixed
-  }
-  if (id === 108 || id === 203 || id === 135) {
-    const nest = id === 135
-    const h = nest ? 0.12 : 0.57
-    for (let i = 0; i < 5; i++) ring(wood, 0, (h * i) / 5, 0, (nest ? 0.2 : 0.36) + i * 0.012)
-    for (let i = 0; i < 10; i++)
-      pole(g, wood, Math.cos(i * 0.628) * 0.37, h / 2, Math.sin(i * 0.628) * 0.37, 0.05, h)
-    if (!nest) pole(g, iron, 0, 2.46, 0, 0.04, 4)
-    return !fixed
-  }
-  if (id === 35 || id === 79) {
-    box(g, iron, 0, 0.41, 0, 1.31, 0.82, 0.8)
-    box(g, paper, 0, 0.85, 0, 1.58, 0.13, 1)
-    return !fixed
-  }
-  if (id === 9 || id === 200) {
-    box(g, iron, 0, 0.84, 0, 0.93, 1.62, 0.55)
-    for (let i of [-1, 0, 1]) ball(g, i ? red : green, i * 0.25, 1.41, 0.29, 0.125)
-    return !fixed
-  }
-  if (id === 57) {
-    box(g, wood, 0, 0.91, 0, 2.7, 0.08, 0.1)
-    for (let x of [-1.25, 0, 1.25]) box(g, wood, x, 0.47, 0, 0.1, 0.91, 0.1)
     return !fixed
   }
   if (id === 206) {
-    ball(g, paper, 0, 0.14, 0, 0.32, 0.32, 0.32)
-    for (let x of [-0.08, 0.08]) ball(g, black, x, 0.14, 0.14, 0.085)
-    for (let i = 0; i < 6; i++) box(g, paper, 0, 0.03, -0.32 - i * 0.08, 0.36 - i * 0.022, 0.036, 0.035)
+    skeleton(k, g)
+    g.rotation.y = 0.64
     return !fixed
   }
-  if (id === 131) {
-    ball(g, mat(0xb7985f), 0, -0.16, 0, 3, 0.72, 2.31)
+  if (id === 114 || id === 236) {
+    k.place(
+      g,
+      id === 114 ? 'flathead_screwdriver' : 'adjustable_wrench',
+      0,
+      0,
+      0,
+      id === 114 ? 0.472 : 0.544,
+      id === 114 ? -0.488 : 0.418,
+      'max',
+    )
     return !fixed
   }
-  if (id === 181) {
-    box(g, wood, 0, 0.1, 0, 1.4, 0.19, 0.19)
+  if (id === 17 || id === 215) {
+    literature(k, g, id)
     return !fixed
   }
-  if (id === 49 || id === 136) {
-    ball(g, id === 49 ? gem : paper, 0, 0.04, 0, 0.42, 0.09, 0.35)
-    return !fixed
-  }
-  if (id === 195) {
-    pole(g, steel, 0, 0.156, 0, 0.09, 0.3)
-    pole(g, red, 0, 0.32, 0, 0.077, 0.059)
-    return !fixed
-  }
-  if (id === 113) {
-    box(g, iron, 0, 0.72, 0, 1, 1.44, 0.9)
-    return !fixed
-  }
-  if (id === 17 || id === 196 || id === 215 || id === 41) {
-    const w = id === 17 ? 0.43 : 1
-    g.scale.setScalar(w)
-    box(g, id === 196 ? black : red, 0, 0.04, 0, 0.43, 0.09, 0.57)
-    box(g, paper, 0, 0.051, 0.009, 0.435, 0.053, 0.568)
-    box(g, gold, 0, 0.091, 0, 0.21, 0.009, 0.1)
+  if (id === 41) {
+    manual(k, g)
+    g.rotation.z = -0.126
     return !fixed
   }
   if (id === 10) {
-    ball(g, green, 0, 0.24, 0, 0.19, 0.31, 0.16)
-    ball(g, green, 0, 0.44, 0, 0.136)
-    for (let i of [-1, 1]) ball(g, green, 0.086 * i, 0.25, 0.05, 0.075, 0.18, 0.08)
-    pole(g, green, 0, 0.07, 0, 0.3, 0.12)
+    const jade = mat(0x24865e, 'worn_plaster_wall').clone()
+    jade.roughness = 0.201
+    jade.metalness = 0.156
+    jade.normalScale.setScalar(0.043)
+    jade.emissive.setHex(0x022815)
+    k.place(g, 'horse_statue_01', 0, 0.047, 0, 0.432, 0.149, 'max', -1, jade)
+    turn(
+      g,
+      jade,
+      0,
+      0,
+      0,
+      [
+        [0, 0.001],
+        [0.185, 0.001],
+        [0.185, 0.019],
+        [0.17, 0.026],
+        [0.169, 0.037],
+        [0.189, 0.044],
+        [0.181, 0.052],
+        [0, 0.052],
+      ],
+      32,
+    ).scale.z = 0.743
+    hoop(g, gold, 0, 0.022, 0, 0.177, 0.005, 36).rotation.x = Math.PI * 0.5
+    g.children.at(-1).scale.y = 0.743
+    g.rotation.y = 0.302
   } else if (id === 12) {
-    pole(g, paper, 0, 0.33, 0, 0.085, 0.64)
-    pole(g, gold, 0, 0.57, 0, 0.14, 0.18)
-    ball(g, fire, 0, 0.78, 0, 0.15, 0.34, 0.13)
-    ball(g, mat(0xffed96, '', 1, true), 0, 0.74, 0.055, 0.09, 0.17, 0.075)
+    ivoryTorch(k, g)
   } else if (id === 23) {
-    pole(g, gem, 0, 0.34, 0, 0.044, 0.62)
-    box(g, gem, 0, 0.62, 0, 0.33, 0.045, 0.05)
-    for (let i of [-1, 0, 1]) pole(g, gem, i * 0.145, 0.74, 0, 0.036, i ? 0.24 : 0.38)
-  } else if (id === 26) {
-    for (const i of [-1, 1]) {
-      pole(g, paper, i * 0.085, 0.17, 0, 0.085, 0.36)
-      pole(g, black, i * 0.085, 0.37, 0, 0.008, 0.04)
-      if (o.lit) ball(g, fire, i * 0.085, 0.4, 0, 0.044, 0.12, 0.045)
-    }
-  } else if ([36, 132].includes(id)) {
-    pole(g, wood, 0, 0.52, 0, 0.055, 1.08)
-    if (id === 36) box(g, steel, 0.1, 0.95, 0, 0.43, 0.23, 0.055)
-    else {
-      ball(g, iron, 0, 0.16, 0, 0.34, 0.44, 0.08)
-      box(g, wood, 0, 1, 0, 0.22, 0.05, 0.05)
-    }
-  } else if ([63, 151, 212, 225, 210, 101].includes(id)) {
-    const m = mat(({ 63: 0xf9c519, 151: 0x653223, 212: 0xb8190e, 225: 0x2556da } as any)[id] || 0xbbbab2)
-    box(g, iron, 0, 0.76, 0, 0.48, 1.52, 0.34)
-    ball(g, m, 0, 1.29, 0.2, 0.22, 0.22, 0.11)
-    if (id === 101) box(g, steel, 0, 1.4, 0.35, 0.055, 0.51, 0.055).rotation.x = 0.4
+    trident(k, g)
   } else if (id === 80 || id === 149) {
-    ball(g, gold, 0, 0.155, 0, 0.31, 0.18, 0.17)
-    ball(g, gold, 0.11, 0.25, 0, 0.15)
-    for (let j of [-1, 1]) {
-      ball(g, black, 0.14, 0.271, j * 0.062, 0.028)
-      ball(g, gold, -0.02, 0.18, j * 0.084, 0.21, 0.085, 0.05)
-    }
-    box(g, gold, -0.17, 0.17, 0, 0.2, 0.03, 0.11).rotation.z = -0.4
-    box(g, gold, 0.21, 0.24, 0, 0.09, 0.04, 0.053)
-    pole(g, iron, 0, 0.06, 0, 0.03, 0.12)
-  } else if ([83, 168].includes(id)) {
-    const m = id === 168 ? fire : gold
-    pole(g, m, 0, 0.05, 0, 0.34, 0.056)
-    ball(g, m, 0, 0.127, 0, 0.29, 0.29, 0.29)
-    pole(g, wood, 0, 0.33, 0, 0.07, 0.24)
+    canary(k, g, id === 149)
   } else if (id === 92) {
-    box(g, gold, 0, 0.38, 0, 0.94, 0.76, 0.055)
-    box(g, mat(0x778894), 0, 0.38, 0.04, 0.83, 0.65, 0.03)
-    ball(g, paper, 0.15, 0.5, 0.065, 0.18, 0.18, 0.01)
-    for (let i = 0; i < 4; i++)
-      box(g, mat(0x183e39), i * 0.16 - 0.28, 0.29, 0.07, 0.14, 0.23, 0.02).rotation.z = 0.45
-    box(g, green, 0, 0.16, 0.08, 0.84, 0.21, 0.03)
-  } else if (id === 97) {
-    ball(g, wood, 0, 0.18, 0, 0.46, 0.38, 0.39)
-    pole(g, wood, 0, 0.35, 0, 0.26, 0.08)
-    for (let i = 0; i < 7; i++)
-      pole(g, gold, 0.082 * Math.sin(i), 0.393 + 0.012 * (i % 3), 0.074 * Math.cos(i), 0.107, 0.014)
-  } else if (id === 109 || id === 114 || id === 236) {
-    const pump = id === 109
-    pole(g, steel, 0, 0.28, 0, pump ? 0.11 : 0.04, 0.53)
-    if (pump) {
-      box(g, iron, 0, 0.04, 0, 0.36, 0.06, 0.18)
-      box(g, wood, 0, 0.59, 0, 0.34, 0.054, 0.05)
+    const masterpiece = new T.MeshStandardMaterial({
+      map: tex('aragain'),
+      color: 0xfff5ed,
+      roughness: 0.589,
+      normalMap: tex('hessian_380.nr', 4),
+      normalScale: new T.Vector2(0.162, 0.148),
+    })
+    mesh(g, new T.PlaneGeometry(), masterpiece, 0, 0.38, -0.008, 0.982, 0.745, 1)
+    box(g, wood, 0, 0.38, -0.032, 0.971, 0.738, 0.032)
+    k.place(g, 'fancy_picture_frame_01', 0, -0.028, 0, 1.071, 0, 'x', 0)
+    for (const d of [-1, 1]) {
+      box(g, gold, 0, 0.38 + d * 0.383, 0.005, 1.026, 0.008, 0.039)
+      box(g, gold, d * 0.515, 0.38, 0.015, 0.011, 0.796, 0.031)
     }
-    if (id === 114) pole(g, red, 0, 0.49, 0, 0.072, 0.25)
-    if (id === 236)
-      for (const i of [-1, 1]) box(g, steel, 0.046 * i, 0.56, 0, 0.042, 0.14, 0.06).rotation.z = -0.37 * i
   } else if (id === 119 || id === 192) {
-    const m = id === 119 ? green : gem
-    const stone = mesh(g, rock, m, 0, 0.193, 0, 0.44, 0.41, 0.44)
-    stone.rotation.z = 0.57
-    pole(g, m, 0, 0.31, 0, 0.34, 0.05)
+    gemstone(k, g, id === 119)
   } else if (id === 126) {
-    ball(g, green, 0, 0.09, 0, 0.24, 0.18, 0.34)
-    ball(g, blue, 0, 0.075, 0.17, 0.13)
-    box(g, gold, 0, 0.17, 0, 0.012, 0.02, 0.24)
-    for (const side of [-1, 1])
-      for (let i = -1; i <= 1; i++)
-        box(g, gold, 0.118 * side, 0.056, i * 0.1, 0.146, 0.023, 0.022).rotation.y = i * side * 0.27
+    scarab(k, g)
   } else if (id === 133) {
-    ball(g, gold, 0, 0.18, 0, 0.34)
-    pole(g, gold, 0, 0.37, 0, 0.077, 0.074)
-    ring(ruby, 0, 0.17, 0, 0.163)
+    bauble(k, g)
   } else if (id === 140) {
-    ball(g, gem, 0, 0.23, 0, 0.37, 0.36, 0.35)
-    box(g, gem, 0, 0.097, 0.095, 0.26, 0.16, 0.17)
-    for (let x of [-1, 1]) ball(g, black, x * 0.082, 0.2, 0.147, 0.093)
-    for (let i = -2; i <= 2; i++) box(g, black, 0.043 * i, 0.065, 0.184, 0.008, 0.069, 0.007)
-  } else if (id === 154) {
-    ball(g, iron, 0, 0.22, 0, 0.59, 0.44, 0.59)
-    ring(gold, 0, 0.38, 0, 0.251)
-    for (let i = 0; i < 18; i++)
-      pole(g, gold, Math.sin(i) * 0.17, 0.4 + (i % 4) * 0.02, Math.cos(i) * 0.17, 0.126, 0.024)
-  } else if (id === 179 || id === 229) {
-    const m = id === 179 ? gold : wood
-    box(g, m, 0, 0.18, 0, 0.88, 0.36, 0.45)
-    const lid = group(g, 0, 0.36, -0.22)
-    lid.rotation.x = o.open ? -1.31 : 0
-    box(lid, m, 0, 0.04, 0.22, 0.9, 0.12, 0.46)
-    for (let x of [-0.3, 0.3]) box(g, gold, x, 0.19, 0.01, 0.06, 0.38, 0.48)
-    box(g, black, 0, 0.28, 0.239, 0.09, 0.1, 0.016)
-    if (id === 229) for (let i = 0; i < 8; i++) ball(g, glitter[i % 4], -0.365 + i * 0.1, 0.53, 0, 0.082)
+    skull(k, g, 0, 0, 0, 1.941, true).rotation.y = -0.576
   } else if (id === 185) {
-    ball(g, red, 0, 0.24, 0, 0.36, 0.52, 0.36)
-    pole(g, paper, 0, 0.23, 0, 0.372, 0.096)
-  } else if (id === 201) {
-    box(g, steel, 0, 0.1, 0, 0.48, 0.17, 0.26)
-    box(g, steel, 0, 0.19, 0, 0.4, 0.04, 0.21)
-  } else if (id === 204) {
-    pole(g, gold, 0, 0.29, 0, 0.055, 0.62)
-    for (let i = 0; i < 7; i++)
-      ball(
-        g,
-        [ruby, mat(0xff7620), gold, green, blue, mat(0x46267c), mat(0xb05aaf)][i],
-        0.12 * Math.cos(i * 0.5236),
-        0.595 + 0.12 * Math.sin(i * 0.5236),
-        0,
-        0.072,
-      )
-  } else if (id === 207) {
-    box(g, iron, 0, 0.67, 0, 1.4, 1.35, 1)
-    box(g, black, 0, 1.36, 0, 1.24, 0.04, 0.85)
-    box(g, steel, 0, o.open ? 1.88 : 1.42, o.open ? -0.48 : 0, 1.4, 0.1, 1).rotation.x = o.open ? -1.57 : 0
-    for (let i = -2; i <= 2; i++) box(g, black, i * 0.23, 0.61, 0.508, 0.1, 0.9, 0.04)
-  } else if (id === 208 || id === 219) {
-    if (id === 208) {
-      ball(g, mat(0xbd6828), 0, 0.17, 0, 2.6, 0.58, 1.56)
-      ball(g, black, 0, 0.36, 0, 2.14, 0.34, 1.19)
-    } else
-      for (let j = 0; j < 4; j++) box(g, mat(0xcd8341), 0, j * 0.05, 0, 0.85, 0.05, 0.68).rotation.y = j * 0.1
-  } else if (id === 214) {
-    ring(gold, 0, 0.06, 0, 0.19)
-    for (let j = 0; j < 10; j++)
-      ball(g, blue, 0.19 * Math.cos(j * 0.628), 0.09, 0.19 * Math.sin(j * 0.628), 0.055)
-  } else if (id === 242) {
-    pole(g, steel, 0, 0.035, 0, 0.26, 0.07)
-    pole(g, steel, 0, 0.17, 0, 0.05, 0.27)
-    ball(g, steel, 0, 0.36, 0, 0.32, 0.28, 0.32)
-    ring(gold, 0, 0.45, 0, 0.15)
-  } else if (id === 146) {
-    pole(g, gold, 0, 0.07, 0, 0.3, 0.13)
-    pole(g, mat(o.lit ? 0xffd678 : 0xcab88b, '', 1, o.lit), 0, 0.27, 0, 0.22, 0.31)
-    pole(g, gold, 0, 0.46, 0, 0.3, 0.085)
-    for (let i of [-1, 1]) {
-      pole(g, gold, 0.13 * i, 0.34, 0, 0.025, 0.55)
+    buoy(k, g, o.open)
+    scene.userData.buoy = g
+    if (!k.inspecting && s.here === 182) {
+      g.userData.float = -0.163
+      g.userData.swell = scene.userData.flotation?.(g.position.x, g.position.z, 0, 0.419, 0.419)
+      orbiting.push(g)
     }
-    box(g, gold, 0, 0.61, 0, 0.27, 0.024, 0.025)
+  } else if (id === 208) dinghy(k, g)
+  else if (id === 219 || id === 68) bundle(k, g, id === 68)
+  else if (id === 214) {
+    bracelet(k, g)
   } else if ([227, 165, 232, 246].includes(id)) {
-    if (id === 227 && s.here === 75) g.rotation.z = -1.57
-    else {
-      g.rotation.x = -1.53
-      g.scale.setScalar(0.61)
-    }
-    box(g, steel, 0, 0.21, 0, 0.1, 1.28, 0.05)
-    box(g, gold, 0, -0.44, 0, 0.45, 0.07, 0.08)
-    pole(g, wood, 0, -0.63, 0, 0.075, 0.35)
-    ball(g, gold, 0, -0.82, 0, 0.13)
-  } else if (id === 99) {
-    box(g, mat(0xb08b53), 0, 0.22, 0, 0.45, 0.44, 0.28)
-    box(g, wood, 0, 0.46, 0, 0.5, 0.07, 0.29)
-  } else if (id === 138) {
-    const glass = mat(0x406049)
-    pole(g, glass, 0, 0.17, 0, 0.19, 0.34)
-    ball(g, glass, 0, 0.33, 0, 0.19)
-    pole(g, glass, 0, 0.44, 0, 0.08, 0.25)
-  } else if ([29, 157].includes(id)) {
-    if (id === 29) {
-      const grate = group(g, 0, 0.041, -0.77)
-      grate.userData = { hinge: 'x', angle: -1.68 }
-      grate.rotation.x = o.open ? -1.68 : 0
-      box(g, s.here === 216 && o.open ? mat(0xffde98, '', 1, true) : black, 0, 0, 0, 1.57, 0.045, 1.57)
-      for (let i = -5; i <= 5; i++) box(grate, iron, i * 0.15, 0.04, 0.77, 0.061, 0.087, 1.58)
-      for (let z of [0, 0.77, 1.54]) box(grate, iron, 0, 0.048, z, 1.59, 0.092, 0.079)
-    } else {
-      for (let i = 0; i < 78; i++) {
-        const x = k.random() * 2.19 - 1.095,
-          z = k.random() * 1.92 - 0.96
-        const hue = [0x9c4724, 0x774e23, 0xb5932b, 0x684829, 0x584f1c][i % 5]
-        const leaf = mesh(
-          g,
-          rock,
-          mat(hue),
-          x,
-          0.15 * (1.46 - Math.hypot(x, z)) + k.random() * 0.072,
-          z,
-          0.52,
-          0.066,
-          0.34,
-        )
-        leaf.rotation.set(k.random() * 0.17, k.random() * 6, k.random() * 0.38)
+    if (!k.inspecting) {
+      if (id === 227 && s.here === 75 && o.parent === 75) g.rotation.z = -1.57
+      else {
+        g.rotation.set(-Math.PI * 0.5, 0.316, -0.026, 'YXZ')
+        if (!fixed) g.position.y = 0.066
       }
     }
-  } else if ([183, 234].includes(id)) {
-    box(g, gold, 0, 0, 0, 2.65, 3, 0.15)
-    box(g, steel, 0, 0, 0.1, 2.4, 2.8, 0.1)
-  } else if (id === 58) {
-    for (let i = 0; i < 12; i++)
-      pole(g, mat(0xb99669), Math.sin(i * 0.524) * 0.22, 0.04, Math.cos(i * 0.524) * 0.22, 0.13, 0.08)
-  } else if ([105, 115].includes(id)) {
-    ball(g, gold, 0, 0.224, 0, 0.283, 0.418, 0.29)
-    ring(gold, 0, 0.205, 0, 0.146, 18)
-    for (let i = 0; i < 9; i++)
-      ball(g, glitter[i % 4], 0.14 * Math.sin(i * 0.698), 0.21, 0.141 * Math.cos(i * 0.698), 0.051)
-    if (id === 115) box(g, black, 0, 0.24, 0.14, 0.02, 0.231, 0.009).rotation.z = 0.407
+    if (id === 227) elvish(k, g, s.swordGlow)
+    else if (id === 246) stiletto(k, g)
+    else knife(k, g, id === 232)
+  } else if (id === 99) {
+    packet(k, g, o.open)
+    if (k.inspecting && o.open) {
+      for (const food of [...s.visible, ...s.inventory].filter((other) => other.parent === 99)) {
+        if (food.id !== 14 && food.id !== 217) continue
+        const inside = k.group(g)
+        packFood(k, inside, food.id, s)
+      }
+    }
+  } else if (id === 29) {
+    grate(k, g, s, o.open)
+  } else if (id === 157) {
+    leaves(k, g)
   } else if (o.read || id === 92) box(g, paper, 0, 0.02, 0, 0.42, 0.04, 0.53)
   else if (o.container) box(g, wood, 0, 0.25, 0, 0.58, 0.5, 0.55)
-  else if ([105, 115].includes(id)) ball(g, gold, 0, 0.2, 0, 0.29, 0.4, 0.29)
   else
     mesh(g, rock, mat(id === 119 ? 0x32b481 : id === 192 ? 0xaee1ed : 0xbf8739), 0, 0.21, 0, 0.38, 0.46, 0.38)
   return !fixed
+}
+
+function packFood(k: Parameters<typeof sandwich>[0], g: T.Group, id: number, s: State) {
+  const hasLunch = s.visible.concat(s.inventory).some((o) => o.parent === 99 && o.id === 14)
+  if (id === 14) {
+    g.position.set(0.003, 0.014, 0.004)
+    g.scale.setScalar(0.846)
+    sandwich(k, g)
+  } else {
+    g.position.set(0.038, hasLunch ? 0.113 : 0.011, -0.023)
+    g.rotation.y = 0.169
+    garlic(k, g)
+  }
+}
+
+// Fit each model after its mesh has loaded. Use the real silhouette of the
+// open lid, blade or gemstones, including any contents inside the container.
+export function placeLoot(scene: T.Scene) {
+  const bounds = new T.Box3(),
+    size = new T.Vector3()
+  const bag = scene.userData.packet
+  if (bag) {
+    bag.updateWorldMatrix(true, true)
+    const local = bag.matrixWorld.clone().invert()
+    for (const g of bag.children) {
+      const slot = g.userData.packetSlot
+      if (slot === undefined) continue
+      bounds.setFromObject(g, true)
+      if (bounds.isEmpty()) continue
+      bounds.applyMatrix4(local)
+      bounds.getSize(size)
+      const scale = Math.min(1, 0.227 / size.x, 0.179 / size.y, 0.173 / size.z)
+      g.scale.multiplyScalar(scale)
+      g.position.sub(bounds.getCenter(new T.Vector3()).multiplyScalar(scale))
+      g.position.y += 0.011 + 0.5 * size.y * scale + 0.033 * Math.min(4, slot)
+    }
+  }
+  scene.traverse((g) => {
+    const shelf = g.userData.shelf
+    if ((!shelf && !g.userData.onFloor) || g.parent !== scene) return
+    bounds.setFromObject(g, true)
+    if (bounds.isEmpty()) return
+    if (shelf) {
+      const { col, row, cols } = shelf
+      const width = 2.772 / cols
+      bounds.getSize(size)
+      const scale = Math.min(1.412, (width - 0.039) / size.x, 0.332 / size.y, 0.688 / size.z)
+      const x = (col + 0.5 - cols * 0.5) * width
+      g.scale.multiplyScalar(scale)
+      g.traverse((n) => {
+        if (n instanceof T.PointLight) n.intensity *= scale * scale
+      })
+      g.position.set(
+        x - scale * (bounds.min.x + bounds.max.x) * 0.5,
+        0.211 + 0.479 * row - scale * bounds.min.y,
+        -4.343 - scale * bounds.max.z,
+      )
+    } else {
+      const { x, z } = g.position
+      g.position.y += (scene.userData.ground?.(x, z) ?? 0) + 0.009 - bounds.min.y
+    }
+  })
 }

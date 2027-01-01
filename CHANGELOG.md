@@ -2,6 +2,91 @@
 
 Each edition below is a version of the 3D adaptation. Infocom's original story remains Release 119, serial 880429.
 
+## 0.5.0 — 2027-01-01
+
+Look through the kitchen window, cross the sunlit floorboards and take the brass lantern underground. This edition rebuilds the scenery and lighting in all 110 locations and the ending. Infocom’s Release 119 still controls the story, puzzles and 350 points.
+
+[Watch the 51-second walkthrough](https://zork.guygregory.com/walkthrough/) with optional English captions. Jump straight to the [rug and trapdoor](https://zork.guygregory.com/walkthrough/#living-room) or the [sword strike in the Troll Room](https://zork.guygregory.com/walkthrough/#troll-room).
+
+Drag to look around, move with **WASD** and click the mailbox to get started. Press **R** for nearby objects, **Tab** for inventory and **M** to travel.
+
+### The White House and forest
+
+- The mailbox flag drops as the lid swings open. A sliding tray brings the leaflet within reach. Close the lid and the tray slides back inside, taking the leaflet with it if you left it there.
+- Weathered clapboards, boarded windows and wildflowers surround the house. Look through the streaked glass for hydrangeas and the path past the kitchen. A brass ring lifts the sash.
+- The new oak staircase has turned spindles and painted panels. From the attic landing you can see sunlight fall on the kitchen floor.
+- The rug slides over a recessed brass pull and flush iron straps. New timber ledges seal the trapdoor edges, and light reaches the cellar stairs as the door opens.
+- Brass reading lamps light 222 individual book spines in the living room. The books stay in order as the story changes.
+- Rebuilt the climbable oak from roots to canopy. A songbird can visit its branches or the surrounding forest.
+
+### Underground
+
+- The Gallery has a new treasure painting of Aragain Falls. The empty frames have engraved labels and torn linen. In the Studio, look for the White House in a charcoal study pinned to the easel.
+- The chasms have daylight shafts, limestone shelves and a southwest stair leading to the East-West Passage. Click the crack to go south.
+- Cut shafts of daylight through sixteen cave ceilings. The lantern catches the edges of the deep axe marks in the Troll Room.
+- Added clusters of translucent calcite along the maze walls. Water collects on the stalactites and falls into the clear spaces between the crystals. Each drop bends the light and sends ripples across the floor.
+- Added a view over the balcony in the Dome Room. The rope winds around the rail, falls and swings to a stop.
+- In the Egyptian Room, daylight passes between the lotus columns onto the sarcophagus. Look up for six framed ceiling paintings.
+- Added rough timber supports to the mine. Look for split ends, chipped edges and iron plates bolted through both sides of the posts.
+- Gave the mines working machinery, dressed the chambers with carvings and metalwork, and added excavated sand, worn steps, broken masonry and moving dust.
+- The rusted lip now wraps around the tool tray in the Maintenance Room. This fixes a flicker under the rack.
+
+### Water and shoreline
+
+- Reworked the canyon, river, reservoir, falls and dam. Water levels, reflections, gates and spray follow changes in the story. Look for the opening in the White Cliffs from the new inflatable boat.
+- Water at Aragain Falls breaks into uneven streams. The spray trails behind the falling water and spreads as it descends toward the pool.
+- In shallow water, stones shift with your angle of view. Sunlight concentrates in moving patterns on the bed.
+- Your boots leave prints on the beach, by the stream and in the Sandy Cave. Digging covers up prints on the mound. Tracks last until you leave the area or reload.
+
+### Characters and equipment
+
+- Modelled the inhabitants, their clothing and equipment. The explorer in the mirror walks and crouches with you, and carries the light you have in hand.
+- The sword rings as it crosses the troll’s chest. If the blow knocks him out, he recoils, releases his axe and falls. You hear his body hit the floor, then the axe clatters against the rock.
+- The troll and thief stay in view through a finishing blow. Black fog closes over them after contact. Slow frames, reduced motion and pauses preserve the order of the impact sounds.
+- Look for the scar through the troll’s brow and the chipped tip of one tusk. Characters follow you with their eyes. Their eyelids move over the curved surface that reflects your light.
+- Added close-up models for tools and treasures, glass that bends the view behind it and a separate camera pass for carried equipment.
+- Set down the lit brass lantern and watch the shadows it casts from the floor. Strike a match and you can see it burn between your fingers for one turn.
+- Matched footfalls, hand movement and camera sway to the distance walked. Sway settles as you catch your breath. Turn it off in Settings or use your system’s reduced motion setting.
+
+### Lighting and reflections
+
+- Hold **G** to compare a scene with and without bounced light. Release it to restore the lighting. This costs no game turns.
+- Added light that bounces between surfaces, shadows from individual fixtures, and local reflections that change as you walk. Small objects cast contact shadows on their supports.
+- The lighting engine separates open sky from light reflected off the floor and walls. Recesses receive less fill light than exposed surfaces.
+- Sky reflections spread softly over the worn floorboards in the house. From the crest of the rainbow you can see reflections of the rails and the coloured steps in polished metal.
+- Sun shadows soften with distance. Wet stone catches reflected light and ripples spread from footsteps and drips. The river, reservoir and wet deck reflect the scenery at their own heights.
+- The lantern lights suspended mist and casts a gentler light on nearby faces. In the maze, shallow limestone rims collect at the edges of dripping pools.
+- Close up, you can see the depth of the joints between boards, bricks and tiles. The lip of each joint can cast a shadow into the recess.
+- Fine ridges spread bright glints across the surface, reducing sparkle as you turn.
+- Fixed a speck on the compressor in the Machine Room that could appear on some graphics drivers.
+- You can see into the flames on torches, candles and braziers. Sparks rise from the embers. Firelight keeps flickering on the walls when you turn away.
+- Added exposure adaptation and optional HDR display output on compatible systems. Ordinary screens can use HDR lighting too.
+
+### Controls, maps and saves
+
+- The mouse and keyboard share one action prompt. Point at an object or aim the centre dot at it. Hold the interaction key until the prompt reads **Actions**, then release it for other choices.
+- Sharpened direction labels and made the view clickable through captions. Captions step aside while you look around and the reading timer pauses under menus.
+- The six field maps now have pen illustrations, contours and a compass rose. Select a location to highlight the paths you have travelled to and from it.
+- The dead end in the coal mine now appears on the field map and retains the sounds of the mine. The four dead ends in the maze remain uncharted.
+- You can export and import a save from either end of the dam walkway.
+
+### Sound
+
+- Added 25 sound effects, including the shovel, rope, glass, machinery, heavy footfalls and the winding of a clockwork bird. Timed cues wait for you when you open a menu.
+- Drops in Damp Cave strike the ground in time with the ripples. Your boots sound different on stone, tile, grit, sand, wet ground, wood, grass and leaves. Footsteps and drops draw on 16 alternate performances.
+- The kitchen window lets in sounds from the meadow. Torches, braziers, the trapdoor and distant machinery have their own positions in the room.
+- Added echoes based on each room’s shape. Try listening to your footsteps in the house, the maze and the temple.
+
+### Performance and compatibility
+
+- Selecting **New Game** starts loading the models, materials and lighting for West of House alongside the engine.
+- Shortened the wait for a new scene or an inventory close-up by retrieving compiler logs only when a shader fails to link.
+- Reduced the time spent identifying the object under the pointer in scenes with thousands of pieces, including the dam.
+- Added adaptive rendering, a scene loading indicator and recovery from a lost graphics context. Adaptive quality now responds to sustained slowdowns. On very slow machines, it can pause background animation while the camera is still. Press **H** to hide the interface for a clear view.
+- Desktop browsers require WebGL 2, a keyboard and a mouse. Graphics quality depends on the browser and device. Software rendering uses a lighter scene and updates on demand.
+- Movement inside each location is continuous. Use an exit or the Travel panel to change locations. The field map leaves the maze uncharted.
+- Saves from 0.4.0 remain compatible. Use Export in the pause menu to keep a separate copy before moving to another browser.
+
 ## 0.4.0 — 2026-12-31
 
 Listen for the mailbox hinge, the creak of the house and the rush of water underground. This release adds 30 sound effects and ambience recordings to the existing 16-track score. Saves from versions 0.2.0 and 0.3.0 remain compatible.

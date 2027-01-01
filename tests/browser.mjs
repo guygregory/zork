@@ -13,10 +13,15 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--enable-unsafe-swiftshader'],
 })
 const page = await browser.newPage({ viewport: { width: 810, height: 540 } })
+// Software WebGL can spend the first visit linking dozens of programs.
+page.setDefaultTimeout(150000)
 const errors = []
 page.on('pageerror', (e) => errors.push(String(e)))
 page.on('console', (m) => {
-  if (m.type() === 'error') console.error(m.text().slice(0, 290))
+  if (m.type() === 'error') {
+    errors.push(m.text())
+    console.error(m.text().slice(0, 290))
+  }
 })
 await page.route('**/worker-*.js', async (route) => {
   const response = await route.fetch()
@@ -95,6 +100,39 @@ try {
   await page.waitForFunction((i) => Number(document.body.dataset.serial) === i, serial)
   assert.match(await page.locator('#panel').innerText(), /Master Adventurer/i)
   assert.match(await page.locator('#score').innerText(), /350 \/ 350/)
+  await page.waitForSelector('#shade.finale:visible')
+  assert.ok(await page.locator('#hud').isHidden())
+  if (process.env.CAPTURE_DIR) {
+    fs.mkdirSync(process.env.CAPTURE_DIR, { recursive: true })
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.animationName === 'ending')
+          .map((a) => a.finished),
+      ),
+    )
+    await page.screenshot({ path: process.env.CAPTURE_DIR + '/ending.jpg', quality: 95 })
+  }
+  const finaleTurn = await page.locator('body').getAttribute('data-serial')
+  const look = page.getByRole('button', { name: 'Look around' })
+  await look.click()
+  await page.waitForSelector('#backToEnding:visible')
+  assert.ok(await page.locator('#shade').isHidden())
+  await page.mouse.move(183, 231)
+  await page.mouse.down()
+  await page.mouse.move(396, 197)
+  await page.mouse.up()
+  await page.keyboard.press('KeyW')
+  await page.keyboard.press('KeyR')
+  assert.ok(await page.locator('#shade').isHidden())
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('#shade.finale:visible')
+  assert.ok(await look.evaluate((el) => document.activeElement === el))
+  await look.click()
+  await page.getByRole('button', { name: 'Return to ending' }).click()
+  await page.waitForSelector('#shade.finale:visible')
+  assert.equal(await page.locator('body').getAttribute('data-serial'), finaleTurn)
   await page.keyboard.press('Escape')
   await page.waitForSelector('#title:visible')
   await page.getByRole('button', { name: 'New Game' }).click()

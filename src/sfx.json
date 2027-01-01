@@ -1,182 +1,428 @@
 {
+  "bauble": {
+    "file": "bauble.mp3",
+    "gainDb": -1.55,
+    "loop": false,
+    "offset": 0
+  },
   "bell": {
     "file": "bell.mp3",
     "gainDb": -7.84,
-    "offset": 0,
-    "loop": false
+    "loop": false,
+    "offset": 0
   },
   "bird": {
     "file": "bird.mp3",
     "gainDb": -2.76,
-    "offset": 0,
-    "loop": false
+    "loop": false,
+    "offset": 0
   },
   "case": {
     "file": "case.mp3",
     "gainDb": 2.02,
-    "offset": 0.102,
-    "loop": false
+    "loop": false,
+    "offset": 0.102
   },
   "cave": {
     "file": "cave.mp3",
-    "gainDb": 7.49,
-    "offset": 0,
-    "loop": true
+    "gainDb": -3.1,
+    "loop": true,
+    "offset": 0
+  },
+  "collapse": {
+    "file": "collapse.mp3",
+    "gainDb": -6.93,
+    "loop": false,
+    "offset": 0
   },
   "cyclops": {
     "file": "cyclops.mp3",
     "gainDb": -16.01,
-    "offset": 0.102,
-    "loop": false
+    "loop": false,
+    "offset": 0.102
   },
   "door": {
     "file": "door.mp3",
     "gainDb": -2.6,
+    "loop": false,
+    "offset": 0
+  },
+  "drip": {
+    "file": "drip.mp3",
+    "gainDb": 2.8,
     "offset": 0,
-    "loop": false
+    "loop": false,
+    "alternates": [
+      {
+        "file": "drip-alt1.mp3",
+        "gainDb": -0.83,
+        "offset": 0
+      },
+      {
+        "file": "drip-alt2.mp3",
+        "gainDb": -9.07,
+        "offset": 0.016
+      },
+      {
+        "file": "drip-alt3.mp3",
+        "gainDb": 0.36,
+        "offset": 0
+      }
+    ]
+  },
+  "fall": {
+    "file": "fall.mp3",
+    "gainDb": 2.0,
+    "loop": false,
+    "offset": 0
   },
   "falls": {
     "file": "falls.mp3",
     "gainDb": -9.88,
-    "offset": 0,
-    "loop": true
+    "loop": true,
+    "offset": 0
+  },
+  "flame": {
+    "file": "flame.mp3",
+    "gainDb": 14.63,
+    "loop": true,
+    "offset": 0
+  },
+  "glass": {
+    "file": "glass.mp3",
+    "gainDb": -15.29,
+    "loop": false,
+    "offset": 0
   },
   "grue": {
     "file": "grue.mp3",
     "gainDb": 14.93,
-    "offset": 0.022,
-    "loop": false
+    "loop": false,
+    "offset": 0.022
   },
   "hatch": {
     "file": "hatch.mp3",
     "gainDb": -5.88,
-    "offset": 0,
-    "loop": false
+    "loop": false,
+    "offset": 0
+  },
+  "hollow": {
+    "file": "hollow.mp3",
+    "gainDb": 13.94,
+    "loop": true,
+    "offset": 0
   },
   "home": {
     "file": "home.mp3",
     "gainDb": 23.63,
-    "offset": 0,
-    "loop": true
+    "loop": true,
+    "offset": 0
+  },
+  "key": {
+    "file": "key.mp3",
+    "gainDb": -1.81,
+    "loop": false,
+    "offset": 0
   },
   "lantern": {
     "file": "lantern.mp3",
     "gainDb": -2.27,
-    "offset": 0,
-    "loop": false
+    "loop": false,
+    "offset": 0
+  },
+  "leaves": {
+    "file": "leaves.mp3",
+    "gainDb": -8.65,
+    "loop": false,
+    "offset": 0
   },
   "machine": {
     "file": "machine.mp3",
     "gainDb": -16.65,
-    "offset": 0,
-    "loop": true
+    "loop": true,
+    "offset": 0
   },
   "mailbox": {
     "file": "mailbox.mp3",
     "gainDb": -1.18,
-    "offset": 0,
-    "loop": false
+    "loop": false,
+    "offset": 0
+  },
+  "match": {
+    "file": "match.mp3",
+    "gainDb": 7.35,
+    "loop": false,
+    "offset": 0
   },
   "meadow": {
     "file": "meadow.mp3",
     "gainDb": 12.51,
-    "offset": 0,
-    "loop": true
+    "loop": true,
+    "offset": 0
   },
   "mine": {
     "file": "mine.mp3",
     "gainDb": 34.79,
-    "offset": 0,
-    "loop": true
+    "loop": true,
+    "offset": 0
   },
   "mirror": {
     "file": "mirror.mp3",
     "gainDb": -0.84,
-    "offset": 0,
-    "loop": false
+    "loop": false,
+    "offset": 0
   },
   "paper": {
     "file": "paper.mp3",
     "gainDb": 6.15,
-    "offset": 0,
-    "loop": false
+    "loop": false,
+    "offset": 0
+  },
+  "press": {
+    "file": "press.mp3",
+    "gainDb": -8.33,
+    "loop": false,
+    "offset": 0
+  },
+  "prism": {
+    "file": "prism.mp3",
+    "gainDb": -3.74,
+    "loop": false,
+    "offset": 0.038
+  },
+  "relay": {
+    "file": "relay.mp3",
+    "gainDb": 7.69,
+    "loop": false,
+    "offset": 0.198
   },
   "river": {
     "file": "river.mp3",
     "gainDb": -12.98,
-    "offset": 0,
-    "loop": true
+    "loop": true,
+    "offset": 0
+  },
+  "rope": {
+    "file": "rope.mp3",
+    "gainDb": -6.8,
+    "loop": false,
+    "offset": 0
   },
   "rug": {
     "file": "rug.mp3",
     "gainDb": -1.35,
-    "offset": 0,
-    "loop": false
+    "loop": false,
+    "offset": 0
+  },
+  "sack": {
+    "file": "sack.mp3",
+    "gainDb": 1.03,
+    "loop": false,
+    "offset": 0
+  },
+  "shovel": {
+    "file": "shovel.mp3",
+    "gainDb": 1.74,
+    "loop": false,
+    "offset": 0
+  },
+  "spring": {
+    "file": "spring.mp3",
+    "gainDb": -0.13,
+    "loop": false,
+    "offset": 0
   },
   "step-grass": {
     "file": "step-grass.mp3",
-    "gainDb": -2.29,
+    "gainDb": -0.37,
     "offset": 0,
-    "loop": false
+    "loop": false,
+    "alternates": [
+      {
+        "file": "step-grass-alt1.mp3",
+        "gainDb": -0.59,
+        "offset": 0
+      },
+      {
+        "file": "step-grass-alt2.mp3",
+        "gainDb": -5.99,
+        "offset": 0
+      }
+    ]
+  },
+  "step-grit": {
+    "file": "step-grit.mp3",
+    "gainDb": 3.47,
+    "offset": 0.096,
+    "loop": false,
+    "alternates": [
+      {
+        "file": "step-grit-alt1.mp3",
+        "gainDb": 16.85,
+        "offset": 0
+      },
+      {
+        "file": "step-grit-alt2.mp3",
+        "gainDb": 9.92,
+        "offset": 0
+      }
+    ]
+  },
+  "step-leaf": {
+    "file": "step-leaf.mp3",
+    "gainDb": 12.81,
+    "offset": 0.016,
+    "loop": false,
+    "alternates": [
+      {
+        "file": "step-leaf-alt1.mp3",
+        "gainDb": 1.7,
+        "offset": 0.306
+      }
+    ]
+  },
+  "step-puddle": {
+    "file": "step-puddle.mp3",
+    "gainDb": 11.86,
+    "offset": 0,
+    "loop": false,
+    "alternates": [
+      {
+        "file": "step-puddle-alt1.mp3",
+        "gainDb": 5.32,
+        "offset": 0
+      }
+    ]
   },
   "step-rock": {
     "file": "step-rock.mp3",
-    "gainDb": 19.84,
+    "gainDb": 9.93,
     "offset": 0,
-    "loop": false
+    "loop": false,
+    "alternates": [
+      {
+        "file": "step-rock-alt1.mp3",
+        "gainDb": 18.84,
+        "offset": 0
+      },
+      {
+        "file": "step-rock-alt2.mp3",
+        "gainDb": 7.0,
+        "offset": 0
+      },
+      {
+        "file": "step-rock-alt3.mp3",
+        "gainDb": 5.58,
+        "offset": 0
+      }
+    ]
+  },
+  "step-sand": {
+    "file": "step-sand.mp3",
+    "gainDb": -19.31,
+    "offset": 0,
+    "loop": false,
+    "alternates": [
+      {
+        "file": "step-sand-alt1.mp3",
+        "gainDb": -21.82,
+        "offset": 0
+      },
+      {
+        "file": "step-sand-alt2.mp3",
+        "gainDb": -18.33,
+        "offset": 0
+      }
+    ]
+  },
+  "step-tile": {
+    "file": "step-tile.mp3",
+    "gainDb": -1.53,
+    "loop": false,
+    "offset": 0.116
   },
   "step-wood": {
     "file": "step-wood.mp3",
-    "gainDb": 5.25,
+    "gainDb": 4.25,
     "offset": 0,
-    "loop": false
+    "loop": false,
+    "alternates": [
+      {
+        "file": "step-wood-alt1.mp3",
+        "gainDb": 4.3,
+        "offset": 0
+      },
+      {
+        "file": "step-wood-alt2.mp3",
+        "gainDb": -1.34,
+        "offset": 0
+      }
+    ]
+  },
+  "stride": {
+    "file": "stride.mp3",
+    "gainDb": 19.53,
+    "loop": false,
+    "offset": 0
   },
   "sword": {
     "file": "sword.mp3",
     "gainDb": -7.21,
-    "offset": 0,
-    "loop": false
+    "loop": false,
+    "offset": 0
   },
   "take": {
     "file": "take.mp3",
     "gainDb": 17.4,
-    "offset": 0,
-    "loop": false
+    "loop": false,
+    "offset": 0
   },
   "thief": {
     "file": "thief.mp3",
     "gainDb": 1.06,
-    "offset": 0.132,
-    "loop": false
+    "loop": false,
+    "offset": 0.132
   },
   "troll": {
     "file": "troll.mp3",
     "gainDb": -10.25,
-    "offset": 0,
-    "loop": false
+    "loop": false,
+    "offset": 0
   },
   "valve": {
     "file": "valve.mp3",
     "gainDb": -0.37,
-    "offset": 0,
-    "loop": false
+    "loop": false,
+    "offset": 0
   },
   "water": {
     "file": "water.mp3",
     "gainDb": -4.35,
-    "offset": 0.042,
-    "loop": false
+    "loop": false,
+    "offset": 0.042
+  },
+  "windlass": {
+    "file": "windlass.mp3",
+    "gainDb": -10.01,
+    "loop": false,
+    "offset": 0
   },
   "window": {
     "file": "window.mp3",
     "gainDb": -0.58,
-    "offset": 0.352,
-    "loop": false
+    "loop": false,
+    "offset": 0.352
+  },
+  "wings": {
+    "file": "wings.mp3",
+    "gainDb": -5.63,
+    "loop": false,
+    "offset": 0
   },
   "woods": {
     "file": "woods.mp3",
     "gainDb": 11.04,
-    "offset": 0,
-    "loop": true
+    "loop": true,
+    "offset": 0
   }
 }

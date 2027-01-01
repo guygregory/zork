@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Walkthrough · Zork I — The Great Underground Empire</title>
+    <meta name="theme-color" content="#08100f" />
+    <meta
+      name="description"
+      content="Watch 51 seconds of Zork I in first person, from the White House to the edge of the canyon. Choose any of twelve scenes."
+    />
+    <link rel="icon" href="../star.svg" />
+    <link rel="stylesheet" href="./screen.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="name" href="../"><img src="../star.svg" alt="" />Zork I</a>
+        <h1>Walkthrough</h1>
+        <a class="play" href="../">Play game <span aria-hidden="true">→</span></a>
+      </header>
+      <div class="cinema">
+        <section aria-label="Film">
+          <div class="screen">
+            <video
+              controls
+              playsinline
+              preload="metadata"
+              width="1920"
+              height="1080"
+              poster="./west-of-house.webp"
+              aria-label="Zork I 3D walkthrough"
+              src="./v0.5.0.mp4"
+            >
+              <track kind="captions" label="English" srclang="en" src="./v0.5.0.vtt" />
+              <a href="./v0.5.0.mp4">Watch the walkthrough</a>
+            </video>
+            <p role="status" hidden>The video could not play here. <a href="./v0.5.0.mp4">Open the MP4</a></p>
+            <button type="button" aria-label="Play walkthrough" hidden>
+              <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
+                <circle cx="38" cy="38" r="37" stroke="currentColor" fill="#071110" fill-opacity=".76" />
+                <circle cx="38" cy="38" r="33" stroke="currentColor" opacity=".36" fill="none" />
+                <path d="M31 26L51 38L31 50Z" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+          <div class="caption">
+            <span class="location">West of House</span>
+            <span class="format">0:51 &nbsp;·&nbsp; 1080p</span>
+            <a
+              class="download"
+              href="./v0.5.0.mp4"
+              download="Zork-I-v0.5.0.mp4"
+              aria-label="Download the MP4"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 18 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <path d="M9 1v11m-4-4 4 4 4-4M2 12v4h14v-4" /></svg
+              >MP4
+            </a>
+          </div>
+        </section>
+        <nav aria-label="Scenes" hidden></nav>
+      </div>
+    </main>
+    <script>
+      const scenes = [
+        ['west-of-house', 'West of House', 0, 64],
+        ['kitchen', 'Kitchen', 4, 27],
+        ['living-room', 'Living Room', 8, 75],
+        ['damp-cave', 'Damp Cave', 12, 25],
+        ['troll-room', 'The Troll Room', 15.5, 127],
+        ['dome-room', 'Dome Room', 19, 11],
+        ['mirror-room', 'Mirror Room', 22.5, 52],
+        ['hades', 'Entrance to Hades', 26, 38],
+        ['altar', 'Altar', 30, 129],
+        ['dam-lobby', 'Dam Lobby', 34, 120],
+        ['reservoir', 'Reservoir South', 38, 123],
+        ['canyon', 'Canyon View', 42, 22],
+      ]
+      const video = document.querySelector('video')
+      const opener = document.querySelector('button')
+      const list = document.querySelector('nav')
+      const label = document.querySelector('.location')
+      const links = scenes.map(([id, name, t, room]) => {
+        const link = document.createElement('a')
+        const image = new Image()
+        image.src = './' + room + '.webp'
+        image.alt = ''
+        const time = document.createElement('span')
+        time.textContent = '0:' + String(t).padStart(2, '0')
+        link.href = '#' + id
+        link.append(image, name, time)
+        link.onclick = (event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+          event.preventDefault()
+          history.replaceState(null, '', link.href)
+          seek(t)
+          play()
+          if (video.getBoundingClientRect().top < 0) video.scrollIntoView({ block: 'start' })
+        }
+        list.append(link)
+        return link
+      })
+      let showing
+      function select(t) {
+        let i = scenes.length - 1
+        while (i > 0 && scenes[i][2] > t) i--
+        if (t >= 46) i = -1
+        if (showing === i) return
+        showing = i
+        for (const link of links) link.removeAttribute('aria-current')
+        if (i >= 0) links[i].setAttribute('aria-current', 'true')
+        label.textContent = i >= 0 ? scenes[i][1] : 'The Great Underground Empire'
+      }
+      function play() {
+        opener.hidden = true
+        video.controls = true
+        video.play().catch(() => {
+          if (video.paused && !video.error) {
+            video.controls = false
+            opener.hidden = false
+          }
+        })
+      }
+      function seek(t) {
+        select(t)
+        video.currentTime = t
+      }
+      function chapter() {
+        const target = scenes.find(([id]) => location.hash === '#' + id)
+        if (target) seek(target[2])
+        else select(video.currentTime)
+      }
+      video.controls = false
+      list.hidden = opener.hidden = false
+      opener.onclick = () => {
+        play()
+        video.focus({ preventScroll: true })
+      }
+      video.ontimeupdate = () => select(video.currentTime)
+      video.onseeked = video.ontimeupdate
+      function failed() {
+        video.controls = false
+        opener.hidden = true
+        document.querySelector('[role="status"]').hidden = false
+      }
+      video.onerror = failed
+      if (video.error) failed()
+      window.addEventListener('hashchange', chapter)
+      chapter()
+    </script>
+  </body>
+</html>

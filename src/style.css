@@ -1,4 +1,5 @@
 @import '@fontsource/cinzel/latin-500.css';
+@import '@fontsource/unifrakturmaguntia/latin-400.css';
 @import '@fontsource/cinzel/latin-600.css';
 @import '@fontsource/eb-garamond/latin-400.css';
 :root {
@@ -60,6 +61,11 @@ button:hover:enabled {
   display: block;
   width: 100%;
   height: 100%;
+}
+#world canvas.display {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 #title {
   background:
@@ -295,6 +301,7 @@ h3,
 #region,
 #score,
 #tools,
+#hover,
 #target {
   font-family: Cinzel;
   font-weight: 500;
@@ -353,11 +360,17 @@ small {
 a {
   color: var(--gold);
 }
+.scenic :is(#top, #hud, #toast) {
+  visibility: hidden;
+}
+.scenic #world canvas {
+  cursor: none !important;
+}
 #hud {
   pointer-events: none;
   background:
-    radial-gradient(ellipse, transparent 51%, #03080742 84%, #02070688),
-    linear-gradient(#0008, transparent 17%, transparent 70%, #010706db);
+    radial-gradient(ellipse, transparent 58%, #03080720 89%, #02070659),
+    linear-gradient(#0008, transparent 15%, transparent 82%, #010706bd);
   text-shadow: 0 2px 5px black;
 }
 #region,
@@ -392,17 +405,43 @@ a {
   top: 50%;
 }
 #target {
-  top: 54%;
-  background: #050a09bf;
-  padding: 6px 16px;
-  color: #ffedc9;
-  font-size: 16px;
+  top: 54.2%;
+}
+#target,
+#hover {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1;
+  max-width: 94vw;
+  background: linear-gradient(90deg, transparent, #060b0bde 12%, #090c0cdc 88%, transparent);
+  border-block: 1px solid;
+  border-image: linear-gradient(90deg, transparent 4%, #c6985769 52%, transparent 96%) 1;
+  padding: 6px clamp(25px, 4vw, 70px);
+  color: #fff1d3;
+  font-size: clamp(14px, 1.05vw, 18px);
+  white-space: nowrap;
+}
+:is(#target, #hover) small {
+  border-left: 1px solid #f1d29b57;
+  color: #ebd3a6;
+  padding-left: 10px;
+  font-size: 0.92em;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+:is(#target, #hover) kbd {
+  border-color: #f0c67d99;
+  color: #ffd996;
+  background: #30281891;
+  transform: translateY(-1px);
+  font-size: 0.94em;
 }
 #target:empty {
   display: none;
 }
 #story {
-  pointer-events: auto;
+  pointer-events: none;
   bottom: 11vh;
   width: max-content;
   max-width: min(800px, 90vw);
@@ -483,7 +522,7 @@ a {
 .inspect {
   display: block;
   width: 100%;
-  max-height: 190px;
+  max-height: min(245px, 32vh);
   object-fit: contain;
   background: radial-gradient(ellipse, #7c684437, transparent 70%);
   cursor: grab;
@@ -524,16 +563,69 @@ a {
   border-color: var(--gold);
   box-shadow: 0 0 13px #bb87394a;
 }
-#story[style*='opacity: 0'] {
-  pointer-events: none;
+#story.aside {
+  opacity: 0 !important;
+  transition-duration: 160ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  #story,
+  #story.aside {
+    transition: none;
+  }
 }
 #hover {
   position: absolute;
-  padding: 5px 10px;
-  border: 1px solid var(--line);
-  color: var(--paper);
-  background: #08100fef;
-  font-size: 17px;
+  top: 0;
+  left: 0;
+  padding: 6px 13px;
+  background: linear-gradient(100deg, #171811eb, #060d0eee);
+  box-shadow: 0 2px 12px #0005;
+  border-image: linear-gradient(90deg, #bd985447, #edc77bbd, #bd985447) 1;
+}
+#hover:not([hidden]) ~ #target {
+  visibility: hidden;
+}
+#hover:not([hidden]) ~ #reticle {
+  opacity: 0.35;
+}
+#hud.holding :is(#hover, #target) kbd {
+  background: #775221;
+  color: #fff6cd;
+}
+:is(#hover, #target) span:has(+ small) {
+  display: grid;
+  grid-template-areas: 'verb';
+  text-align: center;
+}
+:is(#hover, #target) span:has(+ small)::before {
+  grid-area: verb;
+  content: 'Actions';
+  visibility: hidden;
+}
+:is(#hover, #target) span b {
+  grid-area: verb;
+  font-weight: inherit;
+}
+#hud.actions-ready :is(#hover, #target) span:has(+ small) b {
+  visibility: hidden;
+}
+#hud.actions-ready :is(#hover, #target) span:has(+ small)::before {
+  visibility: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #hud.holding :is(#hover, #target)::after {
+    content: '';
+    position: absolute;
+    inset: auto 8% -1px;
+    height: 2px;
+    background: linear-gradient(to right, transparent, #ffde91 25%, #ffe7b4 75%, transparent);
+    animation: hold var(--hold-time) linear both;
+  }
+  @keyframes hold {
+    from {
+      transform: scaleX(0);
+    }
+  }
 }
 #compass {
   position: absolute;
@@ -628,4 +720,146 @@ a {
   white-space: pre-wrap;
   line-height: 1.15;
   text-align: center;
+}
+#backToEnding {
+  position: fixed;
+  right: 3vw;
+  bottom: 3vh;
+  padding: 10px 18px;
+  background: #091210ad;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  opacity: 0.75;
+}
+#backToEnding:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+#backToEnding kbd {
+  margin-left: 14px;
+}
+#shade.finale {
+  place-items: center end;
+  padding: 3vw;
+  background: linear-gradient(90deg, transparent 41%, #070f13a8 100%);
+  backdrop-filter: none;
+}
+.finale #panel {
+  width: clamp(362px, 35vw, 549px);
+  max-height: 92vh;
+  padding: 31px;
+  background: linear-gradient(150deg, #172322eb, #070d11ec);
+}
+.finale #panel p {
+  font-size: clamp(15px, 1.09vw, 18px);
+}
+@media (max-aspect-ratio: 11/9) {
+  #shade.finale {
+    place-items: end center;
+  }
+  .finale #panel {
+    width: min(94vw, 610px);
+    max-height: 43vh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .finale:not(.seen) #panel {
+    animation: ending 1.9s ease backwards;
+  }
+}
+@keyframes ending {
+  0%,
+  38% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+#world[aria-busy] canvas {
+  cursor: progress !important;
+}
+#loading {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  color: #efe1ca;
+}
+#loading img {
+  width: 58px;
+}
+#loading progress {
+  width: min(78%, 260px);
+  height: 2px;
+  appearance: none;
+  border: none;
+  background: #ac8c5044;
+  color: var(--gold);
+  accent-color: var(--gold);
+}
+#loading progress::-webkit-progress-bar {
+  background: #ac8c5044;
+}
+#loading progress::-webkit-progress-value {
+  background: var(--gold);
+}
+#loading progress::-moz-progress-bar {
+  background: var(--gold);
+}
+body > #loading {
+  pointer-events: none;
+  position: fixed;
+  display: grid;
+  grid-template-columns: 32px auto;
+  gap: 3px 14px;
+  background: linear-gradient(120deg, #081719e6, #040e0cde);
+  border: 1px solid #bd945566;
+  box-shadow: 0 6px 22px #0005;
+  padding: 13px 20px;
+  width: 242px;
+  right: 3vw;
+  bottom: 13vh;
+  font-size: 17px;
+}
+body > #loading img {
+  width: 32px;
+  grid-row: 1/3;
+}
+body > #loading progress {
+  width: 100%;
+}
+body > #loading span {
+  justify-self: start;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #loading img {
+    animation: compass-turn 6s ease-in-out infinite;
+  }
+  body > #loading {
+    animation: discover 0.23s ease-out;
+  }
+}
+@keyframes compass-turn {
+  0% {
+    transform: rotate(-23deg);
+  }
+  36% {
+    transform: rotate(107deg);
+  }
+  51% {
+    transform: rotate(78deg);
+  }
+  80% {
+    transform: rotate(223deg);
+  }
+  100% {
+    transform: rotate(337deg);
+  }
+}
+@keyframes discover {
+  from {
+    opacity: 0;
+  }
 }

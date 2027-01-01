@@ -4,8 +4,14 @@ import { game } from '../src/vm.js'
 
 // Start with snapshots actually reached in play, then explore the side routes
 // by restoring those saves and following exits through the interpreter.
-export function explore() {
-  const source = fs.readFileSync('public/zork.z3')
+export function explore(steps = [], actions = [], turns = {}) {
+  const extra = new Map()
+  const replies = new Map()
+  const branches = new Map()
+  const alternates = new Map()
+  // Buffer.slice() is a writable alias. Each VM must own its dynamic memory.
+  const source = new Uint8Array(fs.readFileSync('public/zork.z3'))
+  const openHouse = new Map()
   const frames = new Map(),
     queue = []
   const init = () => game(ZVM, source.slice())
@@ -16,6 +22,7 @@ export function explore() {
   function capture(world) {
     const s = world.snapshot()
     if (s.quit || s.dark) return
+    if (s.breach && [27, 75, 78].includes(s.here) && !openHouse.has(s.here)) openHouse.set(s.here, s)
     if (!frames.has(s.here)) {
       frames.set(s.here, s)
       queue.push({ s, save: structuredClone(world.save()) })
@@ -26,10 +33,16 @@ export function explore() {
       .readFileSync('tests/solution.txt', 'utf8')
       .trim()
       .split(/[;\n]+/)
-    for (const cmd of ['', ...solution]) {
-      adventure.send(cmd)
+    for (const [i, cmd] of ['', ...solution].entries()) {
+      const reply = adventure.send(cmd)
       capture(adventure)
+      if (steps.includes(i)) {
+        extra.set('step-' + i, adventure.snapshot())
+        replies.set('step-' + i, { cmd, reply })
+        if (actions.length) branches.set('step-' + i, structuredClone(adventure.save()))
+      }
     }
+    const finale = adventure.snapshot()
     const primary = frames.size
     // Take the deflated boat inland for the optional stream instead of
     // launching it on the river as on the main route.
@@ -61,7 +74,37 @@ export function explore() {
         capture(branch)
       }
     }
-    return { frames, primary, missing: adventure.rooms.filter((id) => !frames.has(id)) }
+    for (const [key, save] of branches) {
+      const branch = init()
+      branch.send()
+      branch.restore(save)
+      const beats = []
+      for (const cmd of actions) {
+        const reply = branch.send(cmd)
+        beats.push({ cmd, reply, state: branch.snapshot() })
+      }
+      alternates.set(key, beats)
+      extra.set(key, branch.snapshot())
+    }
+    const variations = new Map()
+    for (const [id, commands] of Object.entries(turns)) {
+      const branch = init()
+      branch.send()
+      branch.restore(queue.find(({ s }) => s.here === +id).save)
+      for (const cmd of commands) branch.send(cmd)
+      variations.set(+id, branch.snapshot())
+    }
+    return {
+      frames,
+      openHouse,
+      extra,
+      replies,
+      finale,
+      primary,
+      variations,
+      alternates,
+      missing: adventure.rooms.filter((id) => !frames.has(id)),
+    }
   } finally {
     Math.random = random
   }

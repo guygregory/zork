@@ -1,21 +1,83 @@
+import { belowNest, visit } from './songbird'
+import { deliversBauble } from './effects'
+import { arrival, footing } from './arrival'
+import { updateFires, releaseFlow } from './combustion'
+import { releaseBindings } from './reset'
+import { pacing, scaledRatio } from './pacing'
+import { checkPrograms, preflight } from './preflight'
+import { wraiths } from './wraiths'
+import { beforeFall, continueFall, encounter, inFog } from './encounter'
+import { grip } from './grip'
+import { wayfinding } from './wayfinding'
+import { targeting } from './targeting'
+import { tintSun } from './rose'
+import { epilogue } from './epilogue'
+import { atRift, rift } from './rift'
+import { barrow } from './barrow'
+import { weir } from './weir'
+import { stream } from './stream'
+import { lake, reservoir } from './lake'
+import { shimmer } from './prism'
+import { retarget } from './sluice'
+import { floodHeight } from './spray'
+import { mooring, type Berth } from './raft'
+import { elvish } from './armory'
+import { stockroom } from './visit'
+import type { Kit } from './craft'
+import { rotateItem } from './studio'
+import { mine } from './mine'
+import { gallery, studio as atelier } from './museum'
+import { passage, treasury } from './hideout'
+import { rotunda } from './dome'
+import { balconyView } from './lean'
+import { temple, egypt } from './ritual'
+import { silver } from './silver'
+import { works } from './works'
+import { settleBones, underworld } from './necropolis'
+import { cellar } from './undercroft'
+import { sunlight } from './penumbra'
+import { dust } from './dust'
+import { homestead } from './homestead'
+import { delivery as moveMail } from './postbox'
+import { windowHeight } from './casement'
+import { residence } from './residence'
 import { highlands, elevated } from './highlands'
+import { headroom } from './clearance'
 import { film } from './hdr'
+import { detail } from './detail'
 import { batch } from './batch'
-import { garden, trackX } from './garden'
-import { features } from './features'
-import { brassLamp, handLight } from './equipment'
-import { cavern, isCave, isMine, isHall } from './cavern'
+import { escape } from './escape'
+import { instanceVisibility } from './visibility'
+import { debris } from './chips'
+import { garden, skydome } from './garden'
+import { landscape, landscapeKey } from './landscape'
+import { onRiver, river } from './river'
+import { carry } from './carry'
+import { cavern, isMine } from './cavern'
 import { compass, bearings as paths, facing } from './compass'
-import { footfall } from './sound'
+import { output } from './display'
+import { footStrike, Impacts } from './capillary'
+import { Tracks } from './tracks'
+import { wetBoot } from './grain'
+import { Gait } from './gait'
+import { footfall, trackSounds } from './sound'
 import { surface } from './water'
-import { landmarks } from './landmarks'
-import { indirect } from './lighting'
+import { shadowLights } from './shadows'
+import { cutoutCoverage } from './coverage'
+import { indirect, probe, releaseProbes } from './lighting'
+import { releaseGeology } from './geology'
+import { loaded, packed, scenery, tex, beginVisit, trim, releaseLibrary } from './library'
+import { daylight, placeLamp, type LightField } from './atmosphere'
+import { planar } from './reflections'
 import * as T from 'three'
-import { model } from './props'
+import { model, placeLoot } from './props'
+import { groundContacts } from './contact'
 export type Item = {
   id: number
   name: string
   parent: number
+  fallen?: boolean
+  fighting?: boolean
   hidden: boolean
   open: boolean
   take: boolean
@@ -25,6 +87,7 @@ export type Item = {
 }
 export type State = {
   here: number
+  epilogue: string
   name: string
   visible: Item[]
   inventory: Item[]
@@ -35,84 +98,146 @@ export type State = {
   boat: boolean
   quit: boolean
   lowTide: boolean
+  grateUnlocked: boolean
+  baubleAt: number
+  windowAjar: boolean
+  quiet: boolean
+  roomLit: boolean
+  maintenanceLit: boolean
+  houseView: {
+    window: boolean
+    sack: boolean
+    unfolded: boolean
+    bottle: boolean
+    uncorked: boolean
+    water: boolean
+    rugMoved: boolean
+    trapOpen: boolean
+  }
+  dug: number
+  flood: number
+  swordGlow: number
+  sleeping: boolean
   breach: boolean
   won: boolean
   rainbow: boolean
+  ritual: number
   mirrorBroken: boolean
   ropeTied: boolean
+  skullInCrypt: boolean
+  torchOnPedestal: boolean
   gateReady: boolean
   gatesOpen: boolean
   basketRaised: boolean
 }
 export const outdoor = (s: State) =>
-  s.here === 178 ||
-  /House|Forest|Tree|Clearing|Canyon (View|Bottom)|Rocky Ledge|Shore|Beach|Falls|Rainbow|River|Stone Barrow|Dam Base|Mountain/.test(
-    s.name,
-  )
+  !s.epilogue &&
+  (s.here === 178 ||
+    /House|Forest|Tree|Clearing|Canyon (View|Bottom)|Rocky Ledge|Shore|Beach|Falls|Rainbow|River|Stone Barrow|Dam Base|Mountain/.test(
+      s.name,
+    ))
 const house = (s: State) => [64, 137, 209, 85].includes(s.here)
 const vec = T.Vector3,
   pi = Math.PI
 const colors = { brass: 0xbf8739, iron: 0x292925, white: 0xe5ddc4, wood: 0x664326 }
-let dirty = true
-const loader = new T.TextureLoader()
-const maps = new Map<string, T.Texture>()
-function tex(name: string, repeat = 1) {
-  const k = name + repeat
-  if (!maps.has(k)) {
-    const t = loader.load('./materials/' + name + '.webp', () => (dirty = true))
-    t.colorSpace = name.endsWith('.n') ? T.NoColorSpace : T.SRGBColorSpace
-    t.wrapS = t.wrapT = T.RepeatWrapping
-    t.repeat.setScalar(repeat)
-    t.anisotropy = 2
-    maps.set(k, t)
-  }
-  return maps.get(k)!
-}
-export function world(host: HTMLElement, select: (id: number | string) => void) {
+export function world(host: HTMLElement, select: (id: number | string) => void, baking = false) {
+  let dirty = true,
+    suspended = false
+  // Time spent loading or browsing a menu never advances the scene.
+  let elapsed = 0,
+    last: number | undefined,
+    lastShadow = -1e3
   const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
-  renderer.shadowMap.autoUpdate = false
+  const checkWorld = import.meta.env.PROD ? checkPrograms(renderer) : undefined
+  renderer.info.autoReset = false
+  renderer.shadowMap.autoUpdate = true
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
   host.append(renderer.domElement)
   const bearing = compass()
+  const signs = wayfinding(renderer)
   const gl = renderer.getContext(),
     info = gl.getExtension('WEBGL_debug_renderer_info')
   const software = info && /swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
   const processing = film(renderer, !!software)
+  const display = output(renderer.domElement, () => {
+    dirty = true
+  })
+  let warmup = baking ? null : preflight(renderer)
+  const reflections = planar(renderer, !!software)
+  let lightField: LightField
+  let requestedScale = 1.25
+  let auto = false,
+    level = 0
   const camera = new T.PerspectiveCamera(65, 1, 0.035, 180)
+  const stance = balconyView(camera)
+  camera.layers.enable(1)
   const resize = () => {
     dirty = true
     camera.aspect = innerWidth / innerHeight
     camera.updateProjectionMatrix()
-    renderer.setSize(innerWidth, innerHeight)
+    const maxPixels = Math.min(12582912, renderer.capabilities.maxTextureSize ** 2)
+    const ratio =
+      requestedScale === 0
+        ? devicePixelRatio
+        : Math.min(devicePixelRatio, requestedScale, software ? 0.72 : 2)
+    const pixels = innerWidth * innerHeight
+    const target = Math.min(
+      scaledRatio(ratio, pixels, level),
+      Math.sqrt(maxPixels / pixels),
+      renderer.capabilities.maxTextureSize / Math.max(innerWidth, innerHeight),
+    )
+    if (target !== renderer.getPixelRatio()) renderer.setPixelRatio(target)
+    if (
+      renderer.domElement.width !== Math.floor(innerWidth * target) ||
+      renderer.domElement.height !== Math.floor(innerHeight * target)
+    )
+      renderer.setSize(innerWidth, innerHeight)
+    processing.limitSamples(level > 0)
   }
-  const quality = (n: number) => {
-    renderer.setPixelRatio(Math.min(n, devicePixelRatio, software ? 0.65 : 2))
+  const makeMeter = () =>
+    pacing(gl as WebGL2RenderingContext, (next) => {
+      level = next
+      resize()
+    })
+  let meter = makeMeter()
+  const quality = (n: number, adaptive = false) => {
+    meter.reset(true)
+    requestedScale = n
+    auto = !!(adaptive && n !== 0 && !software && !baking)
+    level = 0
     resize()
   }
   quality(1.25)
   window.addEventListener('resize', resize)
+  let budget = { cachedMiB: 0, activeMiB: 0 }
+  const stock = stockroom()
+  const releaseLater = new Set<T.Material>()
+  let gravel: ReturnType<typeof debris>
+  let clearance: ReturnType<typeof headroom> = null
   let contour: ((x: number, z: number) => boolean) | null = null
+  let sounds: { at: number; emit: () => void }[] = []
   let transitions: ((t: number) => boolean)[] = [],
-    handheld: T.Group | null = null
+    strike: ReturnType<typeof grip> = null,
+    blade: T.Group | null = null,
+    handheld: ReturnType<typeof carry> = null
+  const gait = new Gait()
+  let tracks: Tracks | undefined
   let scene = new T.Scene(),
     state: State,
     focus: number | string = 0,
     seed = 1,
     active = false,
-    phase = 0,
     bob = 0
-  let lamp: T.PointLight,
-    water: T.Mesh | null,
-    particles: T.Points,
+  let particles: ReturnType<typeof dust>,
     orbiting: T.Group[] = []
   let hits: T.Object3D[] = [],
     blocks: number[][] = [],
     mats = new Map<string, T.Material>(),
-    portals: { x: number; z: number; dir: string }[] = []
-  const ray = new T.Raycaster(),
+    portals: { x: number; z: number; dir: string; sprite: T.Sprite }[] = []
+  const targets = targeting(),
     keys = new Set<string>()
   const random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
@@ -132,13 +257,10 @@ export function world(host: HTMLElement, select: (id: number | string) => void) 
           ? new T.MeshBasicMaterial({ color })
           : new T.MeshStandardMaterial({
               color,
-              roughness: color === colors.brass ? 0.32 : 0.83,
-              metalness: color === colors.brass ? 0.55 : 0.05,
+              roughness: color === colors.brass ? 0.29 : name === 'rust_coarse_01' ? 0.55 : 0.79,
+              metalness: color === colors.brass ? 0.79 : name === 'rust_coarse_01' ? 0.49 : 0.018,
               map: name ? tex(name, rep) : null,
-              normalMap:
-                name && !['distressed_painted_planks', 'rust_coarse_01', 'leafy_grass'].includes(name)
-                  ? tex(name + '.n', rep)
-                  : null,
+              normalMap: packed(name) ? tex(name + '.nr', rep) : name ? tex(name + '.n', rep) : null,
               normalScale: new T.Vector2(0.74, 0.74),
             }),
       )
@@ -187,484 +309,551 @@ export function world(host: HTMLElement, select: (id: number | string) => void) 
   function block(x: number, z: number, w: number, d: number) {
     blocks.push([x - w / 2 - 0.24, x + w / 2 + 0.24, z - d / 2 - 0.24, z + d / 2 + 0.24])
   }
-  function field(kit: any) {
-    const sky = tex('sky')
-    sky.mapping = T.EquirectangularReflectionMapping
-    scene.background = sky
-    scene.backgroundRotation.y = 2.2
-    scene.backgroundIntensity = house(state) ? 1.04 : 1.25
-    scene.fog = new T.FogExp2(0xb5b9a4, 0.035)
-    if (elevated(state)) {
-      highlands(kit, state)
-      return
-    }
-    const shore =
-      state.here === 178 || /River|Falls|Rainbow|Beach|Shore|Dam Base|Canyon|Ledge/.test(state.name)
-    const forest = /Forest|Up a Tree|Clearing/.test(state.name)
-    box(
-      scene,
-      mat(
-        shore ? 0xccac88 : 0xb8bc8f,
-        shore ? 'coast_sand_rocks_02' : forest ? 'forest_ground_04' : 'grass_ground',
-        20,
-      ),
-      0,
-      state.here === 178 ? -9 : state.here === 5 ? -4 : state.boat ? -1 : -0.105,
-      0,
-      96,
-      0.2,
-      96,
-    )
-    if (!shore && state.here !== 5) {
-      const path = new T.PlaneGeometry(2.4, 24, 9, 45)
-      const coords = path.getAttribute('position')
-      for (let i = 0; i < coords.count; i++) {
-        const x = coords.getX(i),
-          y = coords.getY(i)
-        coords.setX(i, x + trackX(-y, state.here) + random() * 0.16)
-        coords.setZ(i, 0.016 - random() * 0.018 * Math.abs(x) ** 2)
+  let grounds:
+    | {
+        key: string
+        view: ReturnType<typeof landscape>
+        after: number
+        walls: number[][]
+        targets: T.Object3D[]
       }
-      const lane = mesh(scene, path, mat(0x9e885c, 'grass_path_2', 4), 0, 0, 0, 1, 1, 1)
-      lane.rotation.x = -pi / 2
-      lane.castShadow = false
-    }
-    const bark = mat(0x624635, 'weathered_planks'),
-      stone = mat(0x948776, 'rocky_terrain_02')
-    const foliage = [0, 1, 2].map(
-      (i) =>
-        new T.MeshBasicMaterial({
-          map: tex('tree' + i),
-          alphaTest: 0.36,
-          side: T.DoubleSide,
-          color: 0xc4c29b,
-        }),
-    )
-    for (let i = 0; i < (software ? 58 : 125); i++) {
-      const a = random() * pi * 2,
-        r = 10 + random() * 32,
-        x = r * Math.sin(a),
-        z = r * Math.cos(a)
-      if (shore && Math.abs(x) < 8 && z < 0) continue
-      if (state.here === 178 && r < 20) continue
-      const h = 7 + random() * 15,
-        t = i % 3
-      const o = mesh(scene, sheet, foliage[t], x, h * 0.47, z, h * 0.75, h, 1)
-      o.rotation.y = a + pi
-      o.castShadow = false
-      if (i < 42) {
-        const b = o.clone()
-        b.rotation.y += pi / 2
-        scene.add(b)
-      }
-    }
-    for (let i = 0; i < 44; i++) {
-      const a = random() * pi * 2,
-        r = 7.5 + random() * 6,
-        x = Math.sin(a) * r,
-        z = Math.cos(a) * r
-      if (state.here === 178) continue
-      const o = mesh(scene, rock, stone, x, 0.07, z, 0.6 + random() * 2, 0.4 + random(), 1.5)
-      o.rotation.y = a
-      if (!shore && !house(state) && i % 5 === 0) mesh(scene, cyl, bark, x, 6, z, 0.6, 13, 0.6)
-    }
-    // Thousands of grass blades share a single draw call.
-    const pos: number[] = [],
-      col: number[] = [],
-      c = new T.Color()
-    for (let i = 0; i < (software ? 12000 : 29000); i++) {
-      const x = random() * 23 - 11.5,
-        z = random() * 22 - 11
-      if (shore || state.here === 5) continue
-      if (Math.abs(x - trackX(z, state.here)) < 0.9 + random() * 0.6 || Math.abs(z) < 0.65 + random() * 0.6)
-        continue
-      const h = 0.11 + random() ** 2 * 0.5,
-        w = 0.012 + random() * 0.025
-      c.setHSL(0.18 + random() * 0.09, 0.36 + random() * 0.28, 0.16 + random() * 0.24)
-      pos.push(x - w, 0, z, x + w, 0, z + 0.02, x + 0.12 * random(), h, z + 0.11)
-      col.push(c.r * 0.23, c.g * 0.23, c.b * 0.23, c.r * 0.6, c.g * 0.6, c.b * 0.6, c.r, c.g, c.b * 0.7)
-    }
-    for (let i = 0; i < 740; i++) {
-      const x = random() * 17 - 8.5,
-        z = random() * 17 - 8.5
-      if (shore || state.here === 5) continue
-      if (Math.abs(x - trackX(z, state.here)) < 1.6) continue
-      const y = 0.19 + random() * 0.26
-      pos.push(x - 0.04, y, z, x + 0.04, y, z, x, y - 0.066, z + 0.04)
-      const b = random() > 0.55 ? 0.09 : 0.82
-      col.push(1, 0.81, b, 1, 0.84, b, 0.7, 0.44, 0.05)
-    }
-    const geo = new T.BufferGeometry()
-    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-    geo.setAttribute('color', new T.Float32BufferAttribute(col, 3))
-    const grass = new T.Mesh(geo, new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true }))
-    grass.receiveShadow = true
-    scene.add(grass)
-    if (shore && !state.boat && state.here !== 178) {
-      for (let i = 0; i < 62; i++) {
-        const w = random() ** 2 * 0.89 + 0.12
-        const z = -1.15 + Math.sin(i * 0.25) * 0.19 + random() * 0.38
-        const b = mesh(scene, rock, stone, i * 0.32 - 9.8, 0.026, z, w, w * 0.76, w * 1.24)
-        b.rotation.y = random() * pi
-      }
-    }
-    if (!shore) garden({ scene, random, mat, mesh, rock, box, cyl, group, block }, state, !!software)
-    if (house(state)) facade()
-    if (state.here === 244) {
-      const tomb = group(scene, 0, 0, -5, 113)
-      const slab = mat(0x90948a, 'rock_face_03')
-      for (let i = 0; i < 55; i++) {
-        const side = i % 2 ? 1 : -1
-        const x = side * (2.76 + random() * 5.51)
-        mesh(
-          tomb,
-          rock,
-          stone,
-          x,
-          random() * (3.29 - Math.abs(x) * 0.36),
-          -1.5 - random() * 4.77,
-          3.1,
-          3.9,
-          4.16,
-        ).rotation.y = random()
-      }
-      for (const side of [-1, 1]) {
-        box(tomb, slab, side * 1.868, 1.95, 0, 0.963, 3.9, 1.7)
-        for (let j = 0; j < 8; j++)
-          box(tomb, mat(0xbca98b), side * 1.868, 0.392 + j * 0.435, 0.873, 0.26, 0.26, 0.082).rotation.z =
-            0.78
-      }
-      box(tomb, slab, 0, 4.24, 0, 5.94, 0.82, 2.32)
-      box(tomb, mat(0x020403, '', 1, true), 0, 2, -0.84, 3.21, 4, 0.12)
-      const door = group(tomb, 1.39, 1.93, 0.75, 190)
-      door.rotation.y = 1.55
-      box(door, slab, -1.36, 0, 0, 2.71, 3.84, 0.36)
-      mesh(door, cyl, mat(0x997242), -2.36, 0, 0.23, 0.212, 0.174, 0.212).rotation.x = Math.PI * 0.5
-      block(0, -5.8, 14, 3.27)
-      block(1.42, -3.05, 0.42, 3.07)
-    }
-  }
-  function facade() {
-    const g = group(scene, 0, 0, -6.6, 65),
-      paint = mat(0xffffff, 'distressed_painted_planks', 2),
-      trim = mat(0xecdcc1),
-      slate = mat(0x494b4a, 'stone_wall_02', 3),
-      dark = mat(0x31271e, 'worn_planks'),
-      glow = mat(0xffb554, '', 1, true)
-    if (state.here === 137 || state.here === 209) {
-      g.rotation.y = state.here === 137 ? -pi / 2 : pi / 2
-      g.position.z = -11.6
-      g.translateZ(4)
-      block(0, -11.6, 8.6, 10)
-    } else block(0, -10.6, 10, 8.6)
-    ;(paint as T.MeshStandardMaterial).color.setRGB(3.7, 3.9, 4)
-    ;(paint as T.MeshStandardMaterial).map!.rotation = Math.PI / 2
-    box(g, paint, 0, 2.7, -4, 10, 5.4, 8)
-    box(g, slate, 0, 0.16, -4, 10.2, 0.32, 8.2)
-    for (let i = 0; i < 32; i++) box(g, trim, 0, 0.39 + i * 0.157, 0.018, 10, 0.026, 0.04)
-    for (const x of [-4.94, 4.94]) box(g, trim, x, 2.8, 0.05, 0.14, 5.2, 0.16)
-    for (let i = 0; i < 24; i++) box(g, paint, 0, 5.4 + 0.14 * i, -4, 10 - i * 0.405, 0.145, 8.02)
-    for (const s of [-1, 1]) {
-      const o = box(g, slate, 2.6 * s, 7, -4, 6.65, 0.19, 9)
-      o.rotation.z = -s * 0.59
-      const t = box(g, trim, 2.6 * s, 6.98, 0.51, 6.65, 0.22, 0.15)
-      t.rotation.z = -s * 0.59
-    }
-    const brick = mat(0x885131, 'stone_wall_02', 2)
-    const rear = state.here === 85
-    box(g, brick, rear ? -3.1 : 3.1, 7.6, rear ? -6 : -2, 0.88, 4.3, 0.9)
-    for (const y of [9.42, 9.62, 9.79]) box(g, dark, rear ? -3.1 : 3.1, y, rear ? -6 : -2, 1, 0.1, 1.1)
-    for (let i = 0; i < 6; i++)
-      box(g, trim, 0, 5.33 - i * 0.038, 0.103, 10.31 - i * 0.075, 0.047, 0.37 - i * 0.049)
-    for (const d of [-1, 1]) {
-      for (let i = 0; i < 12; i++) box(g, trim, 5.12 * d, 5.17, -i * 0.69, 0.28, 0.19, 0.099)
-      for (let i = 0; i < 2; i++)
-        for (const side of [-1, 1]) {
-          const sideWindow = group(g, 5.08 * d, 1.72 + i * 2.43, -4.2 + side * 1.79, 213)
-          sideWindow.rotation.y = d * Math.PI * 0.5
-          box(sideWindow, mat(0x253030), 0, 0, 0, 1.14, 1.46, 0.11)
-          for (const v of [-1, 1]) {
-            box(sideWindow, trim, 0.592 * v, 0, 0.04, 0.114, 1.64, 0.13)
-            box(sideWindow, trim, 0, 0.765 * v, 0.091, 1.36, 0.115, 0.188)
-          }
-          for (const v of [-1, 0, 1])
-            box(sideWindow, dark, 0, v * 0.42, 0.16, 1.4, 0.245, 0.12).rotation.z = 0.12 * v
+    | undefined
+  const onDemand = () => !!software || (auto && meter.onDemand)
+  const economy = () => !!software && requestedScale !== 0
+  function field(kit: Kit) {
+    if (baking) {
+      skydome(kit, state)
+      garden(kit, state)
+    } else {
+      if (!grounds) {
+        const view = landscape(kit, state, economy())
+        grounds = {
+          key: landscapeKey(state, economy()),
+          view,
+          after: seed,
+          walls: blocks.slice(),
+          targets: hits.slice(),
         }
-    }
-    function windowAt(x: number, y: number, id = 0) {
-      const win = group(g, x, y, 0.12, id),
-        open = id && state.visible.find((o) => o.id === id)?.open
-      box(win, y > 6 ? glow : mat(0x22292a), 0, 0, 0, 1.14, 1.45, 0.08)
-      box(win, trim, 0, -0.845, 0.106, 1.61, 0.115, 0.294)
-      box(win, trim, 0, 0.849, 0.106, 1.64, 0.15, 0.246)
-      for (const d of [-1, 1]) {
-        for (let j = 0; j < 10; j++)
-          box(win, mat(0x594738), d * 0.788, -0.611 + 0.138 * j, 0.067, 0.216, 0.036, 0.066)
-      }
-      for (const s of [-1, 1]) {
-        box(win, trim, s * 0.58, 0, 0.07, 0.12, 1.6, 0.14)
-        box(win, trim, 0, 0.76 * s, 0.08, 1.36, 0.12, 0.2)
-        box(win, dark, 0.79 * s, 0, 0.015, 0.27, 1.47, 0.07)
-      }
-      box(win, trim, 0, open ? 0.35 : 0, 0.055, 0.045, open ? 0.7 : 1.46, 0.08)
-      if (!open) box(win, trim, 0, 0, 0.07, 1.15, 0.045, 0.09)
-      if (!id && y < 6)
-        for (let i = 0; i < 3; i++)
-          box(win, dark, 0, -0.4 + i * 0.37, 0.2, 1.48, 0.22, 0.06).rotation.z = i * 0.13 - 0.15
-    }
-    for (const x of [-3.15, 3.15]) {
-      windowAt(x, 1.65)
-      windowAt(x, 4.15)
-    }
-    windowAt(0, 6.52)
-    if (state.here === 85) windowAt(0, 1.35, 243)
-    else if (state.here === 64) {
-      const door = group(g, 0, 0, 0.14, 121)
-      box(door, dark, 0, 1.36, 0, 1.65, 2.58, 0.12)
-      for (const s of [-1, 1]) {
-        box(door, trim, s * 0.87, 1.4, 0, 0.15, 2.8, 0.3)
-        box(door, mat(0x885738), 0, 1.42, 0.16, 2.35, 0.24, 0.09).rotation.z = s * 0.63
-        mesh(g, cyl, trim, s * 1.35, 1.65, 1.5, 0.17, 2.7, 0.17)
-      }
-      box(g, slate, 0, 3.08, 0.97, 3.65, 0.25, 2.2)
-      box(g, trim, 0, 2.927, 0.991, 3.52, 0.097, 2.19)
-      for (const d of [-1, 1]) {
-        box(door, trim, d * 0.984, 1.36, 0.127, 0.1, 2.68, 0.165)
-        box(door, trim, 0, 2.687, 0.18, 2.28, 0.17, 0.34)
-        for (const y of [0.37, 2.89]) box(g, trim, d * 1.35, y, 1.5, 0.312, 0.218, 0.311)
-        for (const y of [0.51, 2.732]) mesh(g, cyl, trim, d * 1.35, y, 1.5, 0.241, 0.115, 0.241)
-        const lamp = group(g, d * 1.29, 1.894, 0.184)
-        box(lamp, dark, 0, 0, 0, 0.209, 0.369, 0.186)
-        box(lamp, glow, 0, 0, 0.093, 0.135, 0.265, 0.13)
-        for (const y of [-0.167, 0.167]) box(lamp, dark, 0, y, 0.091, 0.218, 0.071, 0.221)
-        box(g, trim, d * 1.342, 1.17, 0.871, 0.129, 0.114, 1.396)
-        for (let j = 0; j < 5; j++) box(g, trim, d * 1.342, 0.722, 0.315 + 0.233 * j, 0.064, 0.862, 0.081)
-      }
-      for (let i = 0; i < 3; i++) box(g, dark, 0, 0.07 + i * 0.1, 1.1 - i * 0.25, 3.3, 0.14, 2.5 - i * 0.5)
-    } else windowAt(0, 1.65)
-  }
-  function room() {
-    const inside = [27, 75, 187].includes(state.here),
-      mine = isMine(state)
-    const wall = mat(
-      inside ? 0xab987a : 0x847e74,
-      inside ? 'weathered_planks' : mine ? 'worn_planks' : 'stone_wall_02',
-      2,
-    )
-    const wood = mat(0x77523b, 'worn_planks'),
-      floor = mat(0xbba588, inside ? 'wood_floor_deck' : 'rocky_terrain_02', 4)
-    box(scene, floor, 0, -0.11, 0, 14, 0.22, 14)
-    box(scene, wall, 0, 4.52, 0, 14, 0.25, 14)
-    for (let n = 0; n < 4; n++) {
-      const side = group(scene)
-      side.rotation.y = (-n * pi) / 2
-      const passage = state.exits.some((e) => e.dir === paths[(n * 2 + facing(state.here)) % 8])
-      for (const s of [-1, 1]) box(side, wall, s * 3.65, 2.2, -6, 5.4, 4.5, 0.5)
-      box(side, wall, 0, passage ? 3.67 : 2.2, -6, 2, passage ? 1.56 : 4.5, 0.5)
-      if (passage) {
-        box(side, mat(0x070807), 0, 1.5, -6.9, 2.7, 3, 0.1)
-        for (const s of [-1, 1]) box(side, wall, s * 1.06, 1.5, -6.3, 0.2, 3, 1.25)
-      }
-      if (inside || mine) {
-        for (const i of [-5.6, -2.95, -1, 1, 2.95]) box(side, wood, i, 2.2, -5.68, 0.2, 4.4, 0.18)
-        for (const i of [0.16, 3, 4.2]) box(side, wood, 0, i, -5.64, 11.8, 0.19, 0.16)
-        if (n < 2) for (let i = -5; i <= 5; i += 2) box(side, wood, i, 4.27, 0, 0.23, 0.24, 12)
+        mats.clear()
       } else {
-        if (!isHall(state))
-          for (let i = 0; i < 22; i++) {
-            const x = (random() * 4.85 + 1.25) * (i % 2 ? 1 : -1)
-            const b = mesh(
-              side,
-              rock,
-              mat(0x837e75, 'rock_face_03'),
-              x,
-              random() * 4.8,
-              -5.86,
-              1.3 + random() * 2,
-              1.2 + random() * 2,
-              1 + random() * 0.9,
-            )
-            b.rotation.z = random() * 2
-          }
-        if (/Temple|Egyptian|Altar|Hades|Dam|Gallery|Treasure/.test(state.name)) {
-          for (const x of [-3.8, 3.8]) {
-            mesh(side, cyl, wall, x, 2.2, -4, 0.78, 4.4, 0.78)
-            for (const y of [0.2, 4.15]) box(side, wall, x, y, -4, 1, 0.45, 1)
-          }
-        }
+        // Continue the random sequence at precisely the same point as on
+        // first entry. Picking and collision retain the original order.
+        seed = grounds.after
+        blocks.push(...grounds.walls)
+        hits.push(...grounds.targets)
       }
+      grounds.view.mount(scene)
     }
-    if (inside) {
-      const light = new T.PointLight(0xffbc6e, 25, 11)
-      light.position.set(-2, 2.8, 1)
-      scene.add(light)
-      if (state.here === 27) {
-        const stairs = group(scene, -4.2, 0, -1.29, 177)
-        for (let i = 0; i < 12; i++) box(stairs, wood, 0, 0.154 + i * 0.35, -i * 0.365, 1.6, 0.33, 0.4)
-        block(-4.2, -3.44, 1.6, 4.11)
-      }
-      if (state.here === 187) {
-        const stairs = group(scene, -3.2, 0, 1.31, 177)
-        box(stairs, mat(0x080809, '', 1, true), 0, 0.015, 0, 1.67, 0.041, 3.34)
-        for (let d of [-1, 1]) {
-          box(stairs, wood, d * 0.86, 1, 0, 0.08, 0.113, 3.48)
-          for (let n = 0; n < 7; n++) box(stairs, wood, d * 0.86, 0.52, -1.64 + n * 0.547, 0.064, 1.04, 0.072)
-        }
-      }
-    }
+    if (house(state)) homestead(kit, state)
+    if (state.here === 244) barrow(kit)
   }
   function exits() {
     const front = facing(state.here)
     const seen = new Set()
     const sorted = state.exits.slice().sort((a, b) => (paths.indexOf(a.dir) % 2) - (paths.indexOf(b.dir) % 2))
     for (const e of sorted) {
-      if (!paths.includes(e.dir) || (seen.has(e.to) && house(state))) continue
+      const manual = scene.userData.mouths?.[e.dir]
+      if ((!manual && !paths.includes(e.dir)) || (seen.has(e.to) && house(state))) continue
       if ((state.here === 85 && e.dir === 'west') || (state.here === 27 && e.dir === 'east')) continue
       seen.add(e.to)
-      const a = ((paths.indexOf(e.dir) - front) * pi) / 4,
-        r = outdoor(state) ? 6.6 : 5.3
+      const a = manual?.a ?? ((paths.indexOf(e.dir) - front) * pi) / 4,
+        r = manual?.r ?? scene.userData.thresholds?.[e.dir] ?? (outdoor(state) ? 6.6 : 5.3)
       const x = Math.sin(a) * r,
-        z = -Math.cos(a) * r + (state.here === 202 ? 3.8 : 0)
-      const g = group(scene, x, 1.47, z, e.dir)
-      const c = document.createElement('canvas')
-      c.width = 256
-      c.height = 92
-      const ctx = c.getContext('2d')!
-      ctx.fillStyle = '#0b110ed0'
-      ctx.fillRect(1, 1, 254, 90)
-      ctx.strokeStyle = '#d6b475'
-      ctx.lineWidth = 3
-      ctx.strokeRect(3, 3, 250, 86)
-      ctx.font = '34px Georgia'
-      ctx.textAlign = 'center'
-      ctx.fillStyle = '#ffe7b5'
-      ctx.fillText('◇ ' + e.dir.toUpperCase(), 128, 59)
-      const tx = new T.CanvasTexture(c)
-      tx.colorSpace = T.SRGBColorSpace
-      const sprite = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, depthWrite: false }))
-      sprite.scale.set(1.28, 0.46, 1)
-      g.add(sprite)
-      portals.push({ x, z, dir: e.dir })
+        z = -Math.cos(a) * r + (scene.userData.crossing?.(x) ?? 0)
+      const markerHeight =
+        [188, 3, 112, 173].includes(state.here) && ['west', 'east'].includes(e.dir)
+          ? 2.371
+          : state.here === 2 && e.dir === 'north'
+            ? 2.351
+            : state.here === 241 && e.dir === 'west'
+              ? 3.494
+              : 1.47
+      const g = group(
+        scene,
+        x,
+        manual?.y ?? markerHeight + (scene.userData.crossing ? scene.userData.ground(x, z) : 0),
+        z,
+        e.dir,
+      )
+      if (state.here === 2 && e.dir === 'east') g.position.x = 3.634
+      if (state.here === 111 && e.dir === 'north') g.position.x = -1.848
+      if (state.here === 245 && e.dir === 'north') g.position.x = 0.863
+      const sprite = signs.add(g, e.dir)
+      portals.push({ x, z, dir: e.dir, sprite })
     }
   }
-  function build(s: State, pose?: number[], reset = false) {
+  async function build(
+    s: State,
+    pose?: number[],
+    reset = false,
+    progress?: (ready: number, total: number) => void,
+    reply = '',
+  ) {
     const previous = state
-    const same = !reset && state?.here === s.here
+    const priorLight = scene.userData.field as LightField | undefined
+    const priorWater = scene.userData.floodPlane?.position.y
+    const priorTide = scene.userData.tide?.x
+    const priorSluice = scene.userData.sluice
+    const priorRitual = scene.userData.ceremony?.value
+    const same = !reset && state?.here === s.here && state.epilogue === s.epilogue
     if (
       same &&
       !pose &&
+      scene.userData.economy === economy() &&
       previous.dark === s.dark &&
       previous.lowTide === s.lowTide &&
+      previous.windowAjar === s.windowAjar &&
+      previous.grateUnlocked === s.grateUnlocked &&
+      previous.quiet === s.quiet &&
       previous.won === s.won &&
       previous.breach === s.breach &&
+      JSON.stringify(previous.houseView) === JSON.stringify(s.houseView) &&
+      previous.sleeping === s.sleeping &&
+      previous.swordGlow === s.swordGlow &&
+      previous.roomLit === s.roomLit &&
+      previous.maintenanceLit === s.maintenanceLit &&
+      previous.flood === s.flood &&
+      previous.dug === s.dug &&
       previous.rainbow === s.rainbow &&
       previous.mirrorBroken === s.mirrorBroken &&
+      previous.ritual === s.ritual &&
       previous.ropeTied === s.ropeTied &&
+      previous.skullInCrypt === s.skullInCrypt &&
+      previous.torchOnPedestal === s.torchOnPedestal &&
       previous.gateReady === s.gateReady &&
       previous.gatesOpen === s.gatesOpen &&
+      previous.baubleAt === s.baubleAt &&
       previous.basketRaised === s.basketRaised &&
       JSON.stringify([s.visible, s.inventory, s.exits, s.boat]) ===
         JSON.stringify([previous.visible, previous.inventory, previous.exits, previous.boat])
     ) {
       state = s
-      return
+      return scene
     }
+    const animateEncounter =
+      same && !baking && !onDemand() && !reduceMotion.matches && !s.dark && !previous.dark
+    const priorFall = animateEncounter ? beforeFall(scene, previous, s) : undefined
+    const fading = animateEncounter && inFog(scene, previous, s, reply)
+    stance.stand()
     transitions = []
+    sounds = []
     state = s
+    if (s.here === 75 && !s.dark) await document.fonts.load('40px UnifrakturMaguntia').catch(() => {})
+    beginVisit()
+    if (same && grounds?.key === landscapeKey(s, economy())) grounds.view.layer.removeFromParent()
+    else grounds = undefined
     seed = s.here
     const retired = new Set<T.Material>()
     scene.traverse((o: any) => {
-      if (o.geometry && ![unitBox, cyl, orb, rock, sheet].includes(o.geometry) && !o.isSprite)
+      if (
+        o.geometry &&
+        !stock.has(o.geometry) &&
+        !o.geometry.userData.library &&
+        ![unitBox, cyl, orb, rock, sheet].includes(o.geometry) &&
+        !o.isSprite
+      )
         o.geometry.dispose()
-      if (o.isSprite || o.userData.localMap) o.material.map.dispose()
+      if ((o.isSprite || o.userData.localMap) && !stock.has(o.material.map)) o.material.map.dispose()
       if (o.isReflector) o.dispose()
       if (o.isInstancedMesh) o.dispose()
       if (o.material && !o.isReflector) retired.add(o.material)
+      if (o.customDepthMaterial) retired.add(o.customDepthMaterial)
       if (o.shadow) o.shadow.dispose()
     })
-    for (const material of retired) material.dispose()
+    if (!same || s.dark) stock.clear()
+    if (!same) {
+      tracks?.texture.dispose()
+      tracks = undefined
+    } else if (previous.dug !== s.dug) tracks?.dig()
+    // Keep the old programs alive through the next draw so an inventory
+    // change doesn't recompile every shader in a furnished room.
+    for (const material of retired) {
+      if (baking) material.dispose()
+      else releaseLater.add(material)
+    }
     // The lamp attaches the camera to the prior scene. A detached camera
     // must become a root again for matrix updates on unlit and outdoor views.
     camera.removeFromParent()
     camera.clear()
     handheld = null
+    blade = null
+    strike = null
     dirty = true
     renderer.shadowMap.needsUpdate = true
     scene = new T.Scene()
+    scene.userData.economy = economy()
+    if (!baking && !s.epilogue && [30, 40, 67, 155].includes(s.here)) {
+      tracks ??= new Tracks()
+      scene.userData.tracks = tracks.texture
+    }
     mats.clear()
     hits = []
     blocks = []
+    signs.clear()
     portals = []
     orbiting = []
-    water = null
+    gravel = undefined
+    clearance = null
     contour = null
     if (!same) {
-      camera.position.set(house(s) ? -1.3 : 0, 1.58, house(s) ? 5.4 : 3.8)
-      camera.rotation.set(house(s) ? 0.1 : -0.095, house(s) ? -0.15 : 0, 0, 'YXZ')
-      if (s.here === 85) camera.rotation.set(-0.021, -0.109, 0, 'YXZ')
-      if (s.here === 64) {
-        camera.position.set(-3.78, 1.58, 6.17)
-        camera.rotation.set(0.118, -0.246, 0, 'YXZ')
-      }
-      if (s.here === 5) camera.rotation.x = -0.154
-      if ([21, 22].includes(s.here)) camera.position.z = 2.22
-      if (elevated(s))
-        camera.rotation.x = s.here === 22 ? -0.406 : s.here === 21 ? -0.27 : s.here === 74 ? -0.083 : -0.312
-      if ([52, 110].includes(s.here)) {
-        camera.position.set(0, 1.6, -3.72)
-        camera.rotation.set(0.03, pi, 0, 'YXZ')
-      }
-      if (s.here === 247) camera.position.set(2.1, 1.6, 2.8)
-      if (s.here === 11) camera.rotation.x = -0.332
+      gait.reset()
+      const [x, z, pitch, yaw, height = 1.58] = arrival(s)
+      camera.position.set(x, height, z)
+      camera.rotation.set(pitch, yaw, 0, 'YXZ')
+    }
+    if (
+      s.here === 160 &&
+      s.visible.some((o) => o.id === 29) &&
+      Math.abs(camera.position.x) < 1.058 &&
+      Math.abs(camera.position.z + 1) < 1.058
+    )
+      camera.position.z = Math.sign(camera.position.z + 1 || 1) * 1.087 - 1
+    if (
+      s.here === 75 &&
+      s.visible.some((o) => o.id === 240 && o.open) &&
+      Math.abs(camera.position.x) < 1.083 &&
+      Math.abs(camera.position.z) < 1.242
+    )
+      camera.position.z = Math.sign(camera.position.z || 1) * 1.269
+    if (s.epilogue) {
+      camera.position.set(0.31, 1.493, 5.237)
+      camera.rotation.set(0.041, camera.aspect > 1.22 ? -0.242 : 0.057, 0, 'YXZ')
     }
     if (pose) {
       camera.position.set(pose[0], 1.58, pose[1])
       camera.rotation.set(pose[2], pose[3], 0, 'YXZ')
     }
+    camera.far = elevated(s) ? 840 : s.here === 178 || onRiver(s) ? 474 : 180
+    camera.updateProjectionMatrix()
     scene.background = new T.Color(0x010202)
-    if (s.dark) return
-    const outside = outdoor(s),
-      bright = outside || [27, 75].includes(s.here)
-    scene.add(new T.HemisphereLight(bright ? 0xfff6df : 0x99b9db, 0x735338, bright ? 1.92 : 0.76))
-    const twilight = /Forest|Tree/.test(s.name)
-    const sun = new T.DirectionalLight(
-      house(s) ? 0xffd490 : 0xffd499,
-      outside ? (twilight ? 1.7 : 3.65) : 1.25,
+    if (s.dark) return scene
+    const outside = outdoor(s)
+    const station = s.epilogue ? 0 : s.here
+    const lighting = baking ? null : probe(station)
+    const depths = baking ? null : probe(station, 'depth')
+    const gloss = baking ? null : probe(station, 'gloss')
+    const skylight = baking ? null : probe(station, 'sky')
+    lightField = daylight(scene, s, outside, !!software && requestedScale !== 0)
+    scene.userData.field = lightField
+    if (s.here === 178 && !baking && same && !pose && !onDemand() && !reduceMotion.matches)
+      scene.userData.sluice = retarget(elapsed, previous, s, priorSluice)
+    if (!baking && lightField.wet > 0.21 && !s.boat) scene.userData.impacts = new Impacts()
+    renderer.toneMappingExposure = lightField.exposure
+    const kit: Kit = {
+      stock: baking ? undefined : stock,
+      box,
+      mat: mat as Kit['mat'],
+      group,
+      mesh,
+      block,
+      orb,
+      rock,
+      cyl,
+      scene,
+      orbiting,
+      random,
+      place: scenery(),
+      lightField,
+    }
+    scene.userData.escape = !!(
+      s.here === 78 &&
+      s.breach &&
+      same &&
+      !previous.breach &&
+      !previous.dark &&
+      !previous.sleeping &&
+      !reduceMotion.matches &&
+      !onDemand() &&
+      !baking &&
+      previous.visible.some((o) => o.id === 199)
     )
-    sun.position.set(-9, house(s) ? 6.41 : 12, 6)
-    sun.castShadow = outside
-    sun.shadow.mapSize.set(1024, 1024)
-    Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11 })
-    sun.shadow.normalBias = 0.025
-    scene.add(sun)
-    lamp = new T.PointLight(0xffbd72, s.inventory.some((o) => o.lit) ? 35 : bright ? 4 : 20, 14)
-    scene.add(lamp)
-    const kit = { box, mat, group, mesh, block, colors, orb, rock, cyl, scene, orbiting, random }
-    if (outside) field(kit)
-    else if (isCave(s)) contour = cavern(kit, s)
-    else room()
+    if (s.epilogue) epilogue(kit, s.epilogue)
+    else if (elevated(s)) contour = highlands(kit, s)
+    else if (atRift(s)) contour = rift(kit, s)
+    else if (onRiver(s)) contour = river(kit, s)
+    else if (s.here === 178) contour = weir(kit, s)
+    else if (outside) field(kit)
+    else if ([27, 75, 187].includes(s.here)) residence(kit, s)
+    else if ([224, 120].includes(s.here)) works(kit, s)
+    else if (s.here === 33) cellar(kit)
+    else if ([52, 110].includes(s.here)) silver(kit, s)
+    else if ([2, 129].includes(s.here)) temple(kit, s)
+    else if (s.here === 241) egypt(kit, s)
+    else if ([11, 18].includes(s.here)) contour = rotunda(kit, s)
+    else if (s.here === 82) treasury(kit, s)
+    else if (s.here === 117) passage(kit)
+    else if (s.here === 122) gallery(kit, s)
+    else if (s.here === 220) atelier(kit, s)
+    else if (s.here === 67 || s.here === 86) contour = stream(kit, s)
+    else if (reservoir(s)) contour = lake(kit, s)
+    else if (isMine(s)) contour = mine(kit, s)
+    else
+      contour = cavern(
+        kit,
+        s,
+        !onDemand() && !reduceMotion.matches && same && !pose ? previous.dug : undefined,
+      )
+    // Only the two banks keep their world origin as the lake fills or
+    // empties. Out on the water the VM can move the boat or the player.
     if (
-      !elevated(s) &&
-      /River|Falls|Rainbow|Reservoir|Stream|Beach|Shore|Dam Base/.test(s.name) &&
-      !(s.lowTide && s.name.includes('Reservoir'))
+      same &&
+      !reduceMotion.matches &&
+      !onDemand() &&
+      !baking &&
+      !pose &&
+      (s.here === 123 || s.here === 191) &&
+      priorTide !== undefined &&
+      priorTide !== scene.userData.tide.x
     ) {
-      water = surface(s.boat || s.here === 202)
-      scene.add(water)
+      const { tide, reservoirPlane } = scene.userData
+      const start = elapsed,
+        end = tide.x
+      tide.x = reservoirPlane.position.y = priorTide
+      transitions.push((now) => {
+        const t = (now - start) / 2068
+        tide.x = reservoirPlane.position.y = T.MathUtils.lerp(priorTide, end, T.MathUtils.smoothstep(t, 0, 1))
+        return t < 1
+      })
     }
-    landmarks(kit, s)
-    features(kit, s)
+    if (s.here === 224 && s.flood > 0) {
+      const end = floodHeight(s.flood)
+      const impact = (level: number) => 5.147 - 2.56 * Math.sqrt(Math.max(0, 1 - level / 1.076))
+      const pool = (scene.userData.floodPlane = surface(kit, {
+        height: end,
+        width: 16,
+        length: 18,
+        flow: [-0.068, 0.017],
+        chop: 0.094,
+        rapids: [[impact(end), -0.211, 0.815, 0.914]],
+        color: 0x284445,
+      }))
+      if (same && !onDemand() && !reduceMotion.matches && !pose && priorWater !== end) {
+        const start = elapsed
+        const from = priorWater ?? -0.017
+        const duration = priorWater === undefined ? 1201 : 774
+        transitions.push((now) => {
+          const t = (now - start) / duration
+          const front = priorWater === undefined ? T.MathUtils.clamp((now - start - 86) / 489, 0, 1) : 1
+          const level = T.MathUtils.lerp(
+            from,
+            end,
+            T.MathUtils.smoothstep(t, priorWater === undefined ? 0.31 : 0, 1),
+          )
+          pool.position.y = level
+          pool.material.uniforms.turbulence.value[0].x = impact(level)
+          scene.userData.impactPoint?.(level, front)
+          return t < 1
+        })
+      }
+    }
+    if ([38, 13].includes(s.here)) underworld(kit, s)
+    mooring(kit, s)
+    const berth = scene.userData.berth as Berth | undefined
+    if (berth && s.boat && (!same || !previous.boat) && !pose) {
+      camera.position.set(
+        berth.x + 0.294 * Math.sin(berth.yaw),
+        berth.y + 1.702,
+        berth.z + 0.294 * Math.cos(berth.yaw),
+      )
+      camera.rotation.set(
+        berth.afloat ? (s.here === 182 ? -0.263 : s.here === 37 ? 0.01 : -0.146) : -0.43,
+        berth.yaw + (s.here === 182 ? 0.237 : 0),
+        0,
+        'YXZ',
+      )
+    } else if (same && previous.boat && !s.boat && !pose) {
+      const [x, z, pitch, yaw] = onRiver(s) ? arrival(s) : [0, 3.711, -0.226, 0]
+      camera.position.set(x, 1.59 + (scene.userData.ground?.(x, z) ?? 0), z)
+      camera.rotation.set(pitch, yaw, 0, 'YXZ')
+    }
     let loose = 0
-    for (const item of s.visible) {
-      if (model(kit, item, s, loose)) loose++
+    if (!s.epilogue)
+      for (const item of s.visible) {
+        if (model(kit, item, s, loose)) loose++
+      }
+    if (
+      !baking &&
+      !onDemand() &&
+      !reduceMotion.matches &&
+      !pose &&
+      same &&
+      s.here === 38 &&
+      priorRitual !== undefined
+    ) {
+      const leave = previous.ritual === 2 && !s.visible.some((o) => o.id === 211)
+      if (leave) wraiths(kit, 2, true)
+      const clock = scene.userData.ceremony
+      const target = leave ? 3 : s.ritual
+      if (clock && target !== priorRitual) {
+        const start = elapsed
+        const duration = leave ? 2190 : target === 1 ? 1320 : 972
+        const initial = leave ? 2 : priorRitual
+        clock.value = initial
+        transitions.push((now) => {
+          const t = Math.min(1, (now - start) / duration)
+          clock.value = initial + (target - initial) * t
+          return t < 1
+        })
+      }
     }
+    if (
+      !onDemand() &&
+      !reduceMotion.matches &&
+      same &&
+      scene.userData.liftMotion &&
+      previous.basketRaised !== s.basketRaised
+    ) {
+      if (!s.visible.some((o) => o.id === 108)) {
+        for (const cargo of previous.visible.filter((o) => o.parent === 108)) {
+          const count = hits.length
+          model(kit, cargo, s, loose)
+          hits.splice(count)
+        }
+      }
+      const move = scene.userData.liftMotion
+      let start = -1
+      move(0)
+      transitions.push((now) => {
+        if (start < 0) start = now
+        const t = T.MathUtils.clamp((now - start) / 1540, 0, 1)
+        move(t)
+        return t < 1
+      })
+    }
+    if (
+      !baking &&
+      !onDemand() &&
+      !reduceMotion.matches &&
+      same &&
+      !pose &&
+      scene.userData.tie &&
+      !previous.ropeTied
+    ) {
+      const tie = scene.userData.tie(),
+        start = elapsed
+      transitions.push((now) => tie(now - start))
+    }
+    if (scene.userData.escape) transitions.push(escape(kit, previous, camera.position))
+    if (!baking && !onDemand() && !reduceMotion.matches && !s.epilogue)
+      strike = grip(kit, s, same ? previous : undefined)
+    if (!baking && !s.epilogue && s.swordGlow) {
+      blade = new T.Group()
+      blade.name = 'Drawn sword'
+      blade.scale.setScalar(0.678)
+      blade.rotation.set(-0.874, 0.146, 0.032, 'YXZ')
+      elvish(kit, blade, s.swordGlow)
+      blade.traverse((o) => {
+        o.castShadow = false
+        o.receiveShadow = false
+      })
+      const gleam = new T.PointLight(0x4d99ff, s.swordGlow === 2 ? 2.841 : 0.793, 4.131)
+      gleam.userData.portable = true
+      gleam.position.set(0, 0.127, 0.082)
+      blade.add(gleam)
+    }
+    if (!baking && !outside && !s.epilogue) handheld = carry(kit, s)
+    const ornament =
+      !baking && s.here === 5 && s.baubleAt === 238 ? belowNest(kit) : hits.find((g) => g.userData.id === 133)
+    await loaded(progress)
+    if (s.here === 38 || s.here === 13 || s.visible.some((o) => o.id === 206)) settleBones(scene)
+    placeLoot(scene)
+    const delivery =
+      !baking && !onDemand() && !reduceMotion.matches && same && deliversBauble(previous, s)
+        ? ornament
+        : undefined
+    const dropped = priorFall?.grip && hits.find((g) => g.userData.id === 36 && g.parent === scene)
+    const moving = delivery || dropped
+    if (!baking) groundContacts(scene, moving)
+    const landingShadow = moving ? groundContacts(scene, moving, true) : undefined
+    if (priorFall) continueFall(scene, priorFall, dropped, landingShadow?.material)
+    if (!s.boat && !s.epilogue) clearance = headroom(scene)
+    if (grounds) {
+      const outdoorClearance = await grounds.view.prepare(scene, economy(), releaseLater)
+      if (outdoorClearance) {
+        const other = clearance
+        clearance = other ? (x, z) => outdoorClearance(x, z) && other(x, z) : outdoorClearance
+      }
+    }
+    const eye = camera.position
+    if (!s.epilogue && ((pose && reset) || (same && !pose)) && !can(eye.x, eye.z)) {
+      const [homeX, homeZ] = s.boat && berth ? [berth.x, berth.z] : arrival(s)
+      const [x, z] = footing(can, eye.x, eye.z, homeX, homeZ)
+      eye.set(x, 1.58, z)
+      if (same && !pose) eye.y += scene.userData.ground?.(x, z) ?? 0
+    }
+    if (s.boat && berth && pose) eye.y = berth.y + 1.702
+    if ((!same || pose) && !s.boat) eye.y += scene.userData.ground?.(eye.x, eye.z) ?? 0
+    if (delivery) transitions.push(visit(kit, s.here, delivery, eye, elapsed, landingShadow?.material))
+    if (s.here === 64 && same && !pose && !baking && !onDemand() && !reduceMotion.matches) {
+      const animation = moveMail(kit, previous, s, elapsed)
+      if (animation) transitions.push(animation)
+    }
+    budget = trim(baking ? 513 : software ? 267 : 363)
+    if (!baking) await detail(scene, economy())
     batch(scene, orbiting)
-    if (!software && same) {
-      const start = performance.now()
+    if (fading) scene.add(...fading)
+    if (baking) return scene
+    // The garden was already batched, including its own collision grid.
+    if (grounds) scene.add(grounds.view.layer)
+    if (!onDemand() && !reduceMotion.matches && same) {
+      const start = elapsed
+      if (s.mirrorBroken && !previous.mirrorBroken && scene.userData.shatter) {
+        const clock = scene.userData.shatter
+        clock.value = 0
+        transitions.push((now) => {
+          clock.value = Math.min(2, (now - start) * 0.001)
+          return clock.value < 2
+        })
+      }
+      if (s.rainbow !== previous.rainbow && scene.userData.spectrum) {
+        const front = scene.userData.spectrum
+        front.value = previous.rainbow ? 1 : 0
+        const pot =
+          s.here === 125 && s.rainbow && !previous.visible.some((o) => o.id === 154)
+            ? hits.find((o) => o.userData.id === 154)
+            : undefined
+        const appear = pot ? shimmer(scene, pot) : null
+        transitions.push((now) => {
+          const t = T.MathUtils.clamp((now - start) / 1460, 0, 1)
+          front.value = s.rainbow ? t : 1 - t
+          appear?.(t)
+          return t < 1
+        })
+      }
+      if (scene.userData.excavate) {
+        const dig = scene.userData.excavate()
+        transitions.push((now) => dig((now - start) * 0.001))
+      }
+      if (scene.userData.sluice) {
+        const run = scene.userData.sluice.run
+        if (run(start)) transitions.push(run)
+      }
       for (const g of hits) {
         const id = g.userData.id
         const before = previous.visible.find((o) => o.id === id)
         const after = s.visible.find((o) => o.id === id)
         if (!before || !after) continue
+        if (id === 243 && (before.open !== after.open || previous.windowAjar !== s.windowAjar)) {
+          for (const pane of g.children.filter((o) => o.userData.travel)) {
+            const initial = windowHeight(pane.userData.travel, before.open, previous.windowAjar)
+            const final = pane.position.y
+            transitions.push((now) => {
+              const t = T.MathUtils.clamp((now - start) / (after.open ? 794 : 517), 0, 1)
+              pane.position.y = T.MathUtils.lerp(initial, final, t * t * (3 - 2 * t))
+              return t < 1
+            })
+          }
+        }
         if (before.open !== after.open) {
+          if (g.userData.fold) {
+            const set = g.userData.fold
+            transitions.push((now) => {
+              const t = T.MathUtils.clamp((now - start) / 618, 0, 1)
+              const v = t * t * (3 - 2 * t)
+              set(after.open ? v : 1 - v)
+              return t < 1
+            })
+          }
           for (const o of g.children.filter((c) => c.userData.hinge)) {
             const a = o.userData.hinge as 'x' | 'y'
             const final = o.rotation[a],
@@ -672,9 +861,25 @@ export function world(host: HTMLElement, select: (id: number | string) => void) 
             transitions.push((now) => {
               const t = T.MathUtils.clamp((now - start) / 520, 0, 1)
               o.rotation[a] = T.MathUtils.lerp(initial, final, t * t * (3 - 2 * t))
+              o.userData.onSwing?.()
               return t < 1
             })
           }
+        }
+        if (
+          id === 157 &&
+          s.here === 160 &&
+          !previous.visible.some((o) => o.id === 29) &&
+          s.visible.some((o) => o.id === 29)
+        ) {
+          const { x, z } = g.position
+          transitions.push((now) => {
+            const t = T.MathUtils.clamp((now - start) / 558, 0, 1)
+            const f = t * t * (3 - 2 * t)
+            g.position.x = f * x
+            g.position.z = f * (z + 1) - 1
+            return t < 1
+          })
         }
         if (id === 55 && !previous.visible.some((o) => o.id === 240) && s.visible.some((o) => o.id === 240)) {
           transitions.push((now) => {
@@ -685,41 +890,106 @@ export function world(host: HTMLElement, select: (id: number | string) => void) 
         }
       }
     }
-    if (!outside)
-      indirect(
-        scene,
-        [27, 75, 187].includes(s.here)
-          ? 0
-          : /Temple|Altar|Hades|Land of the Dead|Egyptian|Treasure Room|Torch Room|Dome Room/.test(s.name)
-            ? 2
-            : 1,
-        () => (dirty = true),
-      )
-    if (!outside && s.inventory.some((o) => o.lit && [146, 12, 26].includes(o.id))) {
-      const held = group(camera, 0.32, -0.26, -0.58)
-      handheld = held
+    if (blade) {
+      camera.add(blade)
       scene.add(camera)
-      if (s.inventory.some((o) => o.id === 146 && o.lit)) brassLamp(held, true)
-      else
-        handLight(
-          held,
-          s.inventory.some((o) => o.id === 12 && o.lit),
-        )
     }
-    exits()
-    const points = new T.BufferGeometry().setFromPoints(
-      Array.from({ length: 190 }, () => new vec(random() * 16 - 8, random() * 6, random() * 16 - 8)),
+    if (strike) {
+      camera.add(strike.root)
+      scene.add(camera)
+      strike.root.traverse((o) => {
+        o.castShadow = false
+        o.receiveShadow = true
+      })
+    }
+    if (handheld) {
+      camera.add(handheld.root)
+      scene.add(camera)
+    }
+    if (blade || handheld || strike) {
+      scene.userData.firstPerson = true
+      for (const prop of [blade, handheld?.root, strike?.root]) {
+        if (!prop) continue
+        batch(prop, [])
+        prop.traverse((node) => {
+          if (node instanceof T.Mesh) {
+            node.layers.set(2)
+            node.castShadow = false
+          }
+        })
+      }
+      scene.traverse((node) => {
+        if (node instanceof T.Light) node.layers.enable(2)
+      })
+    }
+    gravel = debris(kit)
+    indirect(
+      scene,
+      lightField,
+      await lighting,
+      reflections,
+      await gloss,
+      processing.diffuseGain,
+      await skylight,
     )
-    particles = new T.Points(
-      points,
-      new T.PointsMaterial({ color: 0xffdc8f, transparent: true, opacity: 0.65, size: 0.023 }),
-    )
+    shadowLights(scene, station, await depths)
+    tintSun(scene, lightField)
+    // Keep the direct renderer's shaders small on software and economy
+    // devices. If a player enables HDR in this room, install the disk
+    // filter before the next reflection or world draw.
+    if (lightField.sun.castShadow) {
+      const install = () => {
+        sunlight(
+          scene,
+          lightField.sun,
+          () => processing.active && level === 0,
+          !software && !reduceMotion.matches ? scene.userData.wind : undefined,
+        )
+        scene.userData.installSunlight = undefined
+      }
+      if (processing.active && level === 0) install()
+      else scene.userData.installSunlight = install
+    }
+    cutoutCoverage(scene, !!renderer.getContextAttributes().antialias)
+    if (!s.epilogue) exits()
+    particles = dust(random, outside, lightField)
     scene.add(particles)
+    reflections.prepare(scene)
+    instanceVisibility(scene)
+    targets.prepare(hits, s)
+    camera.updateMatrixWorld()
+    // Switching on a lantern in a furnished room can change the program
+    // for every material, even though the player hasn't moved.
+    const relight =
+      !same ||
+      priorLight?.carrying !== lightField.carrying ||
+      !!priorLight?.placedLamp !== !!lightField.placedLamp
+    if (relight && warmup && !suspended) await warmup(scene, camera, processing.active)
+    dirty = true
+    return scene
   }
   // Examine objects using the same geometry as the room. Draw to a small
   // canvas only when it is opened or dragged, even on high-refresh displays.
   let studio: T.WebGLRenderer | undefined
-  function inspectItem(item: Item, parent: HTMLElement) {
+  let checkStudio: (() => void) | undefined
+  let inspectTicket = 0
+  let previousStudio: T.Scene | undefined
+  async function inspectItem(item: Item, parent: HTMLElement) {
+    const ticket = ++inspectTicket
+    if (previousStudio) {
+      previousStudio.traverse((object: any) => {
+        if (object.userData.localMap) object.material.map.dispose()
+        if (object.isMesh) {
+          if (
+            !object.geometry.userData.library &&
+            ![unitBox, cyl, orb, rock, sheet].includes(object.geometry)
+          )
+            object.geometry.dispose()
+          object.material.dispose()
+        }
+      })
+      previousStudio = undefined
+    }
     const studioScene = new T.Scene(),
       things: T.Object3D[] = []
     const makeGroup = (p: T.Object3D, x = 0, y = 0, z = 0, id = 0) => {
@@ -729,10 +999,13 @@ export function world(host: HTMLElement, select: (id: number | string) => void) 
       if (id) things.push(o)
       return o
     }
+    const cache = mats
+    mats = new Map()
     model(
       {
         box,
         mat,
+        place: scenery(),
         group: makeGroup,
         mesh,
         block: () => {},
@@ -749,121 +1022,267 @@ export function world(host: HTMLElement, select: (id: number | string) => void) 
       state,
       0,
     )
+    mats = cache
     if (!things.length || !things[0].children.length) return
-    const pivot = new T.Group()
-    studioScene.add(pivot)
-    pivot.add(things[0])
-    const bounds = new T.Box3().setFromObject(pivot),
-      d = bounds.getSize(new vec()).length()
-    if (!d) return
-    things[0].position.sub(bounds.getCenter(new vec()))
-    pivot.scale.setScalar(2.4 / d)
-    pivot.rotation.set(0.33, -0.38, 0)
-    const eye = new T.PerspectiveCamera(38, 2.6, 0.01, 15)
-    eye.position.z = 3.6
-    const key = new T.DirectionalLight(0xffe0a2, 3)
-    key.position.set(-2, 3, 3)
-    const rim = new T.DirectionalLight(0xb1dcff, 3)
-    rim.position.set(1, 1, -2)
-    studioScene.add(new T.HemisphereLight(0xfff3e3, 0x877558, 1.65), key, rim)
-    studio ??= new T.WebGLRenderer({ antialias: true, alpha: true })
+    previousStudio = studioScene
+    if (!studio) {
+      studio = new T.WebGLRenderer({ antialias: true, alpha: true })
+      if (import.meta.env.PROD) checkStudio = checkPrograms(studio)
+    }
     const screen = studio.domElement
     screen.className = 'inspect'
     screen.title = 'Drag to rotate'
-    studio.setSize(624, 240, false)
+    studio.setSize(1016, 452, false)
     parent.append(screen)
-    const draw = () => studio!.render(studioScene, eye)
-    screen.onpointerdown = (e) => screen.setPointerCapture(e.pointerId)
-    screen.onpointermove = (e) => {
-      if (screen.hasPointerCapture(e.pointerId)) {
-        pivot.rotation.y += e.movementX * 0.02
-        pivot.rotation.x += e.movementY * 0.02
-        draw()
+    await loaded()
+    if (ticket !== inspectTicket || !screen.isConnected) return
+    rotateItem(studio, studioScene, things[0], item.id)
+    checkStudio?.()
+  }
+  const screenPoint = new T.Vector3()
+  let markers = true
+  function fadeSigns() {
+    camera.updateMatrixWorld()
+    for (const { sprite, dir } of portals) {
+      screenPoint.copy(sprite.parent!.position).applyMatrix4(camera.matrixWorldInverse)
+      const z = -screenPoint.z
+      if (
+        !markers ||
+        z < 0.62 ||
+        (dir === 'east' && scene.userData.escape && scene.userData.flight < 5.052)
+      ) {
+        sprite.visible = false
+        continue
       }
+      // Keep distant paths readable while retaining perspective on approach.
+      const h = (0.555 * camera.projectionMatrix.elements[5] * innerHeight) / (2 * z)
+      const scale = T.MathUtils.clamp(T.MathUtils.clamp(h, 53, 94) / h, 0.34, 2.76)
+      sprite.scale.set(1.48 * scale, 0.555 * scale, 1)
+      const allowance = (camera.projectionMatrix.elements[0] * 0.42 * scale) / z
+      screenPoint.applyMatrix4(camera.projectionMatrix)
+      const edge = Math.min(
+        1 - Math.abs(screenPoint.x) - allowance,
+        1 - Math.abs(screenPoint.y) - allowance * 0.75 * camera.aspect,
+      )
+      const f = T.MathUtils.smoothstep(edge, -0.02, 0.064) * T.MathUtils.smoothstep(z, 0.62, 1.68)
+      sprite.material.opacity = 0.94 * f
+      sprite.visible = f > 0.008
     }
-    draw()
   }
   function pick(x: number, y: number) {
     if (state.dark) return 0
-    ray.setFromCamera(new T.Vector2(x, y), camera)
-    const hit = ray.intersectObjects(hits, true)[0]
-    if (!hit || hit.distance > 14) return 0
-    let o: T.Object3D | null = hit.object
-    while (o && !o.userData.id) o = o.parent
-    return o?.userData.id || 0
+    return targets.pick(camera, x, y)
   }
   function turn(x: number, y: number) {
-    if (x || y) dirty = true
+    if (x || y) {
+      dirty = true
+      handheld?.turn(x, y)
+    }
     camera.rotation.y -= x
     camera.rotation.x = T.MathUtils.clamp(camera.rotation.x - y, -1.4, 1.4)
   }
-  let last = 0
-  function frame(now: number) {
-    if (!state || !active || (software && !dirty && !keys.size)) return
+  function can(x: number, z: number): boolean {
+    const r = outdoor(state) ? 7.5 : 5.25
+    const berth = scene.userData.berth as Berth | undefined
+    function nearBoat(x: number, z: number) {
+      if (!berth || !scene.userData.raft) return false
+      const a = berth.yaw,
+        dx = x - berth.x,
+        dz = z - berth.z
+      const u = dx * Math.cos(a) - dz * Math.sin(a),
+        v = dz * Math.cos(a) + dx * Math.sin(a)
+      if (state.boat) return Math.abs(u) < 0.673 && Math.abs(v) < 1.351
+      return u * u + Math.max(0, Math.abs(v) - 1.023) ** 2 < 1.466 ** 2
+    }
+    return (
+      (state.boat ? nearBoat(x, z) : contour ? contour(x, z) : Math.abs(x) < r && Math.abs(z) < r) &&
+      (state.boat || !nearBoat(x, z)) &&
+      (state.here !== 5 || (Math.abs(x) < 1.29 && z > -0.74 && z < 4.55)) &&
+      (state.here !== 178 || Math.abs(x) < 6.5) &&
+      (state.boat || !blocks.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) &&
+      (!clearance || clearance(x, z))
+    )
+  }
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  let skipped = false
+  function resting() {
+    return !dirty && !keys.size && onDemand() && !transitions.length && !sounds.length
+  }
+  function frame(timestamp: number) {
+    if (!state || !active || suspended) return
+    // A still view must not starve a click on a heavily overloaded
+    // machine. Always finish active motion and its sound cues. Track the
+    // frame clock while idle so the next input never incurs the whole gap.
+    if (resting()) {
+      skipped = true
+      if (!software) last = timestamp
+      return
+    }
     dirty = false
-    const dt = Math.min((now - last) * 0.001, 0.06)
-    last = now
+    renderer.info.reset()
+    const since = last === undefined ? 0 : Math.max(0, timestamp - last)
+    last = timestamp
+    const dt = Math.min(0.06, since * 0.001)
+    elapsed += Math.min(133, since)
+    const now = elapsed
+    scene.userData.time = now * 0.001
+    scene.userData.waveTime = reduceMotion.matches ? 0 : now * 0.001
     const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))
     turn(axis('ArrowRight', 'ArrowLeft') * dt * 1.9, axis('ArrowDown', 'ArrowUp') * dt * 1.45)
     const motion = new vec(axis('KeyD', 'KeyA'), 0, axis('KeyS', 'KeyW'))
       .normalize()
       .applyAxisAngle(new vec(0, 1, 0), camera.rotation.y)
       .multiplyScalar(dt * (keys.has('ShiftLeft') ? 5.3 : 2.9))
-    const p = camera.position,
-      r = state.boat ? 1 : outdoor(state) ? 7.5 : 5.25
-    const can = (x: number, z: number) =>
-      (state.boat
-        ? Math.abs(x) < 0.73 && Math.abs(z - 3.7) < 1.6
-        : contour
-          ? contour(x, z)
-          : Math.abs(x) < r && Math.abs(z) < r) &&
-      (state.here !== 202 || Math.abs(z - 3.8) < 1.19) &&
-      (state.here !== 5 || (Math.abs(x) < 1.29 && z > -0.74 && z < 4.55)) &&
-      (state.here !== 178 || Math.abs(x) < 6.5) &&
-      !blocks.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1)
+    stance.stand()
+    const p = camera.position
+    const berth = scene.userData.berth as Berth | undefined
     let dist = 0
-    if (can(p.x + motion.x, p.z)) {
+    if (motion.x && can(p.x + motion.x, p.z)) {
       p.x += motion.x
       dist += motion.x ** 2
     }
-    if (can(p.x, p.z + motion.z)) {
+    if (motion.z && can(p.x, p.z + motion.z)) {
       p.z += motion.z
       dist += motion.z ** 2
     }
-    phase += Math.sqrt(dist) * 3.5
-    footfall(Math.sqrt(dist), keys.has('ShiftLeft'))
-    p.y = T.MathUtils.lerp(p.y, (keys.has('ControlLeft') ? 1 : 1.6) + Math.sin(phase) * bob, 0.18)
+    const running = keys.has('ShiftLeft')
+    const travel = state.boat ? 0 : Math.sqrt(dist)
+    const foot = gait.step(travel, running)
+    const groundY = scene.userData.ground?.(p.x, p.z) ?? 0
+    const still = reduceMotion.matches
+    const animate = !onDemand() && !still
+    const phase = animate ? gait.phase : 0
+    const lift = animate ? gait.lift(dt, travel, running, keys.has('ControlLeft')) : 0
+    const impacts = scene.userData.impacts as Impacts | undefined
+    const strike = impacts?.walk(
+      Math.min(0.133, since * 0.001),
+      Math.abs(groundY) < 0.12 ? foot : 0,
+      p.x,
+      p.z,
+      camera.rotation.y,
+      running,
+      still,
+    )
+    if (foot) {
+      footfall(foot, !!strike && wetBoot(lightField.room, lightField.wet, strike))
+      if (tracks) {
+        const { u, v } = strike ?? footStrike(foot, p.x, p.z, camera.rotation.y)
+        tracks.press(u, v, camera.rotation.y, foot, running)
+      }
+    }
+    scene.userData.waft?.(still ? 0 : now)
+    scene.userData.drops?.(still ? 0 : now)
+    scene.userData.clock?.(reduceMotion.matches ? 0 : now)
+    if (scene.userData.wind && !reduceMotion.matches && !software) scene.userData.wind.value = now * 0.001
+    if (scene.userData.rocking) scene.userData.rocking(scene.userData.waveTime)
+    const ground = state.boat && berth ? scene.userData.raft.position.y + 0.102 : groundY
+    if (!state.epilogue)
+      p.y = T.MathUtils.lerp(
+        p.y,
+        ground + (keys.has('ControlLeft') ? 1 : 1.6) + lift * bob,
+        onDemand() ? 1 : 1 - Math.exp(-12 * dt),
+      )
+    if (state.here === 11) stance.look()
+    scene.userData.traveller?.(camera, dt, animate)
     let next: number | string = 0
     if (!state.dark) {
       if (transitions.length) {
         transitions = transitions.filter((f) => f(now))
-        renderer.shadowMap.needsUpdate = true
+        lightField.sun.shadow.needsUpdate = true
+        lightField.beam.shadow.needsUpdate = true
+        if (lightField.placedLamp) lightField.placedLamp.shadow.needsUpdate = true
       }
-      if (handheld) {
-        handheld.position.x = (0.36 * camera.aspect) / 1.6
-        handheld.rotation.z = Math.sin(phase) * 0.046
-        handheld.position.y = -0.265 + 0.008 * Math.sin(phase * 0.5)
+      if (sounds.length)
+        sounds = sounds.filter((cue) => {
+          // Compare with the same millisecond precision as the motion.
+          if (now + 0.5 < cue.at) return true
+          cue.emit()
+          return false
+        })
+      updateFires(scene)
+      scene.userData.updateLamps?.()
+      scene.userData.haunt?.(reduceMotion.matches || software ? 0 : now, p)
+      // Idle breathing changes silhouettes in a fixed light. Refresh
+      // those maps at most fifteen times a second until the eye moves.
+      if (!software && orbiting.length && now - lastShadow >= 1000 / 15) {
+        lightField.sun.shadow.needsUpdate = true
+        lightField.beam.shadow.needsUpdate = true
+        if (lightField.placedLamp) lightField.placedLamp.shadow.needsUpdate = true
+        lastShadow = now
       }
-      lamp.position.copy(p)
-      lamp.position.y -= 0.12
-      if (water) water.position.y = 0.07 + 0.03 * Math.sin(now * 0.002)
-      particles.rotation.y = now * 0.000025
+      if (blade) {
+        const cut = blade.userData.cut || 0,
+          back = blade.userData.back || 0
+        // Carry the edge up through the reticle and let the wrist drop
+        // on the follow-through. Recover below the target so it reads
+        // as one strike, even as the opponent starts to go down.
+        const arc = Math.sin(Math.PI * cut)
+        blade.position.x =
+          -0.261 * camera.aspect + 0.462 * cut - 0.061 * back + 0.261 * (camera.aspect - 16 / 9) * arc
+        blade.position.y =
+          -0.36 +
+          Math.sin(phase * 0.5) * 0.012 * gait.weight +
+          0.061 * back -
+          0.092 * cut +
+          arc * (blade.userData.returning ? -0.243 : 0.269)
+        blade.position.z = -0.806 - 0.154 * cut + 0.074 * back
+        blade.rotation.set(
+          -0.874 - 0.21 * cut + 0.23 * back - (blade.userData.returning ? 0.318 * arc : 0),
+          0.146 - 0.643 * cut,
+          0.067 + 0.034 * (Math.cos(phase) - 1) * gait.weight - 0.959 * cut + 0.37 * back,
+          'YXZ',
+        )
+      }
+      handheld?.pose(camera.aspect, phase, dt, travel > 0, animate, blade?.userData.cut || 0)
+      placeLamp(lightField, camera)
+      particles.material.uniforms.clock.value = still ? 0 : now * 0.001
+      particles.material.uniforms.scale.value = T.MathUtils.clamp(renderer.domElement.height / 860, 0.76, 2.2)
+      particles.rotation.y = still ? 0 : now * 0.000018
       orbiting.forEach((g, i) => {
-        const t = now * 0.001 + i
-        g.rotation.y = 0.08 * Math.sin(t)
-        if (g.userData.float) g.position.y = g.userData.float + 0.12 * Math.sin(t * 1.27)
-        if (g.userData.breath) {
-          g.scale.y = 1 + 0.012 * Math.sin(t * 2.15)
-          g.children.forEach((c) => {
-            if (c.userData.arm) c.rotation.x = 0.079 * Math.sin(2 * t + c.userData.arm)
-          })
+        if (g.userData.swell) {
+          const t = scene.userData.waveTime
+          const motion = g.userData.swell(t)
+          g.position.y = g.userData.float + motion.height
+          g.rotation.set(motion.pitch, 0.19 * Math.sin(t * 0.684), motion.roll, 'YXZ')
+          return
         }
+        if (g.userData.perform) return g.userData.perform(still ? 0 : now, p)
+        const t = (still ? 0 : now) * 0.001 + i
+        g.rotation.y = (g.userData.restYaw || 0) + 0.08 * Math.sin(t)
+        if (g.userData.float) g.position.y = g.userData.float + 0.12 * Math.sin(t * 1.27)
       })
     }
     // Render updates the camera and object transforms before raycasting.
     // The very first frame matters on devices which render only on demand.
     bearing(state, camera.rotation.y)
-    processing.render(scene, camera)
+    if (portals.length) fadeSigns()
+    if (gravel) gravel(camera, renderer.domElement.height)
+    // Use the real frame clock for the sampling interval. The simulation
+    // caps its time step, so it can lag far behind a stalled display.
+    // After an idle interval only the simulation clock is current.
+    // Resume measuring after the next actual pair of draws.
+    if (auto && !document.hidden) meter.begin(timestamp, skipped ? 0 : since)
+    skipped = false
+    try {
+      if (processing.active && level === 0) scene.userData.installSunlight?.()
+      if (!state.dark) reflections.render(scene, camera, processing.active, now)
+      const high = !!(display.active && processing.active && scene.userData.field)
+      const depth = processing.render(scene, camera, reduceMotion.matches, high)
+      if (markers && portals.length) signs.draw(camera, depth, high)
+      if (!display.present(high)) {
+        // A rejected external image must never leave the encoded buffer
+        // on the screen. Reuse this frame's light without advancing time.
+        processing.present(false)
+        if (markers && portals.length) signs.draw(camera, depth)
+        display.present(false)
+      }
+    } finally {
+      if (auto) meter.end()
+    }
+    checkWorld?.()
+    trackSounds()
+    for (const material of releaseLater) material.dispose()
+    releaseLater.clear()
     if (!state.dark) {
       next = pick(0, 0)
       const near = portals.find((a) => Math.hypot(a.x - p.x, a.z - p.z) < 0.8)
@@ -874,18 +1293,121 @@ export function world(host: HTMLElement, select: (id: number | string) => void) 
       select(next)
     }
   }
+  // Three restores its own buffers and programs. Reacquire optional
+  // extensions, shadow maps, timer queries and our offscreen passes too.
+  // Keep the existing CPU scene, game state and animation time.
+  renderer.domElement.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault()
+    suspended = true
+    meter.reset(true)
+    processing.release()
+    reflections.release()
+    signs.release()
+    releaseBindings(scene)
+    for (const material of releaseLater) material.dispose()
+    releaseLater.clear()
+    stock.release()
+    releaseLibrary()
+    tracks?.texture.dispose()
+    releaseProbes()
+    releaseGeology()
+    releaseFlow()
+    for (const geometry of [unitBox, cyl, orb, rock, sheet]) geometry.dispose()
+    trim(0)
+    keys.clear()
+    last = undefined
+    dirty = true
+  })
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    processing.restore()
+    meter = makeMeter()
+    level = 0
+    if (warmup) warmup = preflight(renderer)
+    scene.traverse((node) => {
+      if (node instanceof T.DirectionalLight || node instanceof T.SpotLight || node instanceof T.PointLight)
+        node.shadow.needsUpdate = true
+    })
+    renderer.shadowMap.needsUpdate = true
+    if (state && !state.dark) reflections.prepare(scene)
+    resize()
+    last = undefined
+    keys.clear()
+    suspended = false
+    dirty = true
+  })
   renderer.setAnimationLoop(frame)
   return {
     processing,
+    display,
     fieldOfView: (value: number) => {
       camera.fov = value
       camera.updateProjectionMatrix()
       dirty = true
     },
     build,
+    encounter(prev: State | null, cmd: string, message: string) {
+      if (onDemand() || reduceMotion.matches) return
+      if (state.here === 224 && prev?.here === 224 && /^(?:push|press) /.test(cmd)) {
+        const control = state.visible.find((o) => o.name.includes('button') && cmd.endsWith(o.name))
+        const cap = control && hits.find((o) => o.userData.id === control.id)?.userData.button
+        if (cap) {
+          const end = cap.position.z
+          const from =
+            control.id === 63
+              ? prev.gateReady
+              : control.id === 225
+                ? prev.flood !== 0
+                : control.id === 212
+                  ? prev.roomLit
+                  : false
+          const start = elapsed
+          transitions.push((now) => {
+            const t = (now - start) / 314
+            cap.position.z =
+              T.MathUtils.lerp(from ? 0.061 : 0.101, 0.043, T.MathUtils.smoothstep(t, 0, 0.327)) +
+              (end - 0.043) * T.MathUtils.smoothstep(t, 0.384, 1)
+            return t < 1
+          })
+        }
+      }
+      const tool = cmd.match(/^(?:attack|kill|hit|strike) .+ with (.+)$/)?.[1]
+      const animate = tool && strike?.swing(tool, camera.aspect)
+      encounter(scene, prev, state, cmd, message, blade, transitions, animate || undefined)
+    },
+    cycle() {
+      const run = scene.userData.pressure
+      if (!run || onDemand() || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      let start = -1
+      transitions.push((now) => {
+        if (start < 0) start = now
+        const t = T.MathUtils.clamp((now - start) / 2190, 0, 1)
+        run(t)
+        return t < 1
+      })
+    },
     pick,
-    // Static point in the player's local frame at the moment of interaction.
-    soundPosition(id: number): [number, number, number] | undefined {
+    // Cues and their motion share the simulation clock.
+    scheduleSound(delay: number, emit: () => void, motionOnly: boolean) {
+      if (onDemand() || reduceMotion.matches || !transitions.length) {
+        if (!motionOnly) emit()
+        return
+      }
+      sounds.push({ at: elapsed + delay, emit })
+    },
+    soundField() {
+      return {
+        fires: (scene.userData.braziers ?? []).map((fire: T.PointLight) =>
+          fire.getWorldPosition(new vec()).toArray(),
+        ),
+        landmark: scene.userData.landmark,
+      }
+    },
+    // Called during playback after the camera and object matrices refresh.
+    soundPosition(id: number | [number, number, number]): [number, number, number] | undefined {
+      if (typeof id !== 'number') {
+        const p = camera.worldToLocal(new vec(...id))
+        return [p.x, p.y, p.z]
+      }
       const target = hits.find((g) => g.userData.id === id)
       if (!target) return undefined
       const point = camera.worldToLocal(target.getWorldPosition(new vec()))
@@ -895,14 +1417,50 @@ export function world(host: HTMLElement, select: (id: number | string) => void) 
     turn,
     keys,
     quality,
+    canAdapt: !software,
+    get suspended() {
+      return suspended
+    },
+    showBounce(enabled: boolean) {
+      if (!!processing.diffuseGain.value === enabled) return
+      processing.diffuseGain.value = Number(enabled)
+      reflections.invalidate()
+      dirty = true
+    },
+    showMarkers(visible: boolean) {
+      markers = visible
+      dirty = true
+    },
     canvas: renderer.domElement,
-    pose: () => [camera.position.x, camera.position.z, camera.rotation.x, camera.rotation.y],
+    canStand: can,
+    stats: () => ({
+      level,
+      mappedLights: scene.userData.mappedLights ?? 0,
+      ...budget,
+      ...renderer.info.render,
+      ...renderer.info.memory,
+      programs: renderer.info.programs?.length,
+    }),
+    pose: () => stance.pose(),
     setBob: (n: number) => (bob = n),
-    activate: (v: boolean) => {
+    invalidate: () => {
+      dirty = true
+    },
+    activate: (v: boolean, redraw = false) => {
+      if (!active || !v) {
+        last = undefined
+        if (auto) meter.reset()
+      }
       active = v
+      if (keys.has('ControlLeft') || redraw) dirty = true
       keys.clear()
       if (v) {
-        dirty = true
+        // The composited canvas remains visible behind the pause menu.
+        // A stationary view only needs its current prompt restored.
+        if (resting()) {
+          select(focus)
+          return
+        }
         focus = -1
         frame(performance.now())
       }

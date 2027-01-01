@@ -1,251 +1,392 @@
+import { wraiths } from './wraiths'
+import { blinkAt, eye, glance } from './iris'
+import { stagger } from './encounter'
+import { tusks } from './ivory'
+import { bearded, eyebrows, fleece, crest } from './pelt'
+import { stiletto as dagger } from './armory'
 import * as T from 'three'
+import { type Kit, bend, hoop, localLight, turn } from './craft'
+import { sculpt } from './library'
+import { outfit, tailor, weapon } from './wardrobe'
+import { cowl, mantle, sleeve } from './habits'
 import type { State } from './world'
 
-// Model carried equipment as part of its owner, retaining the object IDs for
-// raycasts. If the story moves a weapon to the floor the loose model takes over.
-export function actor(k: any, id: number, s: State) {
-  const { scene, mat, mesh, group, box, block, cyl, orb, orbiting, random } = k
-  const has = (i: number) => s.visible.some((o) => o.id === i && o.parent === id)
-  const root = group(scene, id === 164 ? -0.58 : 0, 0, id === 211 ? -2.55 : -1.6, id)
-  const pi = Math.PI
-  const oval = (
-    p: T.Object3D,
-    m: T.Material,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-  ) => mesh(p, orb, m, x, y, z, w, h, d)
-  const iron = mat(0x364249, 'rust_coarse_01'),
-    black = mat(0x100f12),
-    ring = mat(0x916326),
-    leather = mat(0x67361f),
-    bone = mat(0xdcc287)
-  const cone = (
-    g: T.Object3D,
-    m: T.Material,
-    x: number,
-    y: number,
-    z: number,
-    r: number,
-    h: number,
-    top = 0,
-  ) => {
-    const obj = new T.Mesh(new T.CylinderGeometry(top, r, h, 12), m)
-    obj.position.set(x, y, z)
-    g.add(obj)
-    return obj
+const pi = Math.PI
+
+function complexion(k: Kit, tone: number) {
+  const skin = k.mat(tone).clone()
+  skin.vertexColors = true
+  skin.roughness = 0.57
+  skin.userData.skin = true
+  return skin
+}
+
+function brute(k: Kit, body: T.Group, giant: boolean, armed: boolean, sleeping: boolean) {
+  const { mat, mesh, group, orb, random } = k
+  const tone = giant ? 0x995f40 : 0x646b46
+  const skin = complexion(k, tone)
+  const leather = mat(giant ? 0xc47551 : 0xd19573, 'brown_leather', 0.92)
+  const plates = mat(0xacc2cf, 'rust_coarse_01', 0.69).clone()
+  plates.metalness = 0.57
+  plates.roughness = 0.435
+  const spikes = mat(0x95825c, 'leather_white')
+  const brass = mat(0xbf8739)
+  const teeth = mat(0xfff1c8, 'leather_white')
+  const gum = mat(0x301714)
+  const core = sculpt(body, 'torso', skin)
+  core.scale.x = giant ? 0.972 : 1
+  const head = group(body, 0, 1.844, 0.15)
+  head.userData.look = sleeping ? 0.391 : giant ? 0.215 : 0.117
+  head.rotation.x = head.userData.look
+  head.scale.setScalar(giant ? 1.047 : 0.974)
+  sculpt(head, giant ? 'cyclops' : 'troll', skin)
+  head.userData.tone = tone
+  if (giant) eye(k, head, 0, 0.072, 0.171, 0.059, 0xc35b1e, sleeping)
+  else for (const d of [-1, 1]) eye(k, head, d * 0.074, 0.033, 0.173, 0.027, 0xd78a18, sleeping)
+  const mouth = []
+  for (let i = -6; i <= 6; i++) {
+    const u = i / 6
+    mouth.push([u * 0.113, -0.093 - 0.019 * u * u + 0.004 * Math.sin(6 * u), 0.205 - 0.038 * u * u])
   }
-  function limb(p: T.Object3D, m: T.Material, a: number[], b: number[], w: number, d = w) {
-    const start = new T.Vector3(...a),
-      end = new T.Vector3(...b)
-    const mid = start.clone().lerp(end, 0.5)
-    const part = oval(p, m, mid.x, mid.y, mid.z, w, 1.22 * start.distanceTo(end), d)
-    part.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), end.sub(start).normalize())
-    return part
+  bend(head, gum, mouth, 0.008, 32, 7)
+  for (let j = -5; j <= 5; j++) {
+    if (j === 2 || (!giant && j === -4)) continue
+    const x = 0.0148 * j
+    const tooth = turn(
+      head,
+      teeth,
+      x,
+      -0.091 - 0.011 * (j / 5) ** 2,
+      0.208 - 0.013 * (j / 5) ** 2,
+      [
+        [0.003, -0.009 - random() * 0.004],
+        [0.006, -0.007],
+        [0.007, 0.004],
+        [0, 0.006],
+      ],
+      7,
+    )
+    tooth.rotation.x = 0.18 * random()
   }
-  if (id === 211) {
-    const silk = new T.MeshStandardMaterial({
-      color: 0xbce7e4,
-      transparent: true,
-      opacity: 0.29,
-      emissive: 0x305152,
-      depthWrite: false,
-      side: T.DoubleSide,
-    })
-    for (let i = -2; i <= 2; i++) {
-      const g = group(root, 0.95 * i, 0.25 + random() * 0.38, -Math.abs(i) * 0.57)
-      const body = cone(g, silk, 0, 0.76, 0, 0.36, 1.54, 0.21)
-      const a = body.geometry.getAttribute('position')
-      for (let n = 0; n < a.count; n++) {
-        if (a.getY(n) < 0)
-          a.setXYZ(n, a.getX(n) + 0.24 * Math.sin(n), a.getY(n) - random() * 0.35, a.getZ(n) - 0.43)
-      }
-      oval(g, silk, 0, 1.62, 0, 0.48, 0.62, 0.43)
-      oval(g, black, 0, 1.62, 0.154, 0.314, 0.391, 0.145)
-      for (let sign of [-1, 1]) {
-        oval(g, mat(0xe1fff9, '', 1, true), sign * 0.068, 1.68, 0.23, 0.043, 0.023, 0.025)
-        limb(g, silk, [sign * 0.17, 1.39, 0], [sign * 0.35, 1.02, 0.32], 0.18)
-        limb(g, silk, [sign * 0.35, 1.02, 0.32], [sign * 0.41, 1.5, 0.57], 0.143)
-      }
-      g.userData.float = g.position.y
-      orbiting.push(g)
+  for (const d of [-1, 1]) {
+    mesh(head, orb, gum, 0.031 * d, -0.043, 0.228, 0.023, 0.012, 0.018)
+    if (!giant) {
+      hoop(head, brass, d * 0.203, -0.054, 0, 0.028, 0.004, 14).rotation.y = d * 0.119
     }
-    return
   }
-  block(root.position.x, root.position.z, 1.04, 0.85)
+  if (giant) {
+    bearded(k, head)
+    fleece(k, body)
+  } else {
+    tusks(k, head)
+    crest(k, head)
+  }
+  // Leather baldric shaped to the rib cage. Three close cords form a raised
+  // edge either side of the pebbled hide, with individually inset rivets.
+  for (const d of giant ? [1] : [-1, 1]) {
+    const path = [
+      [-0.327 * d, 1.588, 0.048],
+      [-0.281 * d, 1.553, 0.206],
+      [-0.183 * d, 1.441, 0.266],
+      [0.004, 1.307, 0.266],
+      [0.182 * d, 1.132, 0.248],
+      [0.267 * d, 1.016, 0.197],
+    ]
+    for (let i = -2; i <= 2; i++) {
+      const strip = path.map(([x, y, z]) => [x + i * 0.019 * d, y + i * 0.018, z])
+      bend(body, Math.abs(i) === 2 ? plates : leather, strip, Math.abs(i) === 2 ? 0.011 : 0.022, 22)
+    }
+    for (const [x, y, z] of path.slice(1, -1)) mesh(body, orb, brass, x, y, z + 0.023, 0.033, 0.033, 0.022)
+  }
+  for (const d of [-1, 1]) {
+    const arm = group(body, 0.415 * d, 1.488, 0.004)
+    arm.userData.arm = d
+    arm.rotation.x = arm.userData.relaxed = sleeping
+      ? 0.496
+      : d === 1 && armed
+        ? -0.133
+        : d === 1
+          ? 0.582
+          : 0.794
+    arm.rotation.y = d === 1 && armed ? 0.039 : -d * 0.113
+    const limb = group(arm)
+    limb.scale.x = d
+    sculpt(limb, 'arm', skin)
+    const palm = group(limb, 0.068, -0.437, 0.477)
+    palm.rotation.y = -0.09
+    sculpt(palm, 'fist', skin)
+    // Laminated vambrace and forged bands follow the axis of the forearm.
+    const bracer = group(limb, 0.11, -0.398, 0.308)
+    bracer.rotation.x = 1.811
+    bracer.rotation.z = 0.213
+    turn(
+      bracer,
+      leather,
+      0,
+      0,
+      0,
+      [
+        [0.059, -0.138],
+        [0.144, -0.136],
+        [0.142, -0.077],
+        [0.109, 0.089],
+        [0.097, 0.124],
+        [0.073, 0.131],
+      ],
+      16,
+    )
+    for (const [r, h] of [
+      [0.148, -0.112],
+      [0.138, -0.027],
+      [0.117, 0.091],
+    ]) {
+      turn(
+        bracer,
+        giant ? spikes : plates,
+        0,
+        h,
+        0,
+        [
+          [r - 0.012, -0.015],
+          [r, -0.014],
+          [r, 0.015],
+          [r - 0.018, 0.016],
+        ],
+        12,
+      )
+      mesh(bracer, orb, brass, r * 0.71, h, r * 0.73, 0.024, 0.024, 0.024)
+    }
+    if (!giant) {
+      const shell = group(limb, 0, 0.021, -0.01)
+      shell.rotation.z = -0.357
+      for (let j = 0; j < 3; j++) {
+        const r = 0.193 - 0.011 * j
+        const y = 0.108 - j * 0.073
+        turn(
+          shell,
+          plates,
+          0,
+          y,
+          0,
+          [
+            [r - 0.023, -0.073],
+            [r, -0.071],
+            [r - 0.007, -0.016],
+            [0.108, 0.069],
+            [0.016, 0.085],
+            [0, 0.086],
+          ],
+          13,
+        )
+        hoop(shell, leather, 0, y - 0.061, 0, r - 0.002, 0.009, 13).rotation.x = pi * 0.5
+        for (let i = 0; i < 7; i++) {
+          const a = i * 0.464
+          mesh(shell, orb, brass, Math.sin(a) * r, y - 0.032, Math.cos(a) * r, 0.019, 0.019, 0.019)
+        }
+      }
+      for (let i = -2; i <= 2; i++) {
+        const a = i * 0.758
+        const x = Math.cos(a) * 0.147,
+          z = Math.sin(a) * 0.145
+        turn(
+          shell,
+          spikes,
+          x,
+          0.108,
+          z,
+          [
+            [0.031, 0],
+            [0.021, 0.073],
+            [0, 0.116 + 0.052 * random()],
+          ],
+          9,
+        ).rotation.set(0.47 * Math.sin(a), 0, -0.647 * Math.cos(a))
+      }
+    }
+    if (d === 1 && armed) weapon(k, palm).name = 'Axe grip'
+  }
+}
+
+function rogue(k: Kit, body: T.Group, has: (id: number) => boolean, down: boolean) {
+  const { mat, group } = k
+  const cloak = mat(0x677e8a, 'poly_wool_herringbone', 1.42).clone()
+  cloak.side = T.DoubleSide
+  const hide = mat(0xd69768, 'brown_leather', 1.1)
+  const leather = mat(0x91725b, 'brown_leather', 1.32)
+  mantle(k, body, cloak)
+  const head = group(body, 0, 1.721, 0.093)
+  head.userData.look = 0.093
+  head.userData.tone = 0x512f22
+  head.scale.set(1.238, 1.228, 1.245)
+  sculpt(head, 'rogue', complexion(k, head.userData.tone))
+  cowl(k, head, cloak)
+  eyebrows(k, head)
+  for (const d of [-1, 1]) eye(k, head, d * 0.033, 0.0106, 0.0796, 0.01325, 0x63776a, down, true)
+  for (const d of [-1, 1]) {
+    const arm = group(body, 0.305 * d, 1.408, -0.039)
+    arm.userData.arm = d
+    arm.userData.relaxed = arm.rotation.x = down ? 0.491 : d < 0 ? 0.269 : -0.352
+    arm.rotation.y = d < 0 ? -0.054 : -0.091
+    const glove = sleeve(k, arm, d, cloak, leather)
+    const gloveMaterial = complexion(k, 0x452918)
+    sculpt(glove, 'fist', gloveMaterial).scale.set(0.638 * d, 0.629, 0.62)
+    if (d === 1 && has(246)) {
+      const stiletto = group(glove, 0, 0, 0, 246)
+      stiletto.rotation.z = -0.712
+      stiletto.rotation.y = -0.131
+      dagger(k, stiletto)
+    }
+
+    if (d === -1 && has(94)) {
+      const bag = group(glove, 0, -0.417, 0.033, 94)
+      tailor(
+        bag,
+        hide,
+        [
+          [-0.27, 0.072, 0.082],
+          [-0.226, 0.211, 0.19],
+          [-0.067, 0.233, 0.239],
+          [0.114, 0.207, 0.179],
+          [0.247, 0.09, 0.089],
+          [0.279, 0.055, 0.064],
+          [0.357, 0.132, 0.096],
+        ],
+        0.018,
+        43,
+        0.03,
+      )
+      for (let j = 0; j < 5; j++)
+        hoop(bag, leather, 0, 0.241 + j * 0.009, 0, 0.103 - j * 0.008, 0.01).rotation.x = 1.57
+      bend(
+        bag,
+        hide,
+        [
+          [-0.04, 0.282, 0],
+          [-0.083, 0.416, 0],
+          [-0.031, 0.43, 0.024],
+          [0.074, 0.421, 0],
+          [0.067, 0.276, 0],
+        ],
+        0.019,
+      )
+    }
+  }
+}
+
+// Model carried equipment as part of the current owner. The story can also
+// put each item on the floor, so raycasts retain the original object IDs.
+export function actor(k: Kit, id: number, s: State, escaping = false) {
+  const { scene, group, block, orbiting } = k
+  const has = (i: number) => s.visible.some((o) => o.id === i && o.parent === id)
   const thief = id === 164,
     giant = id === 199
-  root.scale.setScalar(thief ? 0.99 : giant ? 1.57 : 1.24)
-  const body = group(root)
-  orbiting.push(body)
-  body.userData.breath = true
-  const skin = mat(thief ? 0xbd8762 : giant ? 0xa26c44 : 0x72703f)
-  const shadow = mat(thief ? 0x633e29 : giant ? 0x69412c : 0x49482b)
-  const coat = mat(thief ? 0x1c3231 : giant ? 0x773522 : 0x4b362c)
-  const cloth = mat(thief ? 0x243e3e : 0x482b23)
-  const shoulder = thief ? 0.29 : 0.46
-  const face = group(body, 0, thief ? 1.68 : 1.85, thief ? 0.085 : 0.19)
-  face.scale.setScalar(thief ? 0.73 : 1)
-  for (let sign of [-1, 1]) {
-    const foot = [sign * (thief ? 0.19 : 0.33), 0.11, sign * 0.15]
-    const knee = [sign * (thief ? 0.16 : 0.29), 0.46, 0.09 + sign * 0.13]
-    limb(root, thief ? cloth : shadow, knee, [sign * 0.19, 0.94, -0.02], thief ? 0.24 : 0.33)
-    limb(root, leather, foot, knee, thief ? 0.18 : 0.248)
-    oval(root, black, foot[0], 0.103, foot[2] + 0.071, thief ? 0.213 : 0.32, 0.201, 0.467)
-    oval(root, iron, knee[0], knee[1], knee[2] + 0.084, 0.219, 0.234, 0.141)
-    for (let j = 0; j < 2; j++)
-      mesh(
-        root,
-        cyl,
-        leather,
-        foot[0],
-        0.19 + 0.132 * j,
-        foot[2],
-        thief ? 0.209 : 0.26,
-        0.049,
-        thief ? 0.23 : 0.287,
-      )
-  }
-  const torso = cone(body, coat, 0, 1.13, 0, thief ? 0.245 : 0.35, thief ? 0.61 : 0.72, thief ? 0.31 : 0.45)
-  torso.scale.z = 0.71
-  oval(body, coat, 0, 1.36, 0, thief ? 0.64 : 0.98, thief ? 0.397 : 0.54, thief ? 0.38 : 0.62)
-  const skirt = cone(body, cloth, 0, 0.775, 0, thief ? 0.293 : 0.418, 0.31, thief ? 0.235 : 0.33)
-  skirt.scale.z = 0.8
-  for (const h of [0.91, 0.985]) {
-    const belt = mesh(body, cyl, leather, 0, h, 0, thief ? 0.574 : 0.76, 0.085, thief ? 0.429 : 0.565)
-    belt.rotation.z = 0.059
-  }
-  box(body, ring, 0.015, 0.948, thief ? 0.216 : 0.289, 0.172, 0.133, 0.043)
-  box(body, black, 0.015, 0.948, thief ? 0.24 : 0.314, 0.103, 0.073, 0.016)
-  for (let i = 0; i < 8; i++) {
-    const x = (i - 3.5) * 0.103
-    if (thief && Math.abs(x) > 0.25) continue
-    oval(
-      body,
-      ring,
-      x,
-      0.979 + x * 0.06,
-      (thief ? 0.225 : 0.29) * Math.sqrt(Math.max(0.04, 1 - (x / (thief ? 0.3 : 0.399)) ** 2)),
-      0.038,
-      0.038,
-      0.039,
-    )
-  }
-  const strap = box(body, leather, 0, 1.268, thief ? 0.217 : 0.305, 0.115, thief ? 0.716 : 0.867, 0.041)
-  strap.rotation.z = -0.79
-  for (let sign of [-1, 1]) {
-    const arm = group(body, sign * shoulder, thief ? 1.43 : 1.52, 0)
-    const elbow = [sign * (thief ? 0.086 : 0.17), -0.392, sign > 0 ? 0.03 : 0.13]
-    const wrist = [sign * (thief ? 0.036 : 0.18), sign > 0 ? -0.601 : -0.686, sign > 0 ? 0.467 : 0.262]
-    const span = thief ? 0.188 : 0.298
-    limb(arm, thief ? coat : skin, [0, 0, 0], elbow, span)
-    limb(arm, thief ? black : skin, elbow, wrist, span * 0.85)
-    oval(arm, thief ? cloth : iron, 0, 0.015, 0, span * 1.47, span * 0.99, span * 1.39)
-    if (!thief) {
-      for (let j = -1; j <= 1; j++) {
-        const stud = cone(arm, bone, j * 0.115, 0.192, 0, 0.052, 0.19)
-        stud.rotation.z = -j * 0.43
-      }
-    }
-    const hand = group(arm, ...wrist)
-    arm.userData.arm = sign
-    oval(hand, thief ? black : skin, 0, 0, 0, span * 0.87, span * 0.86, span * 0.97)
-    for (let j = -1; j <= 1; j++) oval(hand, thief ? black : shadow, 0, j * 0.054, 0.083, 0.146, 0.067, 0.116)
-    oval(hand, thief ? leather : skin, -sign * 0.082, 0.043, 0.06, 0.082, 0.147, 0.105).rotation.z =
-      sign * 0.55
-    if (sign === 1 && has(36)) {
-      const axe = group(hand, 0.01, 0, 0.096, 36)
-      axe.rotation.z = -0.21
-      mesh(axe, cyl, leather, 0, 0.237, 0, 0.075, 1.47, 0.075)
-      for (let i = -4; i <= 4; i++) mesh(axe, cyl, black, 0, i * 0.044, 0, 0.084, 0.022, 0.084)
-      box(axe, iron, 0, 0.85, 0, 0.26, 0.215, 0.17)
-      const blade = new T.Shape()
-      blade.moveTo(0.02, 0.903)
-      blade.quadraticCurveTo(0.31, 0.934, 0.424, 1.133)
-      blade.quadraticCurveTo(0.578, 0.829, 0.384, 0.552)
-      blade.quadraticCurveTo(0.239, 0.756, 0.02, 0.771)
-      blade.closePath()
-      const edge = new T.Mesh(
-        new T.ExtrudeGeometry(blade, {
-          depth: 0.047,
-          bevelSize: 0.018,
-          bevelThickness: 0.02,
-          bevelSegments: 2,
-        }),
-        mat(0x9a9b91),
-      )
-      edge.position.z = -0.026
-      axe.add(edge)
-      for (let i = 0; i < 4; i++)
-        oval(axe, mat(0x6e190c), 0.411 - i * 0.034, 0.727 + random() * 0.09, 0.046, 0.054, 0.079, 0.015)
-    }
-    if (sign === 1 && has(246)) {
-      const knife = group(hand, 0, 0, 0.116, 246)
-      knife.rotation.z = -1
-      mesh(knife, cyl, leather, 0, 0, 0, 0.035, 0.33, 0.035)
-      box(knife, ring, 0, 0.113, 0, 0.192, 0.028, 0.032)
-      cone(knife, mat(0xbaada1), 0, 0.279, 0, 0.032, 0.308)
-    }
-    if (sign === -1 && has(94)) {
-      const bag = group(hand, 0, -0.341, 0.025, 94)
-      oval(bag, leather, 0, 0, 0, 0.493, 0.615, 0.439)
-      cone(bag, leather, 0, 0.325, 0, 0.095, 0.165, 0.193)
-      mesh(bag, cyl, ring, 0, 0.258, 0, 0.234, 0.045, 0.215)
-    }
-  }
-  oval(face, skin, 0, 0, 0, 0.582, 0.658, 0.539)
-  oval(face, skin, 0, -0.162, 0.147, 0.502, 0.349, 0.314)
-  oval(face, shadow, 0, -0.144, 0.291, 0.349, 0.073, 0.054)
-  if (thief) {
-    oval(face, coat, 0, 0.086, -0.066, 0.747, 0.78, 0.671)
-    for (const d of [-1, 1])
-      oval(face, coat, d * 0.291, -0.024, 0.059, 0.182, 0.617, 0.484).rotation.z = d * 0.29
-    oval(face, cloth, 0, -0.21, 0.189, 0.589, 0.346, 0.278)
-    oval(face, black, 0, -0.348, 0.083, 0.735, 0.156, 0.532)
-    cone(body, cloth, 0, 1.096, -0.127, 0.445, 0.929, 0.253).scale.z = 0.676
+  const subject = s.visible.find((o) => o.id === id)
+  const asleep = giant ? s.sleeping : !!subject?.fallen
+  const scale = thief ? 1.013 : giant ? 1.659 : 1.19
+  if (id === 211) return wraiths(k, s.ritual)
+  const root = group(scene, thief ? -0.58 : 0, 0, asleep ? -2.16 : -1.6, escaping ? 0 : id)
+  root.scale.setScalar(scale)
+  if (asleep) {
+    const origin = new T.Vector3(thief ? -0.58 : 0, 0, -1.6)
+    root.rotation.set(-1.566, giant ? 1.922 : 1.331, 0, 'YXZ')
+    root.rotateY(-0.076)
+    root.position.set(scale, scale * (thief ? 0.225 : 0.244), giant ? -1.716 : -1.632)
+    root.userData.fall = stagger(root, origin, 0)
+    block(0, root.position.z, 2.21 * scale, 1.14 * scale)
   } else {
-    for (let d of [-1, 1]) {
-      const ear = cone(face, skin, d * 0.334, 0.016, -0.017, 0.099, 0.316)
-      ear.rotation.z = -d * 1.03
-      const tusk = cone(face, bone, d * 0.137, -0.112, 0.309, 0.039, 0.164)
-      tusk.rotation.z = d * 0.15
-      for (let j = 0; j < 4; j++)
-        oval(
-          face,
-          shadow,
-          d * (0.113 + j * 0.038),
-          -0.247 + j * 0.009,
-          0.229 - j * 0.019,
-          0.075,
-          0.133,
-          0.083,
-        )
+    // When he isn't guarding his hoard, the robber waits in the shadows.
+    if (thief && !subject?.fighting) {
+      root.position.set(-2.638, 0, -2.024)
+      root.rotation.y = 0.713
     }
-    oval(face, skin, 0, -0.047, 0.289, 0.209, 0.217, 0.159)
-    for (let d of [-1, 1]) oval(face, shadow, 0.06 * d, -0.083, 0.355, 0.049, 0.033, 0.015)
+    if (!escaping) block(root.position.x, root.position.z, giant ? 1.58 : 1.072, 1.04)
   }
-  for (const d of giant ? [0] : [-1, 1]) {
-    const x = d * 0.107,
-      sc = giant ? 1.71 : 1
-    oval(face, shadow, x, 0.067, 0.259, 0.153 * sc, 0.122 * sc, 0.07)
-    oval(face, mat(thief ? 0xfbd9aa : 0xffb655, '', 1, true), x, 0.066, 0.285, 0.108 * sc, 0.063 * sc, 0.053)
-    oval(face, black, x, 0.066, 0.31, 0.046 * sc, 0.067 * sc, 0.029)
-    oval(face, mat(0xffeaba, '', 1, true), x - 0.008, 0.078, 0.323, 0.013, 0.013, 0.006)
-    oval(face, shadow, x, 0.133 * sc, 0.267, 0.223 * sc, 0.062, 0.096).rotation.z = 0.286 * d
+  if (thief) root.scale.x *= 0.863
+  const body = group(root)
+  if (!escaping) orbiting.push(body)
+  body.userData.restYaw = asleep ? 0 : thief ? 0.095 : giant ? -0.079 : 0.081
+  outfit(k, root, thief, giant, asleep, escaping)
+  if (thief) rogue(k, body, has, asleep)
+  else brute(k, body, giant, has(36), asleep)
+  const head = body.children.find((c) => c.userData.look)!
+  const arms = body.children.filter((c) => c.userData.arm)
+  if (escaping) {
+    root.userData.transient = true
+    body.userData.movable = true
+    return { root, body, head, arms }
   }
-  if (!thief)
-    for (let i = -3; i <= 3; i++)
-      oval(face, shadow, 0.039 * i, 0.298, -0.045, 0.07, 0.135 + random() * 0.117, 0.087).rotation.x = -0.71
-  // A rough contact shadow under the character anchors both feet.
-  const stain = new T.Mesh(
-    new T.CircleGeometry(1, 24),
-    new T.MeshBasicMaterial({ color: 0x070404, transparent: true, opacity: 0.43, depthWrite: false }),
+  if (asleep) {
+    head.position.z -= 0.072
+    for (const arm of arms) {
+      const inward = arm.userData.arm < 0
+      arm.rotation.order = 'ZXY'
+      arm.position.z += inward ? 0.03 : 0.109
+      arm.userData.relaxed = arm.rotation.x = inward ? 0.072 : 1.206
+      arm.rotation.y = inward ? 1.186 : 0.083
+      arm.rotation.z = inward ? 0.146 : 0.467
+    }
+  }
+  const rest = root.rotation.y
+  const target = new T.Vector3()
+  const baseYaw = body.userData.restYaw
+  const bodyAngle = asleep ? 0 : thief ? (subject?.fighting ? -0.113 : 0.123) : giant ? -0.041 : 0.018
+  const headHeight = head.position.y * scale
+  const clamp = T.MathUtils.clamp
+  body.userData.perform = (now: number, player: T.Vector3) => {
+    const t = now * 0.001
+    const recoil = root.userData.recoil || 0,
+      counter = root.userData.counter || 0
+    const breath = Math.sin(t * (asleep ? 1.312 : giant ? 1.647 : 2.116))
+    const sway = Math.sin(0.81 * t + 0.51)
+    target.subVectors(player, root.position)
+    const yaw = Math.atan2(target.x, target.z) - rest
+    const horizontal = Math.hypot(target.x, target.z)
+    const look = asleep ? 0 : glance(yaw)
+    const pitch = Math.atan2(headHeight - target.y, Math.max(0.95, horizontal))
+    body.rotation.y = baseYaw + 0.413 * look + (asleep ? 0.008 : 0.036) * sway
+    body.rotation.x =
+      (asleep ? -0.043 : bodyAngle) + (asleep ? 0.006 : 0.016) * breath - 0.145 * recoil + 0.118 * counter
+    body.rotation.z = thief && !asleep ? (subject?.fighting ? 0.059 : 0.142) + 0.023 * sway : 0.007 * sway
+    body.scale.y = 1 + 0.007 * breath
+    body.scale.z = 1 + 0.014 * breath
+    body.position.x = asleep ? 0 : 0.026 * sway - 0.036 * counter + 0.037 * recoil
+    head.rotation.y = asleep ? -0.645 : 0.867 * look - body.rotation.y + 0.033 * Math.sin(t * 0.781)
+    head.rotation.x = asleep
+      ? -0.191
+      : clamp(pitch * 0.76 + 0.031, -0.39, 0.609) - bodyAngle + 0.017 * Math.sin(t * 0.98)
+    head.rotation.z = asleep ? 0.18 : -body.rotation.z * 0.72 + 0.037 * Math.sin(t * 0.964)
+    const openness = blinkAt(t, giant)
+    for (const wink of head.userData.eyes) {
+      wink(openness, look * 0.127 - 0.029 * Math.sin(t * 0.781), clamp(0.177 * pitch - 0.036, -0.19, 0.213))
+    }
+    for (const arm of arms) {
+      const sign = arm.userData.arm
+      arm.rotation.x =
+        (arm.userData.relaxed || 0) +
+        (asleep ? 0.006 : 0.037) * Math.sin(t * 1.52 + sign) +
+        (sign === 1 ? -0.418 * counter + 0.056 * recoil : 0)
+      if (!asleep) arm.rotation.z = sign * (0.012 + 0.011 * breath)
+    }
+  }
+  const key = localLight(
+    scene,
+    root.position.x + 1.563,
+    giant ? 3.05 : 2.461,
+    0.046,
+    0xffb985,
+    thief ? 1.346 : giant ? 5.137 : 3.018,
+    4.17,
   )
-  stain.position.y = 0.008
-  stain.scale.set(0.72, 0.48, 1)
-  stain.rotation.x = -pi / 2
-  root.add(stain)
+  const rim = localLight(
+    scene,
+    root.position.x - 0.91,
+    giant ? 3.68 : 2.741,
+    -2.487,
+    thief ? 0x88c2ea : giant ? 0xf99551 : 0xb6defc,
+    thief ? 7.423 : giant ? 17.474 : 12.738,
+    4.871,
+  )
+  key.userData.portable = rim.userData.portable = true
+  const hips = root.children.filter((o) => o.userData.hip)
+  root.userData.fallJoints = () => [body, head, ...arms, ...hips, key, rim]
 }

@@ -1,6 +1,9 @@
 import { version } from '../package.json'
+import { prompts } from './prompts'
+import { captions } from './captions'
+import { travelIndicator } from './loading'
 import { drawAtlas } from './atlas'
-import { sketch, record, type Route } from './map'
+import { sketch, record, inMaze, type Route } from './map'
 import * as fx from './sound'
 import { cue } from './score'
 import './style.css'
@@ -13,6 +16,8 @@ const panel = $('panel'),
   menu = $('menu'),
   hud = $('hud'),
   title = $('title')
+const loading = travelIndicator($('world'))
+const narration = captions($('story'))
 const base = new URL('./', location.href).href
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
 $('version').textContent = '3D Edition v' + version
@@ -31,10 +36,13 @@ const config = {
   effects: 70,
   ambience: 55,
   mute: false,
-  bob: false,
+  bob: true,
   hdr: null,
+  displayHDR: true,
   sensitivity: 52,
   resolution: 1.25,
+  adaptive: true,
+  metering: true,
   ...preferences(),
 }
 let render: ReturnType<typeof world>,
@@ -47,15 +55,13 @@ let render: ReturnType<typeof world>,
   busy = false,
   playing = false,
   current = 0,
-  point: number | string = 0,
-  fade = 0,
   timer = 0,
   opening = false,
   defaultHdr = true,
   finished = false
 let restored: any = null,
   routes: Route[] = []
-const paused = () => !shade.hidden || !playing
+const paused = () => !shade.hidden || !playing || !!render?.suspended
 const configSave = () => {
   try {
     localStorage.setItem('options', JSON.stringify(config))
@@ -184,13 +190,62 @@ for (let i = 0; i < 53; i++) {
     (8 + Math.random() * 11) +
     's'
 }
+// For an unobstructed first-person view, hide both overlays: browser
+// controls and in-scene wayfinding. The next action restores them first.
+let scenic = false
+let comparing = false
+const comparison = 'Bounced light off'
+function compareLight(hold: boolean) {
+  if (comparing === hold) return
+  comparing = hold
+  render.showBounce(!hold)
+  if (hold && !scenic) toast(comparison)
+  else if ($('toast').textContent === comparison) $('toast').hidden = true
+}
+function sceneryOnly(hide: boolean) {
+  if (scenic === hide) return
+  scenic = hide
+  narration.pause('scenery', hide)
+  document.body.classList.toggle('scenic', hide)
+  render?.showMarkers(!hide)
+  hints.cancel()
+  hints.clear()
+}
+// The last view is still a scene. Hold on to the result dialog and camera
+// placement while the player looks around, without resuming the interpreter.
+let returnToEnding: (() => void) | undefined
+function lookAround() {
+  const [, , pitch, yaw] = render.pose()
+  const back = button(document.body, 'Return to ending', () => returnToEnding?.())
+  back.id = 'backToEnding'
+  el('kbd', back, 'Esc')
+  returnToEnding = () => {
+    returnToEnding = undefined
+    back.remove()
+    const [, , p, y] = render.pose()
+    render.turn(y - yaw, p - pitch)
+    sceneryOnly(false)
+    shade.classList.add('seen')
+    shade.hidden = false
+    panel.querySelector<HTMLElement>('#lookAround')?.focus({ preventScroll: true })
+    render.activate(true, true)
+  }
+  shade.hidden = true
+  sceneryOnly(true)
+  render.activate(true, true)
+}
 function modal(name: string, back: () => void = close) {
-  $('hover').hidden = true
+  compareLight(false)
+  narration.pause('menu', true)
+  sceneryOnly(false)
+  hints.cancel()
+  hints.clear()
   if (document.pointerLockElement) document.exitPointerLock()
   render?.activate(false)
   shade.hidden = false
   panel.replaceChildren()
   panel.classList.remove('atlas')
+  shade.classList.remove('finale', 'seen')
   const x = button(panel, '×', back)
   x.id = 'close'
   x.setAttribute('aria-label', 'Close')
@@ -207,7 +262,10 @@ function close() {
   if (panel.querySelector('#heading')?.textContent === 'Credits') play(playing ? cue(s, '') : 'empire')
   shade.hidden = true
   panel.replaceChildren()
-  if (playing && !busy) render?.activate(true)
+  if (playing && !busy) {
+    render?.activate(true)
+    narration.pause('menu', false)
+  }
 }
 const section = (t: string) => {
   el('h3', panel, t)
@@ -233,6 +291,8 @@ const remappable: Record<string, string> = {
   KeyJ: 'Journal',
   KeyV: 'Speech',
   KeyT: 'Wait',
+  KeyH: 'Toggle interface',
+  KeyG: 'Compare lighting',
 }
 function keyName(key: string) {
   return key
@@ -291,6 +351,8 @@ function remap() {
 }
 function settings() {
   modal('Settings')
+  let syncAdaptive = () => {}
+  let syncScale = () => {}
   for (const [key, name, min, max, step] of [
     ['volume', 'Music volume', 0, 100, 1],
     ['effects', 'Sound effects', 0, 100, 1],
@@ -298,7 +360,7 @@ function settings() {
     ['sensitivity', 'Look speed', 10, 100, 1],
     ['fov', 'Field of view', 50, 90, 1],
     ['captions', 'Caption size', 80, 150, 5],
-    ['resolution', 'Render scale', 0.5, 2, 0.25],
+    ['resolution', 'Render scale', 0, 2, 0.25],
   ] as const) {
     if (!fx.available && ['effects', 'ambience'].includes(key)) continue
     const r = el('label', panel, name, 'row'),
@@ -312,15 +374,32 @@ function settings() {
     input.value = config[key]
     r.append(input)
     const out = el('small', r, input.value)
+    const value = () => {
+      if (key !== 'resolution') return input.value
+      const pixels = render?.canvas
+      return (
+        (+input.value === 0 ? 'Native' : input.value + '×') +
+        (pixels ? ' · ' + pixels.width + ' × ' + pixels.height : '')
+      )
+    }
+    out.textContent = value()
+    if (key === 'resolution')
+      syncScale = () => {
+        out.textContent = value()
+      }
     input.oninput = () => {
-      out.textContent = input.value
+      if (key === 'resolution' && +input.value === 0.25) input.value = config.resolution === 0 ? '.5' : '0'
       config[key] = +input.value
       configSave()
       if (key === 'captions') captionSize()
       if (key === 'fov') render?.fieldOfView(config.fov)
       if (key === 'volume') play()
       if (['ambience', 'effects'].includes(key)) fx.enable(config)
-      if (key === 'resolution') render?.quality(config.resolution)
+      if (key === 'resolution') {
+        render?.quality(config.resolution, config.adaptive)
+        syncAdaptive()
+      }
+      out.textContent = value()
     }
   }
   if (!render || render.processing.supported) {
@@ -329,22 +408,72 @@ function settings() {
       () => {
         config.hdr = config.hdr === null ? true : config.hdr === true ? false : null
         render?.processing.configure(config.hdr ?? defaultHdr)
+        render?.display.configure(config.displayHDR && render.processing.active && render.canAdapt)
+        render?.invalidate()
         configSave()
         settings()
       },
       config.hdr === null ? 'Auto' : config.hdr ? 'On' : 'Off',
     )
   }
-  row(
-    'Camera sway',
-    () => {
-      config.bob = !config.bob
+  if (render?.display.supported && render.processing.active && render.canAdapt) {
+    row(
+      'HDR display',
+      () => {
+        config.displayHDR = !config.displayHDR
+        render.display.configure(config.displayHDR)
+        configSave()
+        settings()
+      },
+      !config.displayHDR ? 'Off' : render.display.failed ? 'Standard (fallback)' : 'Auto',
+    )
+  }
+  if (!render || render.canAdapt) {
+    if (
+      (!render || render.processing.supported) &&
+      config.hdr !== false &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      row(
+        'Eye adaptation',
+        () => {
+          config.metering = !config.metering
+          render?.processing.metering(config.metering)
+          render?.invalidate()
+          configSave()
+          settings()
+        },
+        config.metering ? 'On' : 'Off',
+      )
+    }
+    const adaptive = row('Adaptive quality', () => {
+      config.adaptive = !config.adaptive
+      render?.quality(config.resolution, config.adaptive)
+      syncAdaptive()
+      syncScale()
       configSave()
-      render?.setBob(config.bob ? 0.035 : 0)
-      settings()
-    },
-    config.bob ? 'On' : 'Off',
-  )
+    })
+    syncAdaptive = () => {
+      adaptive.disabled = config.resolution === 0
+      adaptive.querySelector('small')!.textContent = adaptive.disabled
+        ? 'Fixed at native'
+        : config.adaptive
+          ? 'On'
+          : 'Off'
+    }
+    syncAdaptive()
+  }
+  if ((!render || render.canAdapt) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    row(
+      'Camera sway',
+      () => {
+        config.bob = !config.bob
+        configSave()
+        render?.setBob(config.bob ? 0.029 : 0)
+        settings()
+      },
+      config.bob ? 'On' : 'Off',
+    )
   row('Controls', controls)
   row('Key bindings', remap)
 }
@@ -365,6 +494,8 @@ function controls() {
     ['Inventory · Lamp', keysFor('Tab', 'KeyF')],
     ['Travel', binding('KeyM') + ' · Space'],
     ['Speech and gestures · Wait', keysFor('KeyV', 'KeyT')],
+    ['Hide or show interface', binding('KeyH')],
+    ['Preview without bounced light', 'Hold ' + binding('KeyG')],
     ['Journal · Pause', binding('KeyJ') + ' · Esc'],
     ['Quick save · Quick load', 'F5 · F9'],
   ]) {
@@ -373,7 +504,7 @@ function controls() {
   el(
     'p',
     panel,
-    'Aim at an object and press ' +
+    'Aim at an object or move the pointer over it and press ' +
       binding('KeyE') +
       ', or open Nearby to browse everything in reach. Select a compass marker to travel. The gold diamonds on the compass mark directions you can try. Walking inside a room costs no turns.',
   )
@@ -388,7 +519,7 @@ function credits() {
   el(
     'p',
     panel,
-    'Built with Three.js, ifvms.js and Poly Haven materials. Original score generated with ElevenLabs Music v2.5. Location ambience and sound effects generated with ElevenLabs Sound Effects v2. Title art generated with OpenAI.',
+    'Built with Three.js and ifvms.js. Models and textures from Poly Haven. Collection images from The Metropolitan Museum of Art. Original score generated with ElevenLabs Music v2.5. Location ambience and sound effects generated with ElevenLabs Sound Effects v2. Title art generated with OpenAI.',
   )
   const release = el('a', panel, '3D Edition v' + version + ' · Release notes') as HTMLAnchorElement
   release.href = 'https://github.com/guygregory/zork/releases/tag/v' + version
@@ -398,11 +529,14 @@ function credits() {
   for (const [title, path] of [
     ['Zork I · MIT', 'LICENSE.txt'],
     ['Interpreter', 'ifvms.txt'],
+    ['Art and photography', 'art.txt'],
     ['Third parties', 'notices.txt'],
+    ['Blackletter type', 'unifrakturmaguntia.txt'],
   ]) {
     const a = el('a', r, title) as HTMLAnchorElement
     a.href = './' + path
     a.target = '_blank'
+    a.rel = 'noopener'
   }
   const r2 = section('Original score · Music v2.5')
   for (const t of Object.keys(levels))
@@ -520,8 +654,11 @@ function importGame() {
         !Array.isArray(d.pose) ||
         d.pose.length !== 4 ||
         !d.pose.every(Number.isFinite) ||
-        Math.abs(d.pose[0]) > 8 ||
-        Math.abs(d.pose[1]) > 8 ||
+        // The dam walkway extends to 8.479 metres. Keep this coarse
+        // import limit outside all playable floors. The room's collision
+        // check validates the exact position once the story is restored.
+        Math.abs(d.pose[0]) > 10 ||
+        Math.abs(d.pose[1]) > 10 ||
         !Array.isArray(d.history) ||
         !d.history.every((v: unknown) => typeof v === 'string') ||
         !Array.isArray(d.edges) ||
@@ -557,6 +694,7 @@ function pause() {
   })
 }
 function fail(e: string) {
+  loading.end()
   finished = true
   busy = false
   opening = false
@@ -571,16 +709,22 @@ async function start(f?: any) {
   opening = true
   play()
   fx.enable(config)
-  modal('Entering the Empire…')
+  modal('Entering the Empire')
+  loading.begin(panel)
   try {
     if (!render) {
-      const { world } = await import('./world')
-      render = world($('world'), target)
+      const engine = import('./world')
+      worker.postMessage({ base, prepare: true })
+      if (!f) loading.openingScenery()
+      const { world } = await engine
+      render = world($('world'), hints.focus)
       defaultHdr = render.processing.active
+      render.processing.metering(config.metering)
       render.processing.configure(config.hdr ?? defaultHdr)
-      render.quality(config.resolution)
+      render.display.configure(config.displayHDR && render.processing.active && render.canAdapt)
+      render.quality(config.resolution, config.adaptive)
       render.fieldOfView(config.fov)
-      render.setBob(config.bob ? 0.035 : 0)
+      render.setBob(config.bob ? 0.029 : 0)
       bindMouse()
     }
     restored = f
@@ -598,14 +742,16 @@ async function start(f?: any) {
 }
 function send(cmd: string) {
   if (busy || finished || !cmd) return
+  compareLight(false)
   pending = cmd
   busy = true
   render.activate(false)
   close()
+  loading.begin()
   worker.postMessage({ cmd })
 }
 worker.onerror = (e) => fail(e.message)
-worker.onmessage = ({ data }) => {
+worker.onmessage = async ({ data }) => {
   if (data.error) {
     console.error(data.stack)
     fail(data.error)
@@ -614,20 +760,23 @@ worker.onmessage = ({ data }) => {
   const prev = opening ? null : s
   s = data.state
   file = data.save
-  busy = false
   const message =
     restored?.last ||
     (opening ? data.message.split('West of House\n').pop() : data.message.replace(s.name + '\n', '')) ||
     s.name
   if (!restored) history.push([s.moves + ' · ' + s.name, message].join('\n'))
   if (prev) record(routes, prev, s, pending)
-  if (prev && prev.here !== s.here && !prev.dark && !s.dark && !/Maze|Dead End/.test(prev.name + s.name)) {
+  if (prev && prev.here !== s.here && !prev.dark && !s.dark && !inMaze(prev) && !inMaze(s)) {
     const e = prev.name + ' → ' + s.name
     if (!edges.includes(e)) edges.push(e)
   }
   if (!s.dark) visited[s.here] = s.name
   try {
-    render.build(s, restored?.pose, opening)
+    await render.build(s, restored?.pose, opening, loading.progress, restored ? '' : data.message)
+    loading.end()
+    if (!restored) render.encounter(prev, pending, data.message)
+    if (!restored && s.here === 89 && data.message.includes('dazzling display')) render.cycle()
+    busy = false
   } catch (e) {
     fail(String(e))
     return
@@ -639,25 +788,25 @@ worker.onmessage = ({ data }) => {
   title.hidden = true
   hud.hidden = false
   close()
-  $('hover').hidden = true
+  hints.cancel()
+  hints.clear()
   $('region').textContent = s.dark ? 'Darkness' : s.name
   $('score').textContent = 'Score ' + s.score + ' / 350     ·     Moves ' + s.moves
-  $('story').textContent = message
-  $('story').style.opacity = '1'
-  $('story').scrollTop = 0
-  clearTimeout(fade)
-  fade = window.setTimeout(
-    () => ($('story').style.opacity = '0'),
-    Math.min(22000, 4700 + message.length * 42),
-  )
+  narration.show(message)
   play(cue(s, message))
-  fx.arrive(prev, s, message, pending, render.soundPosition)
+  fx.arrive(prev, s, message, pending, render.soundPosition, render.scheduleSound, render.soundField())
   document.body.dataset.turn = String(s.moves)
   document.body.dataset.serial = String(Number(document.body.dataset.serial || 0) + 1)
   if (/restart, restore|restart[\s\S]*quit/i.test(message) || s.quit) {
     finished = true
     modal(s.score === 350 ? 'Master Adventurer' : 'Journey’s end', home)
-    el('p', panel, message)
+    if (s.epilogue) {
+      shade.classList.add('finale')
+      hud.hidden = true
+      render.activate(true)
+    }
+    el('p', panel, s.epilogue ? message.split('Would you like to restart')[0].trim() : message)
+    if (s.epilogue) row('Look around', lookAround, 'Drag or use arrows').id = 'lookAround'
     row('Load game', () => slots(false))
     row('New game', () => start())
     row('Return to title', home)
@@ -813,7 +962,7 @@ function travel() {
       ['Leave boat', 'disembark'],
     ])
   if (s.boat && !s.exits.some((e) => e.dir === 'land')) commands(choice, [['Land', 'land']])
-  if (!s.dark && !/Maze|Dead End/.test(s.name))
+  if (!s.dark && !inMaze(s))
     row(
       'Field map',
       () => {
@@ -847,17 +996,18 @@ function journal() {
     el('p', panel, msg.join('\n'))
   }
 }
-function target(id: number | string) {
-  point = id
+const hints = prompts(hud, $('target'), $('hover'), $('story'), (id) => {
   const o = s.visible.find((o) => o.id === id)
-  $('target').textContent = o
-    ? '[' + keyName(config.keys.KeyE || 'KeyE') + '] ' + actions(o, s)[0][0] + ' · ' + o.name
-    : typeof id === 'string'
-      ? '[' + keyName(config.keys.KeyE || 'KeyE') + '] Go ' + id
-      : ''
-}
-function use(alt = false) {
+  const key = keyName(config.keys.KeyE || 'KeyE')
+  if (o) return { key, verb: actions(o, s)[0][0], name: o.name }
+  if (typeof id === 'string') return { key, verb: 'Go ' + id }
+})
+function use(point: string | number, alt = false) {
   if (paused() || busy) return
+  if (scenic) {
+    sceneryOnly(false)
+    return
+  }
   const o = s.visible.find((i) => i.id === point)
   if (o) alt ? inspect(o) : send(actions(o, s)[0][1])
   else if (typeof point === 'string') send(point)
@@ -865,55 +1015,66 @@ function use(alt = false) {
 }
 function bindMouse() {
   const c = render.canvas
-  const hover = $('hover')
+  c.addEventListener('webglcontextlost', () => {
+    drag = false
+    hints.cancel()
+    if (document.pointerLockElement === c) document.exitPointerLock()
+    toast('Graphics paused. Waiting for the browser to reconnect.')
+    clearTimeout(timer)
+  })
+  c.addEventListener('webglcontextrestored', () => toast('Graphics restored.'))
   let drag = false,
     movement = 0
+  c.addEventListener('wheel', narration.scroll, { passive: false })
   c.onpointerdown = (e) => {
-    if (paused()) return
-    hover.hidden = true
+    if (paused() || busy) return
+    hints.cancel()
+    hints.clear()
     drag = true
     movement = 0
     c.setPointerCapture(e.pointerId)
   }
   c.onpointerleave = () => {
-    hover.hidden = true
+    hints.clear()
   }
   c.onpointercancel = () => {
     drag = false
-    hover.hidden = true
+    hints.clear()
   }
   c.onpointermove = (e) => {
     if (paused() || busy) return
     if (drag || document.pointerLockElement) {
-      hover.hidden = true
+      hints.clear()
       movement += Math.abs(e.movementX) + Math.abs(e.movementY)
       const m = config.sensitivity * 0.000055
+      if (movement >= 5) narration.look()
       render.turn(e.movementX * m, e.movementY * m)
-    } else {
+    } else if (!scenic && !render.keys.size) {
       const id = render.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
-      const o = s.visible.find((o) => o.id === id)
-      const text = o ? actions(o, s)[0][0] + ' · ' + o.name : typeof id === 'string' ? 'Go ' + id : ''
-      hover.hidden = !text || Math.hypot(e.clientX - innerWidth * 0.5, e.clientY - innerHeight * 0.5) < 45
-      c.style.cursor = text ? 'pointer' : 'grab'
-      if (!hover.hidden) {
-        hover.textContent = text
-        hover.style.left = Math.max(6, Math.min(e.clientX + 14, innerWidth - hover.offsetWidth - 8)) + 'px'
-        hover.style.top = Math.min(e.clientY + 18, innerHeight - hover.offsetHeight - 12) + 'px'
-      }
+      const active = hints.pointAt(id, e.clientX, e.clientY)
+      c.style.cursor = active ? 'pointer' : 'grab'
     }
   }
   c.onpointerup = (e) => {
     drag = false
-    if (movement >= 5 || paused()) return
-    const aimed = point
-    if (!document.pointerLockElement)
-      point = render.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
-    if (point) use(e.button === 2)
-    point = aimed
+    if (movement >= 5 || paused() || busy) return
+    if (returnToEnding) {
+      returnToEnding()
+      return
+    }
+    if (scenic) {
+      sceneryOnly(false)
+      return
+    }
+    const id = document.pointerLockElement
+      ? hints.current()
+      : render.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
+    if (id) use(id, e.button === 2)
   }
   c.oncontextmenu = (e) => e.preventDefault()
   c.ondblclick = () => {
-    if (!paused() && !point) c.requestPointerLock()?.catch(() => toast('Drag to look around'))
+    if (!paused() && !busy && !finished && !hints.current())
+      c.requestPointerLock()?.catch(() => toast('Drag to look around'))
   }
 }
 for (const [key, t, fn] of [
@@ -935,10 +1096,24 @@ function captionSize() {
 }
 captionSize()
 refreshKeys()
-let held = 0
 window.onkeydown = (e) => {
+  if (returnToEnding) {
+    const code = originalKey(e.code)
+    if (['Escape', 'Enter', 'Space'].includes(e.code) || code === 'KeyH') {
+      e.preventDefault()
+      if (!e.repeat) returnToEnding()
+    } else if (code.startsWith('Arrow')) {
+      e.preventDefault()
+      if (!paused()) render.keys.add(code)
+    }
+    return
+  }
   if (e.key === 'Escape') {
     if (opening || busy) return
+    if (scenic) {
+      sceneryOnly(false)
+      return
+    }
     if (!shade.hidden) close()
     else if (playing) pause()
     return
@@ -967,13 +1142,37 @@ window.onkeydown = (e) => {
     return
   }
   if (busy || finished) return
-  $('hover').hidden = true
   const code = originalKey(e.code)
+  if (code === 'KeyG') {
+    if (!e.repeat && !s.dark) {
+      e.preventDefault()
+      compareLight(true)
+    }
+    return
+  }
+  if (code !== 'KeyE') hints.clear()
   if (['F5', 'F9', 'Tab', 'Space', 'ControlLeft'].includes(code) || e.code === 'Tab') e.preventDefault()
+  if (
+    [
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowDown',
+      'ArrowUp',
+      'KeyW',
+      'KeyS',
+      'KeyA',
+      'KeyD',
+      'ControlLeft',
+      'ShiftLeft',
+    ].includes(code)
+  ) {
+    if (code !== 'ShiftLeft') narration.look()
+    render.keys.add(code)
+  }
   if (e.repeat) return
-  render.keys.add(code)
   const bindings: Record<string, () => void> = {
-    KeyE: () => (held = performance.now()),
+    KeyH: () => sceneryOnly(!scenic),
+    KeyE: hints.press,
     KeyR: nearby,
     KeyM: travel,
     Tab: inventory,
@@ -989,17 +1188,26 @@ window.onkeydown = (e) => {
       else toast('No quick save yet.')
     },
   }
+  if (scenic && code !== 'KeyH' && bindings[code]) {
+    sceneryOnly(false)
+    return
+  }
   bindings[code]?.()
 }
 window.onkeyup = (e) => {
   const code = originalKey(e.code)
   render?.keys.delete(code)
-  if (code === 'KeyE' && held) {
-    use(performance.now() - held > 350)
-    held = 0
+  if (code === 'KeyG') compareLight(false)
+  if (code === 'ControlLeft') render?.invalidate()
+  if (code === 'KeyE') {
+    const hit = hints.release()
+    if (hit) use(hit.id, hit.more)
   }
 }
 window.onblur = () => {
+  compareLight(false)
+  if (render?.keys.has('ControlLeft')) render.invalidate()
   render?.keys.clear()
-  held = 0
+  hints.cancel()
+  hints.clear()
 }

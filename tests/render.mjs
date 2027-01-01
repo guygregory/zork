@@ -62,8 +62,9 @@ try {
   ]) {
     const s = frames.get(name)
     if (!s) continue
-    await page.evaluate((s) => {
-      viewer.build(s)
+    await page.evaluate(async (s) => {
+      viewer.activate(false)
+      await viewer.build(s)
       viewer.activate(true)
     }, s)
     await page.waitForTimeout(950)

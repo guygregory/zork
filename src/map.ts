@@ -1,14 +1,12 @@
 import type { State } from './world'
 const bearing = ['north', 'ne', 'east', 'se', 'south', 'sw', 'west', 'nw']
 export type Route = { from: number; to: number; dir: string }
+// DEAD-END-5 has the same display name as four passages in the maze.
+export function inMaze(s: Pick<State, 'here' | 'name'>) {
+  return s.name === 'Maze' || (s.name === 'Dead End' && s.here !== 156)
+}
 export function record(routes: Route[], prev: State, state: State, action: string) {
-  if (
-    state.here === prev.here ||
-    prev.dark ||
-    state.dark ||
-    /Maze|Dead End/.test(prev.name + ' ' + state.name)
-  )
-    return
+  if (state.here === prev.here || prev.dark || state.dark || inMaze(prev) || inMaze(state)) return
   const dir = prev.exits.find((e) => e.dir === action)?.dir || 'passage'
   if (!routes.some((r) => r.from === prev.here && r.to === state.here && r.dir === dir)) {
     routes.push({ from: prev.here, to: state.here, dir })
@@ -23,7 +21,7 @@ export function sketch(
   routes: Route[],
   go: (d: string) => void,
 ) {
-  if (state.dark || /Maze|Dead End/.test(state.name)) return
+  if (state.dark || inMaze(state)) return
   const local = routes.filter((r) => r.from === state.here || r.to === state.here)
   const map = document.createElement('div')
   map.className = 'sketch'

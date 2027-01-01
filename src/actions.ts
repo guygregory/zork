@@ -127,11 +127,13 @@ export function actions(o: Item, s: State): Action[] {
     n = noun(o),
     id = o.id
   const verbs = new Set<string>()
+  if (id === 65 && s.here !== 85) verbs.add('examine')
   if (id === 98) for (const e of s.exits) if (e.dir === 'up' || e.dir === 'down') verbs.add(e.dir)
   if (id === 107 && [5, 238].includes(s.here)) verbs.add(s.here === 5 ? 'down' : 'up')
   if (id === 177 || id === 88)
     for (const e of s.exits) if (e.dir === 'up' || e.dir === 'down') verbs.add(e.dir)
   if (id === 29 && o.open) verbs.add(s.here === 216 ? 'up' : 'down')
+  if (id === 222 && s.here === 106) verbs.add('south')
   if (id === 190 && s.here === 244) verbs.add('enter barrow')
   if (id === 231 && s.here === 31) verbs.add('down')
   if (id === 58 && s.ropeTied && s.here === 11) verbs.add('down')
@@ -157,6 +159,7 @@ export function actions(o: Item, s: State): Action[] {
       'up',
       'down',
       'disembark',
+      'south',
       'enter barrow',
       'drink water',
       'pour water',
@@ -174,6 +177,7 @@ export function actions(o: Item, s: State): Action[] {
           out: 'Climb outside',
           up: 'Climb up',
           down: 'Descend',
+          south: 'Enter crack',
           'enter barrow': 'Enter',
         } as Record<string, string>
       )[v] || label(v),

@@ -1,0 +1,423 @@
+{
+  "models": {
+    "ArmChair_01": [
+      6400,
+      768
+    ],
+    "Chandelier_02": [
+      12500,
+      768
+    ],
+    "Rockingchair_01": [
+      6400,
+      768
+    ],
+    "antique_ceramic_vase_01": [
+      6400,
+      512
+    ],
+    "brass_pot_02": [
+      6400,
+      512
+    ],
+    "coastal_cliff_01": [
+      16500,
+      1024
+    ],
+    "coastal_cliff_02": [
+      16500,
+      1024
+    ],
+    "dead_tree_trunk_02": [
+      12500,
+      768
+    ],
+    "dry_branches_medium_01": [
+      6400,
+      512
+    ],
+    "fern_02": [
+      6400,
+      768
+    ],
+    "gothic_statue": [
+      12500,
+      1024
+    ],
+    "grass_medium_02": [
+      6400,
+      512
+    ],
+    "hanging_industrial_lamp": [
+      6400,
+      512
+    ],
+    "industrial_caged_sconce": [
+      6400,
+      512
+    ],
+    "lantern_chandelier_01": [
+      12500,
+      768
+    ],
+    "lion_head": [
+      12500,
+      768
+    ],
+    "marble_bust_01": [
+      12500,
+      768
+    ],
+    "metal_tool_chest": [
+      6400,
+      768
+    ],
+    "metal_toolbox": [
+      6400,
+      512
+    ],
+    "moss_01": [
+      7400,
+      512
+    ],
+    "namaqualand_boulder_03": [
+      7800,
+      1024
+    ],
+    "namaqualand_cliff_02": [
+      16500,
+      1024
+    ],
+    "oil_tin": [
+      6400,
+      512
+    ],
+    "old_military_compressor": [
+      12500,
+      1024
+    ],
+    "painted_wooden_cabinet_02": [
+      6400,
+      768
+    ],
+    "painted_wooden_chair_02": [
+      6400,
+      768
+    ],
+    "pine_roots": [
+      12500,
+      768
+    ],
+    "rock_face_01": [
+      16500,
+      1024
+    ],
+    "rock_moss_set_01": [
+      12500,
+      1024
+    ],
+    "root_cluster_01": [
+      7400,
+      512
+    ],
+    "shrub_02": [
+      12500,
+      768
+    ],
+    "spinning_wheel_01": [
+      12500,
+      768
+    ],
+    "tree_stump_01": [
+      7800,
+      768
+    ],
+    "vintage_grandfather_clock_01": [
+      6400,
+      1024
+    ],
+    "vintage_suitcase": [
+      6400,
+      512
+    ],
+    "weed_plant_02": [
+      6400,
+      512
+    ],
+    "wine_barrel_01": [
+      6400,
+      512
+    ],
+    "wine_bottles_01": [
+      6400,
+      512
+    ],
+    "wooden_broom": [
+      6400,
+      512
+    ],
+    "wooden_bucket_01": [
+      6400,
+      512
+    ],
+    "wooden_crate_02": [
+      6400,
+      512
+    ],
+    "tree_small_02": [
+      46000,
+      768
+    ],
+    "steel_frame_shelves_01": [
+      7400,
+      512
+    ],
+    "flathead_screwdriver": [
+      7400,
+      512
+    ],
+    "adjustable_wrench": [
+      7400,
+      512
+    ],
+    "overhead_crane": [
+      13600,
+      768
+    ],
+    "cross_pein_hammer": [
+      7400,
+      512
+    ],
+    "tool_cart": [
+      7400,
+      512
+    ],
+    "bronze_ray_statue": [
+      13600,
+      768
+    ],
+    "vintage_oil_lamp": [
+      7400,
+      512
+    ],
+    "painted_wooden_bench": [
+      7400,
+      768
+    ],
+    "painted_wooden_stool": [
+      7400,
+      768
+    ],
+    "caged_hanging_light": [
+      7400,
+      512
+    ],
+    "coast_rocks_01": [
+      7400,
+      512
+    ],
+    "sand_rocks_small_01": [
+      7400,
+      512
+    ],
+    "brass_vase_03": [
+      7400,
+      512
+    ],
+    "book_encyclopedia_set_01": [
+      7400,
+      768
+    ],
+    "jug_01": [
+      7400,
+      512
+    ],
+    "concrete_cat_statue": [
+      13600,
+      768
+    ],
+    "horse_statue_01": [
+      13600,
+      768
+    ],
+    "brass_vase_02": [
+      7400,
+      512
+    ],
+    "ceramic_vase_01": [
+      7400,
+      512
+    ],
+    "painted_wooden_table": [
+      7400,
+      768
+    ],
+    "spray_paint_bottles": [
+      7400,
+      768
+    ],
+    "fancy_picture_frame_01": [
+      7400,
+      512
+    ],
+    "rock_face_02": [
+      7400,
+      512
+    ],
+    "coastal_cliff_04": [
+      13600,
+      768
+    ],
+    "namaqualand_cliff_01": [
+      13600,
+      768
+    ],
+    "lambis_shell": [
+      7400,
+      512
+    ],
+    "namaqualand_stones_01": [
+      7400,
+      512
+    ],
+    "boulder_01": [
+      7400,
+      512
+    ]
+  },
+  "materials": {
+    "bark_brown_02": 1024,
+    "blue_plaster_weathered": 1024,
+    "brick_moss_001": 1024,
+    "brick_wall_005": 768,
+    "brown_leather": 768,
+    "castle_brick_01": 1024,
+    "castle_brick_07": 1024,
+    "castle_wall_slates": 1024,
+    "concrete_floor_damaged_01": 1024,
+    "concrete_wall_005": 768,
+    "cracked_concrete_wall": 1024,
+    "damaged_plaster": 1024,
+    "dark_paneled_wood": 1024,
+    "dark_rock_02": 1024,
+    "dark_wood": 768,
+    "decrepit_wallpaper": 1024,
+    "dirty_tiles": 1024,
+    "dry_riverbed_rock": 1024,
+    "forest_ground_06": 1024,
+    "forest_leaves_02": 1024,
+    "granite_tile_03": 768,
+    "grey_roof_tiles_02": 768,
+    "jolcham_oak_bark_01": 1024,
+    "large_sandstone_blocks_01": 1024,
+    "lichen_rock": 1024,
+    "marble_01": 1024,
+    "marble_cliff_02": 1024,
+    "marble_tiles": 1024,
+    "medieval_wood": 1024,
+    "mossy_rock": 1024,
+    "rock_face_03": 1024,
+    "rocky_terrain_02": 1024,
+    "rust_coarse_01": 1024,
+    "rusty_painted_metal": 1024,
+    "slate_floor_03": 1024,
+    "stone_floor": 1024,
+    "stone_tiles_03": 1024,
+    "weathered_planks": 1024,
+    "wet_mossy_concrete_wall": 1024,
+    "wood_floor_worn": 1024,
+    "wood_peeling_paint_weathered": 768,
+    "wooden_floor_02": 1024,
+    "worn_cracked_plaster": 1024,
+    "worn_mossy_plasterwall": 1024,
+    "worn_plaster_wall": 1024,
+    "worn_rock_natural_01": 1024,
+    "distressed_painted_planks": 1024,
+    "marble_mosaic_tiles": 1024,
+    "metal_plate_02": 768,
+    "blue_floor_tiles_01": 1024,
+    "green_metal_rust": 768,
+    "leather_white": 768,
+    "quatrefoil_jacquard_fabric": 768,
+    "seaworn_stone_tiles": 1024,
+    "brown_mud_rocks_01": 1024,
+    "worn_tile_floor": 1024,
+    "volcanic_rock_tiles": 1024,
+    "hessian_380": 1024,
+    "velour_velvet": 1024,
+    "red_plaster_weathered": 1024,
+    "gravel_floor_03": 1024,
+    "sand_02": 1024,
+    "damp_beach_sand_02": 1024,
+    "dry_river_pebbles": 1024,
+    "rock_boulder_cracked": 1024,
+    "low_tide_rocks": 1024,
+    "sandstone_cracks": 1024,
+    "marble_cliff_04": 1024,
+    "rocky_terrain_03": 1024,
+    "snow_02": 1024,
+    "rough_linen": 1024,
+    "wool_boucle": 1024,
+    "poly_wool_herringbone": 1024,
+    "knitted_fleece": 1024,
+    "mossy_sandstone": 1024,
+    "red_sandstone_pavement": 1024,
+    "rough_wood": 1024
+  },
+  "collection": {
+    "10497": [
+      1536,
+      1152
+    ],
+    "10784": [
+      1032,
+      1272
+    ],
+    "10830": [
+      1032,
+      1272
+    ],
+    "446642": [
+      1620,
+      1620
+    ],
+    "544502": [
+      1536,
+      1136
+    ],
+    "544596": [
+      1536,
+      1136
+    ],
+    "544598": [
+      1536,
+      1136
+    ],
+    "544601": [
+      1536,
+      1136
+    ],
+    "544602": [
+      1536,
+      1136
+    ]
+  },
+  "panoramas": {
+    "forest_slope": [
+      "skylight",
+      86
+    ],
+    "sunset_forest": [
+      "skylight",
+      86
+    ],
+    "kloofendal_48d_partly_cloudy_puresky": [
+      "peaks",
+      91
+    ],
+    "table_mountain_2_puresky": [
+      "dusk",
+      91
+    ]
+  }
+}

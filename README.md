@@ -1,6 +1,6 @@
 # Zork I · The Great Underground Empire
 
-[Play the desktop adventure](https://zork.guygregory.com) · [Release notes](https://github.com/guygregory/zork/releases/latest) · [Changelog](CHANGELOG.md) · [Original source archive](zork1-master.zip)
+[Play the desktop adventure](https://zork.guygregory.com) · [Watch the 51-second walkthrough](https://zork.guygregory.com/walkthrough/) · [Release notes](https://github.com/guygregory/zork/releases/latest) · [Changelog](CHANGELOG.md) · [Original source archive](zork1-master.zip)
 
 ![A white clapboard house beyond a mailbox at sunset](public/house.webp)
 
@@ -9,6 +9,14 @@ Explore the Great Underground Empire in first person. Start beside the mailbox, 
 | West of House | Three stops on the field map |
 | --- | --- |
 | [![First-person view of the mailbox and boarded house](screenshots/west-of-house.jpg)](screenshots/west-of-house.jpg) | [![Visited rooms and recorded routes](screenshots/field-map.jpg)](screenshots/field-map.jpg) |
+
+| Sunlight in the kitchen | The dam lobby by torchlight |
+| --- | --- |
+| [![Light through a kitchen window falls across the boards and the table](screenshots/kitchen.jpg)](screenshots/kitchen.jpg) | [![Wet tiles catch the light beneath the dam’s arched windows](screenshots/dam-lobby.jpg)](screenshots/dam-lobby.jpg) |
+
+Hold **G** in either room to see how sunlight bouncing off the floor lights the rest of the room. [Compare the dam lobby at the same exposure](RENDERING.md#compare-bounced-light).
+
+The [walkthrough](https://zork.guygregory.com/walkthrough/) includes 12 scenes with sound, optional English captions and links to individual chapters. Jump to the [rug and trapdoor](https://zork.guygregory.com/walkthrough/#living-room) or the [troll encounter](https://zork.guygregory.com/walkthrough/#troll-room). The game loads independently of the video.
 
 ## Controls
 
@@ -25,10 +33,20 @@ Explore the Great Underground Empire in first person. Start beside the mailbox, 
 | F | Toggle the brass lantern |
 | T | Wait |
 | J | Read the journal |
+| H | Hide or restore the heads-up display |
+| Hold G | Preview the scene without bounced diffuse light |
 | Esc | Pause or dismiss a panel |
 | F5 and F9 | Quick save and quick load |
 
+Point at an object with the mouse or aim the centre dot at it. **E** acts on the object named by the prompt. Hold until the prompt reads **Actions**, then release to see other choices.
+
 The compass shows your heading. Gold diamonds mark directions you can try. Walking inside a location is free. Select an exit marker or a direction under Travel to enter another room. The original game controls when turns advance. Select **Field map** under Travel to review the six regional maps as you discover them. Arrows show trips recorded in one direction. You can use a known exit to an adjacent room. The maze stays uncharted. Pick an item in the inventory and choose a second object under **Use with** to combine, give, throw or use a tool. You can drag a portable item's model to turn it around. Change key bindings and field of view under Settings.
+
+Story captions fade while you turn or walk. They leave the view clickable, including the ground below the text. Scroll over a long passage to read more, or press **J** to read it again in the journal.
+
+Try holding **G** in the kitchen, then release it. The direct sun stays in place on the floor. Look at the wall beside the window to see how much light the floor sends back into the room. Exposure holds steady during the comparison. Press **H** first for an unobstructed view.
+
+To keep the camera steady while you walk, turn **Camera sway** off in Settings. The game also respects your device’s reduced motion preference.
 
 The speaker button mutes the whole game. Settings has independent controls for music, sound effects and ambience. Use headphones to hear the direction of nearby objects and creatures.
 
@@ -36,7 +54,7 @@ The game saves automatically in IndexedDB. The pause menu has ten manual slots, 
 
 ## Fidelity and current limits
 
-The Release 119 story file (serial 880429) is taken from the ZIP in this repository. It controls the original puzzles, turns, combat, random events, deaths, score and ending. The renderer uses procedural room templates and selected landmarks. The presentation is a playable desktop work in progress. Rooms change at logical boundaries. Some objects and characters use simplified geometry. A full-score test exercises a particular route with a fixed random stream. Normal play is random, so the same route can play out differently.
+The Release 119 story file (serial 880429) is taken from the ZIP in this repository. It controls the original puzzles, turns, combat, random events, deaths, score and ending. The 3D world follows the story’s rooms, compass directions and changing object states. Movement within a room is continuous. Choosing an exit loads the next location, including when it is already visible in the distance. The White House, rivers, excavations, underground machinery and inhabitants are interpretations of the text. The engine shares scenery between views and uses simpler geometry for distant objects. This release targets desktop browsers. A full-score test exercises a particular route with a fixed random stream. Normal play is random, so the same route can play out differently.
 
 Game logic runs in a Web Worker through ifvms.js. The adapter reads version-specific object flags, containment, exits, global variables and score. It submits the original commands behind contextual controls. The ZIL catalogue reconciles all 110 room identifiers and 315 travel entries, including four boat landings, with the compiled object table. The catalogue and test route contain spoilers.
 
@@ -53,15 +71,33 @@ npm run dev
 | --- | --- |
 | `npm run check` | Type check, verify rooms, test persistence, audit audio, reach every room, complete the 350-point story test and rehearse a release offline on Unix |
 | `npm run catalogue` | Rebuild rooms.json from the supplied ZIP with unzip |
-| `npm run bake` | Trace three bounces of indirect light for the house, cavern and temple room shells using g++, OpenMP and ImageMagick |
+| `npm run bake` | Rebuild lighting, lamp visibility and echoes for the rooms and ending using Embree 4, g++, OpenMP and ImageMagick. See the [rendering guide](RENDERING.md) |
 | `npm run build` | Build dist for local preview |
 | `npm run test:browser` | After building dist, launch a preview on port 4173 and replay the adventure through menu buttons in Chromium |
 | `npm run smoke` | Exercise controls, the opening sequence and save recovery against a running dev server, or set URL for another build |
-| `npm run test:audio` | Verify Web Audio playback, positioning, volume controls, transitions and all 30 decodes against dist or URL |
+| `npm run test:audio` | Verify Web Audio playback, sword and landing timing, positioning, volume controls, transitions and all 71 sound effect decodes against dist or URL |
+| `npm run test:acoustics` | Check 111 room responses and compare the browser’s stereo convolution at three sample rates |
 | `npm run test:storage` | Verify manual save and restore, export, invalid file rejection and reimport against a running server |
 | `npm run test:map` | Check six regional maps, travel actions and label fit at two desktop sizes |
 | `npm run test:world` | Use a temporary server on port 5179 to render all 110 locations in Chromium and check browser and WebGL errors |
 | `HDR=1 ROOM_IDS=64,27,33,52,178,47 npm run test:world` | Test the floating-point lighting path in six rooms on port 5181 |
+| `npm run test:layout` | Check the arrival positions and replay the route against the collision geometry. Use `LEGACY=1` for earlier save positions |
+| `npm run test:passages` | Aim at stairs and walkways with direction markers hidden and verify each command against Release 119 |
+| `npm run test:props` | Render the inventory models and check their framing |
+| `npm run test:equipment` | Check both ends of the field-of-view slider with the lantern, sword, torch, match and candles |
+| `npm run test:motion` | Step the animation clock through doors, traps, water, machinery and encounters |
+| `npm run test:graphics` | Validate models, materials, decoded lighting atlases, stationary lights and attribution |
+| `npm run test:materials` | Check texture variation, height scans, oblique views and the shadows cast by raised edges |
+| `npm run test:optics` | Check refraction through water, droplets and the brightness of highlights over fine ridges |
+| `npm run test:shadows` | Check lamp visibility, colour transfer across a partition and exposure response in WebGL |
+| `npm run test:occlusion` | Check contact shading against empty floors at multiple render scales |
+| `npm run test:penumbra` | Exchange two blockers at different heights and check the shadow edges on stone, water and the bed |
+| `npm run test:programs` | Compile and link all scene materials in both quality tiers, including those outside the camera’s field of view |
+| `npm run test:interface` | Check direction labels against light and dark surfaces and test scrolling, hiding and pausing the story captions |
+| `npm run test:display` | Check the WebGPU highlight transfer, graphics-device loss and the sRGB fallback |
+| `npm run test:rendering` | Compare the same views with and without instance culling and reflection clipping |
+| `npm run test:landscape` | Check opening downloads, then compare cached and rebuilt forest views after carrying out actions |
+| `npm run test:stability` | Test for flicker as the viewpoint moves ten micrometres, facing both ways |
 | `node tests/render.mjs` | Capture representative rooms from the dev server to /tmp |
 | `npm run publish:pages` | Run checks and regenerate docs for GitHub Pages |
 
@@ -88,16 +124,18 @@ The web ZIP can be served from any static HTTP server. For a local copy, extract
 
 ## Production assets
 
-The renderer uses Three.js and custom shaders, offline irradiance atlases, physically based materials, shadow maps, a moving lantern, animated water and locally rendered vegetation. The light baker models shared static shells. Detailed furniture and moving objects are lit at runtime. The custom lighting pass uses a 16-bit floating-point framebuffer and three sizes of highlight diffusion when available, followed by ACES tone mapping to sRGB. Auto mode bypasses the extra passes for software rendering. Repeated solid details share instanced geometry. The room geometry includes cave portals based on the original compass bearings and hand-placed landmarks that reflect the story flags. Native HDR monitor output and a mobile release remain future work.
+The renderer combines Three.js with custom scene builders, shaders, visibility tests and an offline Embree light baker. The [rendering guide](RENDERING.md) explains how to reproduce a view, edit a room and rebuild its light. The scenery, packed materials, music and sound effects ship with the game. The browser loads them as needed.
 
-The original score has 16 instrumental cues generated with ElevenLabs Music v2.5. Listen to individual tracks in Credits. The sound design uses 30 recordings generated with ElevenLabs Sound Effects v2. Eight ambient loops crossfade according to the location, even if an encounter changes the music. The engine positions interactions and creatures relative to the camera. Footsteps follow the ground material and distance walked. All audio is bundled in this repository. [Listen to a short mix of 13 recordings](samples/foley-v0.4.0.mp3).
+**HDR lighting** uses half-precision floating point for the world, reflections and light shafts. It also adds contact shadows, bloom and exposure adaptation. These work on ordinary sRGB screens. On a compatible high-dynamic-range screen, **HDR display** can send the brighter highlights through WebGPU. The game falls back to sRGB if the browser or display cannot present them. **Adaptive quality** can reduce sampling and resolution on slower hardware. During severe stalls it can also pause background animation while the camera is still. Software rendering defaults to the lighter path and can take much longer to load. For the best experience, enable graphics acceleration in your browser. Use **Settings** to control quality, field of view and eye adaptation.
 
-The [audio ledger](audio.jsonl) records the generation IDs, selected files, prompts, durations and reported costs. The selected ID for each effect is at the top level. Its four candidates are listed under `takes`. The cost of a group includes all four takes. Sum the top-level costs once. The 16 tracks cost 7,200 credits and the effects cost 996 according to the provider's integer generation charges. The total is 8,196 of the 80,000 project credits. The unrounded pricing data is also recorded for each take. The budget test uses the higher of the reported charge and the rounded-up price for each take.
+The original score has 16 instrumental cues generated with ElevenLabs Music v2.5. Listen to individual tracks in Credits. The sound design uses 71 recordings for 55 cues, generated with ElevenLabs Sound Effects v2. The ElevenLabs connector did not accept v3 when these clips were made. Nine background recordings crossfade as you move between locations. Open the kitchen window to hear the meadow through the sash. Listen for the cellar beneath the open trapdoor, the pumps across the river and the crackle of the tenth loop at a torch or brazier. Eight types of footstep distinguish surfaces from dry leaves to pools of water. Drips and seven of the walking surfaces rotate between performances, avoiding immediate repeats. The game adds reflections from the surrounding surfaces with Web Audio. These change as you enter different rooms. The songbird’s wingbeats, the Cyclops’s footsteps and the sound of the wall breaking follow the animation clock, including pauses. All audio is bundled in this repository. [Listen to a short mix of 13 recordings](samples/foley-v0.4.0.mp3).
+
+The [audio ledger](audio.jsonl) records the generation IDs, selected files, prompts, durations and reported costs. Each effect has a primary take ID and, where applicable, extra performances under `alternates`. Its four candidates are listed under `takes`. The cost of a group includes all four takes. Sum the top-level costs once. The 16 tracks cost 7,200 credits and the effects cost 1,704 according to the provider’s integer generation charges. The total is 8,904 of the 80,000 project credits, leaving 71,096. The unrounded pricing data is also recorded for each take. The budget test uses the higher of the reported charge and the rounded-up price for each take. This more conservative calculation gives 9,008 credits used.
 
 The [effect manifest](src/sfx.json) holds the individual clip levels and start offsets. Run `python tools/effects.py` to check the local library and credit balance without spending credits. All current clips are present. The optional v3 generation path is for missing cues only. It requires an explicit `--generate` flag and private `ELEVENLABS_API_KEY` and `VERIFIED_V3_MAX_CREDITS_PER_SECOND` settings. Reconcile interrupted requests before generating more. Keep credentials out of the client and repository.
 
 ## Credits and licences
 
 * Zork I by Marc Blank, Dave Lebling, Bruce Daniels and Tim Anderson, published by Infocom. Source release © 2025 Microsoft, [MIT licence](public/LICENSE.txt). This independent adaptation claims no ownership of the original trademarks.
-* [ifvms.js](public/ifvms.txt), Three.js, idb-keyval, Cinzel and EB Garamond. See [third-party notices](public/notices.txt).
-* [Poly Haven](https://polyhaven.com) CC0 materials and evening_meadow sky. Tree cutouts rendered in Blender from fir_tree_01, tree_small_02 and pine_tree_01. Title artwork generated with OpenAI.
+* [ifvms.js](public/ifvms.txt), Three.js, three-mesh-bvh, meshoptimizer, idb-keyval, Cinzel, EB Garamond and [UnifrakturMaguntia](public/unifrakturmaguntia.txt). See [third-party notices](public/notices.txt).
+* CC0 models, scans, skies and materials from [Poly Haven](https://polyhaven.com), and Open Access works from [The Metropolitan Museum of Art](https://www.metmuseum.org). See [art credits and source links](public/art.txt). Title artwork generated with OpenAI.
