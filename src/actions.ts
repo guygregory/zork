@@ -141,7 +141,9 @@ export function actions(o: Item, s: State): Action[] {
   if (id === 243 && o.open) verbs.add(s.here === 27 ? 'out' : 'in')
   if (id === 240 && o.open) verbs.add(s.here === 33 ? 'up' : 'down')
   if (o.take && o.parent !== 44) verbs.add('take')
-  if ((o.container && ![169, 250, 35, 79].includes(id)) || [29, 240, 243, 190].includes(id))
+  // The thief (164) carries his belongings as an open container. Trying
+  // to close him wastes a turn and can let him recover or attack.
+  if ((o.container && ![164, 169, 250, 35, 79].includes(id)) || [29, 240, 243, 190].includes(id))
     verbs.add(o.open ? 'close' : 'open')
   if (id === 146) verbs.add(o.lit ? 'turn off' : 'turn on')
   if (o.read) verbs.add('read')

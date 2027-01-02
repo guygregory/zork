@@ -2,6 +2,15 @@
 
 Each edition below is a version of the 3D adaptation. Infocom's original story remains Release 119, serial 880429.
 
+## 0.7.4 — 2027-01-02
+
+Aiming at the thief now offers **Attack**. The old **Close** prompt wasted a turn and could give the thief time to recover.
+
+### Enemy encounters
+
+- Removed **Close** from the thief’s actions on mobile and desktop. You can still examine him, give him items and choose a weapon through Inventory.
+- Added tests for leaving and returning after combat, including a save on move 13 and a return to the Troll Room on move 63. The original story still determines whether an opponent is unconscious or dead.
+
 ## 0.7.3 — 2027-01-02
 
 On mobile and desktop, the 1.25-second exit countdown now runs while you walk. Keep moving forward and you’ll normally enter the next room as you reach the edge.

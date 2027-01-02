@@ -71,6 +71,72 @@ test('Release 119 · keyboard-free action catalogue supports a full-score ending
   }
 })
 
+const route = fs
+  .readFileSync('tests/solution.txt', 'utf8')
+  .trim()
+  .split(/[;\n]+/)
+function start(save) {
+  const g = game(ZVM, new Uint8Array(fs.readFileSync('public/zork.z3')))
+  g.send()
+  if (save) g.restore(JSON.parse(JSON.stringify(save)))
+  return g
+}
+
+test('A slain troll stays dead across saves and a return on move 63, while a knockout wears off', (t) => {
+  let seed
+  t.mock.method(Math, 'random', () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
+  for (const [roll, killed] of [
+    [4, false],
+    [6, true],
+  ]) {
+    seed = roll
+    let g = start()
+    for (const cmd of route.slice(0, 12)) g.send(cmd)
+    const blow = g.send('attack troll with sword')
+    assert.match(blow, killed ? /sinister black fog/ : /dreamland/)
+    assert.equal(g.snapshot().moves, 13)
+    g = start(g.save())
+    function checkTroll(unconscious) {
+      const troll = g.snapshot().visible.find((o) => o.id === 150)
+      if (killed) assert.equal(troll, undefined)
+      else assert.equal(troll.fallen, unconscious)
+    }
+    checkTroll(true)
+    // Leave after one blow. Look around at the chasm and in the cellar to
+    // return on turn 63, without changing the main solution's two attacks.
+    for (const cmd of [...route.slice(14, 57), 'look', ...route.slice(57, 61), 'look', 'north']) g.send(cmd)
+    assert.equal(g.snapshot().moves, 63)
+    assert.equal(g.snapshot().here, 127)
+    checkTroll(false)
+    g = start(g.save())
+    checkTroll(false)
+    assert.equal(g.objects().find((o) => o.id === 150).parent, killed ? 0 : 127)
+  }
+})
+
+test('The thief can be attacked while unconscious and stays gone after a killing blow', (t) => {
+  let seed = 123456
+  t.mock.method(Math, 'random', () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
+  let g = start()
+  for (const cmd of route.slice(0, route.indexOf('attack thief with nasty knife'))) g.send(cmd)
+  for (const fallen of [false, false, false, true]) {
+    const state = g.snapshot()
+    const thief = state.visible.find((o) => o.id === 164)
+    assert.equal(thief.fallen, fallen)
+    const choices = actions(thief, state)
+    assert.ok(!choices.some(([, cmd]) => cmd === 'close thief'))
+    assert.equal(choices[0][0], 'Attack')
+    const message = g.send(choices[0][1])
+    if (fallen) assert.match(message, /sinister black fog/)
+  }
+  g = start(g.save())
+  g.send('down')
+  assert.equal(g.snapshot().here, 78)
+  g.send('up')
+  assert.equal(g.snapshot().here, 82)
+  assert.ok(!g.snapshot().visible.some((o) => o.id === 164))
+})
+
 test('The Cyclops can be fed and put to sleep using the contextual Give choices', () => {
   const original = Math.random
   let seed = 123456
