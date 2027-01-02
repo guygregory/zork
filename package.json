@@ -1,6 +1,6 @@
 {
   "name": "zork",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "An independent first-person browser adaptation of Zork I, powered by the original Release 119 story.",
   "scripts": {
     "test": "node --test tests/story.mjs tests/solution.mjs tests/coverage.mjs tests/foley.mjs tests/release.mjs tests/targeting.mjs tests/pacing.mjs tests/preflight.mjs tests/visibility.mjs tests/reflections.mjs tests/clearance.mjs tests/batch.mjs tests/physics.mjs tests/chips.mjs tests/contact.mjs tests/mirror.mjs tests/heights.mjs tests/aperture.mjs tests/walking.mjs tests/touch.mjs",

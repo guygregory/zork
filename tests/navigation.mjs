@@ -147,6 +147,7 @@ try {
     ['t', 'Travel'],
     ['Space', 'Travel'],
     ['j', 'Journal'],
+    ['o', 'Adventure paused'],
   ]) {
     await press(key)
     assert.equal(await page.locator('#heading').textContent(), panel)
@@ -243,7 +244,7 @@ try {
       mute: true,
       resolution: 0.5,
       hdr: false,
-      keys: { KeyW: 'KeyZ', KeyM: 'KeyP', KeyT: 'KeyL', KeyE: 'KeyC' },
+      keys: { KeyW: 'KeyZ', KeyM: 'KeyP', KeyT: 'KeyL', KeyE: 'KeyC', KeyJ: 'KeyO' },
     })
   })
   await load(north, east, true)
@@ -256,6 +257,10 @@ try {
   await press(controls)
   assert.equal(await page.locator('#heading').textContent(), 'Controls')
   await press(controls)
+  // A custom assignment takes priority over the default Options alias.
+  await press('o')
+  assert.equal(await page.locator('#heading').textContent(), 'Journal')
+  await press('Escape')
   await press('p')
   assert.equal(await page.locator('#heading').textContent(), 'Travel')
   await press('Escape')

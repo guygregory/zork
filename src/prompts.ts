@@ -31,7 +31,7 @@ export function prompts(
   hover: HTMLElement,
   caption: HTMLElement,
   lookup: (id: Target, walking?: boolean) => Hint | undefined,
-  touch = false,
+  touchLabel?: HTMLElement,
 ) {
   let centre: Target = 0
   let pointer: Target = 0
@@ -52,7 +52,12 @@ export function prompts(
   }
   function draw(node: HTMLElement, hint?: Hint) {
     node.replaceChildren()
-    if (node === reticle) tip = undefined
+    if (node === reticle) {
+      tip = undefined
+      // Directions have their own in-world labels. A walking hint names
+      // the cancellation gesture, never the object under the dot.
+      if (touchLabel) touchLabel.textContent = typeof centre === 'number' && !walking ? hint?.name || '' : ''
+    }
     if (!hint) return
     const add = (tag: string, text: string) => {
       const item = document.createElement(tag)
@@ -60,14 +65,14 @@ export function prompts(
       node.append(item)
       return item
     }
-    if (touch) node.append(shortcutIcon(walking ? 'Travel' : 'Action'))
+    if (touchLabel) node.append(shortcutIcon(walking ? 'Travel' : 'Action'))
     else add('kbd', hint.key)
     const verb = add('span', '')
     const text = document.createElement('b')
     text.textContent = hint.verb
     verb.append(text)
     if (hint.name) add('small', hint.name)
-    if (touch && node === reticle && !walking) {
+    if (touchLabel && node === reticle && !walking) {
       tip = add('em', '')
       gesture(hud.classList.contains('actions-ready'))
     }
@@ -138,7 +143,7 @@ export function prompts(
     cancel()
     const id = current()
     pressed = { id, time: performance.now() }
-    if (id && !walking && (touch || typeof id === 'number')) {
+    if (id && !walking && (touchLabel || typeof id === 'number')) {
       hud.classList.add('holding')
       held = window.setTimeout(() => {
         hud.classList.add('actions-ready')

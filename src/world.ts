@@ -1086,13 +1086,13 @@ export function world(
         1 - Math.abs(screenPoint.y) - allowance * 0.75 * camera.aspect,
       )
       const f = T.MathUtils.smoothstep(edge, -0.02, 0.064) * T.MathUtils.smoothstep(z, 0.62, 1.68)
-      // The reticle already names the exit under the player's aim.
-      // Keep its pick area, but avoid printing the word twice where
-      // the direction marker would overlap the action or progress bar.
+      // Only the desktop prompt sits over the exit. The touch prompt
+      // lives at the bottom right, so keep the sign in the world.
       const centred =
         Math.abs(screenPoint.x) * innerWidth < 104 &&
         Math.abs(screenPoint.y * innerHeight + innerHeight * 0.084) < 128
-      sprite.material.opacity = dir === departing || (centred && dir === focus) ? 0 : 0.94 * f
+      const covered = !stick && (dir === departing || (centred && dir === focus))
+      sprite.material.opacity = covered ? 0 : 0.94 * f
       sprite.visible = f > 0.008
     }
   }

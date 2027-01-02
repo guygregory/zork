@@ -106,6 +106,10 @@ advance()
 try {
   await page.goto(server.resolvedUrls.local[0])
   await newGame()
+  if (touch) {
+    // Open the shortcuts once. They should stay open for the whole route.
+    await page.locator('#tools [aria-label="Menu"]').tap()
+  }
   let serial = 1
   for (const cmd of cmds) {
     await page.waitForFunction((i) => Number(document.body.dataset.serial) === i, serial)

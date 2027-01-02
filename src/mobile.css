@@ -24,7 +24,10 @@ html.touch {
 .touch #hud {
   --pad: clamp(110px, 33vw, 144px);
   --pad-left: calc(var(--left) + 9px);
-  --pad-bottom: calc(var(--bottom) + clamp(62px, 16dvh, 128px));
+  --pad-rise: clamp(62px, 16dvh, 128px);
+  /* Leave room for two lines of text under the reticle, even on short screens. */
+  --name-space: 74px;
+  --pad-bottom: clamp(var(--bottom), var(--bottom) + var(--pad-rise), 50dvh - var(--pad) - var(--name-space));
   --action-right: calc(var(--right) + 5px);
   --action-width: min(
     clamp(166px, 46vw, 206px),
@@ -34,7 +37,7 @@ html.touch {
   --tool-h: clamp(46px, 6.9dvh, 56px);
   --gap: clamp(4px, 0.75dvh, 7px);
   --rail: calc(var(--right) + var(--tool) + 10px);
-  --heading-width: calc(100vw - var(--left) - var(--rail) - 8px);
+  --heading-width: calc(100vw - var(--left) - var(--right) - 2 * var(--tool) - var(--gap) - 14px);
   padding: var(--top) 0 0 calc(var(--left) + 4px);
 }
 .touch :is(#region, #score) {
@@ -57,7 +60,7 @@ html.touch {
   display: none;
 }
 
-/* The shortcut strip leaves the centre clear for looking around. */
+/* Keep the two permanent buttons still while the shortcuts slide below them. */
 .touch #tools {
   left: auto;
   top: var(--top);
@@ -65,9 +68,44 @@ html.touch {
   bottom: auto;
   transform: none;
   display: flex;
-  flex-direction: column;
   gap: var(--gap);
   pointer-events: none;
+}
+.touch #shortcuts {
+  position: absolute;
+  top: 100%;
+  right: -6px;
+  padding-inline: 6px;
+  overflow: hidden;
+}
+.touch #shortcuts > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: var(--gap) 0 9px;
+}
+.touch #shortcuts[inert] > div {
+  visibility: hidden;
+  transform: translateY(-100%);
+}
+.touch #shortcuts[inert] button {
+  pointer-events: none;
+}
+.touch #tools [aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .touch #shortcuts > div {
+    transition:
+      transform 230ms ease,
+      visibility 0s;
+  }
+  .touch #shortcuts[inert] > div {
+    transition-delay: 0s, 230ms;
+  }
+  .touch #tools [aria-expanded] svg {
+    transition: transform 210ms ease;
+  }
 }
 .touch #tools button,
 .touch #target:not(:empty) {
@@ -247,18 +285,53 @@ html.touch {
   border-color: #ffe8ae;
   background-color: #a38040a8;
 }
+/* The name floats over the scene. Swipes and taps still reach the world. */
+.touch #objectName:not(:empty) {
+  position: absolute;
+  pointer-events: none;
+  top: calc(50% + clamp(13px, 2.2dvh, 19px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(290px, 100vw - 2 * (var(--right) + var(--tool) + 6px));
+  padding: 3px 14px;
+  font:
+    500 clamp(18px, 5vw, 22px)/1.12 'EB Garamond',
+    serif;
+  color: #fff0d0;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.02em;
+  background: linear-gradient(90deg, transparent, #050b0ac2 16%, #050b0ac2 84%, transparent);
+  text-shadow:
+    0 1px 3px #000,
+    0 0 6px #000;
+}
+@media (max-height: 620px), (max-width: 360px) {
+  .touch #hud {
+    --name-space: 56px;
+  }
+  .touch #objectName:not(:empty) {
+    font-size: 16px;
+    padding: 2px 10px;
+  }
+}
 /* Above the reticle on narrow screens, leaving the thumb area open. */
 .touch #story {
   --story-bottom: calc(50dvh + 24px);
   --space: min(26dvh, 50dvh - var(--top) - 110px);
   --start: var(--left);
-  --end: var(--rail);
+  --end: var(--right);
   /* Centre short lines, moving longer ones just far enough to clear the controls. */
   transform: translateX(clamp(var(--start) - 50vw, -50%, 50vw - var(--end) - 100%));
   max-width: min(800px, 100vw - var(--start) - var(--end));
   padding-inline: 4vw;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+.touch #hud:has(#shortcuts:not([inert])) #story {
+  --end: var(--rail);
 }
 .touch #story.continued {
   --dot: #f0cf94 1.3px, transparent 1.8px;
@@ -415,17 +488,20 @@ html.touch {
   }
 }
 /* Short windows need two columns to leave room for a multi-line action. */
-@media (max-width: 457px) and (max-height: 480px) {
+@media (max-width: 457px) and (max-height: 520px) {
   .touch #hud {
     --tool: 56px;
     --tool-h: 44px;
     --rail: calc(var(--right) + 2 * var(--tool) + var(--gap) + 10px);
     --pad: clamp(90px, 26dvh, 121px);
-    --pad-bottom: calc(var(--bottom) + 10dvh);
+    --pad-rise: 10dvh;
   }
-  .touch #tools {
+  .touch #shortcuts > div {
     display: grid;
     grid-template-columns: repeat(2, var(--tool));
+  }
+  .touch #shortcuts button:last-child {
+    grid-column: 2;
   }
   .touch #tools button {
     font-size: 13px;
@@ -438,13 +514,13 @@ html.touch {
     --tool: clamp(52px, 8.45vw, 72px);
     --tool-h: clamp(46px, 12dvh, 54px);
     --gap: clamp(3px, 0.6vw, 7px);
-    --rail: calc(var(--right) + 5 * var(--tool) + 4 * var(--gap) + 8px);
+    --rail: calc(var(--action-right) + var(--action-width) + 6px);
     --pad: clamp(96px, 32dvh, 142px);
     --pad-left: calc(var(--left) + 8px);
-    --pad-bottom: calc(var(--bottom) + clamp(30px, 12dvh, 104px));
+    --pad-rise: clamp(30px, 12dvh, 104px);
     --action-width: clamp(166px, 24vw, 211px);
   }
-  .touch #tools {
+  .touch #shortcuts > div {
     flex-direction: row-reverse;
   }
   .touch #tools button {
@@ -452,16 +528,22 @@ html.touch {
   }
   .touch #story {
     --story-bottom: var(--bottom);
-    --space: min(30dvh, 46dvh - var(--story-bottom));
+    --space: min(30dvh, 50dvh - var(--story-bottom) - 72px);
     --start: calc(var(--pad-left) + var(--pad) + 6px);
-    --end: calc(var(--action-right) + var(--action-width) + 6px);
+    --end: var(--rail);
     padding-inline: 2.5vw;
   }
 }
-@media (orientation: landscape) and (max-height: 300px) {
+@media (orientation: landscape) and (min-width: 520px) and (max-height: 360px) {
+  .touch #objectName:not(:empty) {
+    max-width: min(290px, 100vw - 2 * var(--rail));
+  }
+}
+@media (max-height: 350px) {
   .touch #target:not(:empty) {
     min-height: 68px;
-    padding-block: 5px;
+    padding: 4px 6px;
+    gap: 1px 6px;
     font-size: 14px;
   }
   .touch #target small {

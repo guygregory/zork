@@ -24,9 +24,11 @@ The [walkthrough](https://zork.guygregory.com/walkthrough/) includes 12 scenes w
 
 Move the stick on the left with one thumb and swipe the scene with the other to look around. Push gently to line up a doorway, or push farther to walk faster. Release the stick to stop and it fades back into the scene. Two fingers can move independently without zooming the page.
 
-Aim the dot and tap the **bottom-right button** for the action shown. To see more choices, hold until the hint says **Release for options**, then lift your thumb. For a direction like **Go South**, a tap travels immediately and a hold opens the route list. You can also tap an object directly. Use **Nearby** to find small objects, reach **Speech & gestures** or inspect something out of view.
+Aim the dot at an object to see its name below the dot and on the **bottom-right button**. Swipe across the name to keep looking around. Tap the button for the action shown. To see more choices, hold until the hint says **Release for options**, then lift your thumb. For a direction like **Go South**, a tap travels immediately and a hold opens the route list. The direction stays visible when you aim at it. You can also tap an object directly. Use **Nearby** to find small objects, reach **Speech & gestures** or inspect something out of view.
 
-Five shortcuts sit at the upper right. **Menu** contains **Controls**, the sound switch, journal, saves and settings. Adjust **Look speed** and **Caption size** in Settings. Drag the field map to see more of a region, then tap a room to see its routes.
+Tap the down arrow on **Menu** to slide out **Travel**, **Inventory**, **Nearby**, **Action** and **Journal**. Tap the up arrow to tuck them away. The shortcuts start hidden and stay open or closed as you move between rooms. In Travel, drag the field map to see more of a region, then tap a room to see its routes.
+
+The **Options** cog pauses the game. Use it for sound, saves, settings, controls and the journal. Adjust **Look speed** and **Caption size** in Settings.
 
 [Portrait controls](screenshots/mobile-portrait.jpg) · [Landscape controls](screenshots/mobile-landscape.jpg)
 
@@ -48,6 +50,7 @@ Five shortcuts sit at the upper right. **Menu** contains **Controls**, the sound
 | J | Read the journal |
 | H | Hide or restore the heads-up display |
 | Hold G | Preview the scene without bounced diffuse light |
+| O | Open Options and pause the game |
 | Esc | Pause or dismiss a panel |
 | F5 and F9 | Quick save and quick load |
 
@@ -71,7 +74,7 @@ On desktop, try holding **G** in the kitchen, then release it. The direct sun st
 
 To keep the camera steady while you walk, turn **Camera sway** off in Settings. The game also respects your device’s reduced motion preference.
 
-Use **Menu → Sound** on mobile or the speaker button on desktop to mute the whole game. Settings has independent controls for music, sound effects and ambience. Use headphones to hear the direction of nearby objects and creatures.
+Use **Options → Sound** on mobile or the speaker button on desktop to mute the whole game. Settings has independent controls for music, sound effects and ambience. Use headphones to hear the direction of nearby objects and creatures.
 
 The game saves automatically in IndexedDB. The pause menu has ten manual slots, a portable JSON export and a matching import tool. Browser storage is local to the site and device. Export a save before clearing site data or moving to another device. Import only your own saves.
 
@@ -99,7 +102,7 @@ npm run dev
 | `npm run test:browser` | After building dist, replay the 350-point route through menu buttons in Chromium and check that previous rooms are released. Set TOUCH=1 to play the full route by touch in portrait (port 4174). The desktop replay uses port 4173. |
 | `npm run smoke` | Exercise controls, the opening sequence and save recovery against a running dev server, or set URL for another build |
 | `npm run test:navigation` | After building dist, exercise walking, cancellation, buttons, shortcuts and the White House stairs in Chromium. Set URL to test another build. |
-| `npm run test:mobile` | Test two simultaneous touches, page zoom, dragging, actions, movement, menus, the map and walk-through travel against dist or URL |
+| `npm run test:mobile` | Test two simultaneous touches, page zoom, the shortcut drawer, object names, exit markers, actions, movement, the map and walk-through travel against dist or URL |
 | `npm run test:audio` | Verify Web Audio playback, sword and landing timing, positioning, volume controls, transitions and all 71 sound effect decodes against dist or URL |
 | `npm run test:acoustics` | Check 111 room responses and compare the browser’s stereo convolution at three sample rates |
 | `npm run test:storage` | Verify manual save and restore, export, invalid file rejection and reimport against a running server |

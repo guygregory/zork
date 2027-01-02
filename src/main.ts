@@ -266,6 +266,7 @@ function lookAround() {
 }
 function modal(name: string, back: () => void = close) {
   releaseInput()
+  if (touch) hud.inert = true
   narration.pause('menu', true)
   sceneryOnly(false)
   if (document.pointerLockElement) document.exitPointerLock()
@@ -289,6 +290,7 @@ function close() {
   }
   if (panel.querySelector('#heading')?.textContent === 'Credits') play(playing ? cue(s, '') : 'empire')
   shade.hidden = true
+  if (touch) hud.inert = false
   panel.replaceChildren()
   if (playing && !busy) {
     render?.activate(true)
@@ -509,7 +511,7 @@ function controls() {
       ['Look around', 'Swipe the scene with your other thumb. You can turn while walking.'],
       [
         'Action',
-        'Aim the centre dot and tap the button at the bottom right. Hold it until it says Release, then lift your thumb for more choices. You can also tap an object directly.',
+        'Aim the centre dot to see an object’s name. Tap the button at the bottom right, or hold it until it says Release and lift your thumb for more choices. You can also tap an object directly.',
       ],
       [
         'Travel',
@@ -521,7 +523,11 @@ function controls() {
         'Nearby and inventory',
         'Nearby lists objects you can reach. Open Inventory to inspect, combine or use what you carry.',
       ],
-      ['Menu', 'Change the sound, save or load a game, or open the journal to read earlier descriptions.'],
+      [
+        'Menu',
+        'Show or hide the shortcuts. They stay as you leave them between rooms. Open Journal to read earlier descriptions.',
+      ],
+      ['Options', 'Pause the game, change the sound, save or load a game, or adjust settings.'],
     ]) {
       el('h3', panel, name)
       el('p', panel, tip)
@@ -1077,7 +1083,7 @@ const hints = prompts(
     if (o) return { key, verb: actions(o, s)[0][0], name: o.name }
     if (typeof id === 'string') return { key, verb: 'Go ' + direction(id) }
   },
-  touch,
+  touch ? $('objectName') : undefined,
 )
 function use(point: string | number, alt = false) {
   if (paused() || busy) return
@@ -1197,27 +1203,55 @@ function releaseAction() {
   const hit = hints.release()
   if (hit) use(hit.id, hit.more)
 }
-const shortcuts = [
-  ['E', 'Action', () => use(hints.current())],
-  ['R', 'Nearby', nearby],
-  ['Tab', 'Inventory', inventory],
-  ['T', 'Travel', travel],
-  ['C', 'Controls', controls],
-  ['Esc', 'Menu', pause],
-] as const
+const tools = $('tools')
 $('target').onclick = () => use(hints.current())
-if (touch) cancelButtons.push(touchButton($('target'), releaseAction, hints))
-for (const [key, t, fn] of touch ? [...shortcuts].reverse() : shortcuts) {
-  const run = () => {
-    if (playable()) fn()
+if (touch) {
+  cancelButtons.push(touchButton($('target'), releaseAction, hints))
+  const drawerButtons: (() => void)[] = []
+  function shortcut(parent: HTMLElement, name: Parameters<typeof shortcutIcon>[0], action: () => void) {
+    const run = () => {
+      if (playable()) action()
+    }
+    const b = button(parent, name, run)
+    b.prepend(shortcutIcon(name))
+    const cancel = name === 'Action' ? touchButton(b, releaseAction, hints) : touchButton(b, run)
+    cancelButtons.push(cancel)
+    if (parent !== tools) drawerButtons.push(cancel)
+    return b
   }
-  if (touch) {
-    if (t === 'Controls') continue
-    const b = button($('tools'), t, run)
-    b.prepend(shortcutIcon(t))
-    cancelButtons.push(t === 'Action' ? touchButton(b, releaseAction, hints) : touchButton(b, run))
-  } else {
-    const b = button($('tools'), t, run)
+  shortcut(tools, 'Options', pause)
+  // This nav survives room changes. Toggling it never pauses a walk or
+  // submits a turn to the story.
+  const toggle = shortcut(tools, 'Menu', () => {
+    // A second thumb can close the drawer during a press on Action.
+    if (!drawer.inert) for (const cancel of drawerButtons) cancel()
+    drawer.inert = !drawer.inert
+    toggle.setAttribute('aria-expanded', String(!drawer.inert))
+  })
+  const drawer = el('div', tools)
+  drawer.id = 'shortcuts'
+  drawer.inert = true
+  toggle.setAttribute('aria-controls', drawer.id)
+  toggle.setAttribute('aria-expanded', 'false')
+  const list = el('div', drawer)
+  shortcut(list, 'Travel', travel)
+  shortcut(list, 'Inventory', inventory)
+  shortcut(list, 'Nearby', nearby)
+  shortcut(list, 'Action', () => use(hints.current()))
+  shortcut(list, 'Journal', journal)
+} else {
+  const shortcuts = [
+    ['E', 'Action', () => use(hints.current())],
+    ['R', 'Nearby', nearby],
+    ['Tab', 'Inventory', inventory],
+    ['T', 'Travel', travel],
+    ['C', 'Controls', controls],
+    ['Esc', 'Menu', pause],
+  ] as const
+  for (const [key, t, fn] of shortcuts) {
+    const b = button(tools, t, () => {
+      if (playable()) fn()
+    })
     const k = el('kbd', b, key)
     k.dataset.key = key.length === 1 ? 'Key' + key : key
     b.prepend(k)
@@ -1318,6 +1352,7 @@ window.onkeydown = (e) => {
     KeyC: controls,
     Tab: inventory,
     KeyJ: journal,
+    KeyO: pause,
     KeyV: speech,
     KeyM: () => send('wait'),
     KeyF: () => send(s.inventory.find((o) => o.id === 146)?.lit ? 'turn off lantern' : 'turn on lantern'),

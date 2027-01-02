@@ -2,6 +2,17 @@
 
 Each edition below is a version of the 3D adaptation. Infocom's original story remains Release 119, serial 880429.
 
+## 0.7.2 — 2027-01-02
+
+On mobile, tap **Menu** to slide five shortcuts into view. The **Options** cog beside it opens the pause menu. You can now read object names and exit directions where you’re looking.
+
+### Mobile controls
+
+- **Menu** starts closed. Tap the down arrow to reveal **Travel**, **Inventory**, **Nearby**, **Action** and **Journal**. Tap the up arrow to hide them again. Your choice carries over from room to room.
+- **Options** pauses the game and gives you access to sound, saves, settings, controls and the journal. With a keyboard, press **O** for Options or **J** for Journal.
+- Aim at an object to see its name below the centre dot and on the action button. You can swipe through the name to keep looking around.
+- Direction markers stay visible when you aim at them, including diagonal exits.
+
 ## 0.7.1 — 2027-01-01
 
 The current action is now within reach of your right thumb. The joystick sits higher on the left and fades when you lift your thumb.

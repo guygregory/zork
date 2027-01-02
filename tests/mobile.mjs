@@ -29,6 +29,24 @@ page.on('console', (e) => {
   if (e.type() === 'error') errors.push(e.text().slice(-300))
 })
 await page.addInitScript(() => {
+  // Read the actual direction sprite. The action prompt alone can't
+  // distinguish a visible marker from one hidden by the crosshair.
+  const scenes = []
+  window.__THREE_DEVTOOLS__ = new EventTarget()
+  window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
+    if (detail.isScene) scenes.push(new WeakRef(detail))
+  })
+  window.signVisible = (dir) =>
+    scenes.some((ref) =>
+      ref
+        .deref()
+        ?.children.some(
+          (group) =>
+            group.userData.id === dir &&
+            group.children.some((s) => s.isSprite && s.visible && s.material.opacity > 0.5),
+        ),
+    )
+
   if (!localStorage.options)
     localStorage.options = JSON.stringify({ mute: true, resolution: 0.5, hdr: false })
 })
@@ -44,7 +62,7 @@ async function changed(old) {
 }
 
 // Save files let us inspect the actual pose and stage real story states.
-// Quick save/load are only instrumentation, all gameplay uses touch.
+// The quick slots are instrumentation. We also check paired-keyboard shortcuts.
 function slot(key, value) {
   return page.evaluate(
     async ({ key, value }) => {
@@ -120,6 +138,11 @@ async function layout() {
     const box = (s) => get(s).getBoundingClientRect()
     const issues = []
     const regions = ['#region', '#score', '#tools', '#target', '#reticle', '#joystick', '#story']
+    if (get('#objectName').textContent) regions.push('#objectName')
+    if (!get('#shortcuts').inert)
+      document
+        .querySelectorAll('#shortcuts button')
+        .forEach((_, i) => regions.push('#shortcuts button:nth-child(' + (i + 1) + ')'))
     for (const [i, id] of regions.entries()) {
       const a = box(id)
       if (!a.width || a.left < 0 || a.top < 0 || a.right > innerWidth || a.bottom > innerHeight)
@@ -220,13 +243,57 @@ try {
   await tap('Close')
   await tap('New Game')
   await page.locator('#hud').waitFor()
-  assert.deepEqual(await page.locator('#tools button').allTextContents(), [
-    'Menu',
-    'Travel',
-    'Inventory',
-    'Nearby',
-    'Action',
-  ])
+  const initial = await serial()
+  const menu = page.locator('#tools [aria-label="Menu"]')
+  const drawer = page.locator('#shortcuts')
+  const tools = async (open) => {
+    assert.equal(await menu.getAttribute('aria-controls'), 'shortcuts')
+    assert.equal(await menu.getAttribute('aria-expanded'), String(open))
+    assert.equal(await drawer.evaluate((d) => d.inert), !open)
+    const more = ['Travel', 'Inventory', 'Nearby', 'Action', 'Journal']
+    assert.deepEqual(await page.locator('#tools button:visible').allTextContents(), [
+      'Options',
+      'Menu',
+      ...(open ? more : []),
+    ])
+    assert.equal(await page.getByRole('button', { name: 'Journal', exact: true }).count(), open ? 1 : 0)
+  }
+  const position = await menu.boundingBox()
+  await tools(false)
+  await layout()
+  await tap('Options')
+  assert.equal(await heading(), 'Adventure paused')
+  await tap('Resume')
+  await tools(false)
+  await tap('Menu')
+  await tools(true)
+  assert.deepEqual(await menu.boundingBox(), position)
+  assert.equal(await page.locator('#shade').isVisible(), false)
+  assert.equal(await serial(), initial)
+  await tap('Journal')
+  assert.equal(await heading(), 'Journal')
+  assert.match(await page.locator('#panel').innerText(), /mailbox/i)
+  await tap('Close')
+  // A captured finger on a disappearing shortcut must never trigger it.
+  const onAction = await point('#shortcuts [aria-label="Action"]')
+  const collapse = await point('#tools [aria-label="Menu"]', 2)
+  await start(onAction)
+  await start(onAction, collapse)
+  await end(collapse)
+  await tools(false)
+  await still()
+  await end()
+  assert.equal(await serial(), initial)
+  for (const [key, title] of [
+    ['j', 'Journal'],
+    ['o', 'Adventure paused'],
+  ]) {
+    await page.keyboard.press(key)
+    assert.equal(await heading(), title)
+    await tap('Close')
+    await tools(false)
+  }
+  await tap('Menu')
   for (const [width, height] of [
     [320, 568],
     [375, 460],
@@ -237,18 +304,18 @@ try {
     [390, 674],
   ]) {
     await page.setViewportSize({ width, height })
+    await tools(true)
     await layout()
   }
   console.log('Passed pinch suppression and portrait, landscape and tablet layout')
 
-  const initial = await serial()
   for (const [name, title] of [
     ['Nearby', 'West of House'],
     ['Travel', 'Travel'],
     ['Inventory', 'Inventory'],
     ['Controls', 'Controls'],
   ]) {
-    if (name === 'Controls') await tap('Menu')
+    if (name === 'Controls') await tap('Options')
     await tap(name)
     assert.equal(await heading(), title)
     const gap = await page
@@ -283,14 +350,14 @@ try {
     }
     await tap('Close')
   }
-  await tap('Menu')
+  await tap('Options')
   const sound = page.getByRole('switch', { name: 'Sound' })
   assert.equal(await sound.getAttribute('aria-checked'), 'false')
   await sound.tap()
   assert.equal(await sound.getAttribute('aria-checked'), 'true')
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.options).mute), false)
   await sound.tap()
-  await tap('Journal')
+  await page.locator('#panel').getByRole('button', { name: 'Journal', exact: true }).tap()
   assert.match(await page.locator('#panel').innerText(), /mailbox/i)
   await tap('Close')
   assert.equal(await serial(), initial)
@@ -308,6 +375,35 @@ try {
     assert.deepEqual(await target.boundingBox(), bounds, 'The button shifted under the thumb')
     await end()
   }
+  const label = page.locator('#objectName')
+  await load(['north', 'east', 'open window', 'in'], [1.867, 3.27, -0.129, 0.487])
+  await tools(true)
+  await layout()
+  assert.equal(await label.textContent(), 'brown sack')
+  assert.equal(await target.locator('small').textContent(), 'brown sack')
+  const name = await point('#objectName')
+  assert.ok(name.y > portrait.height / 2 && name.x === portrait.width / 2)
+  assert.ok(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y).matches('#world canvas'), name))
+  const kitchen = await serial()
+  await start(name)
+  await move({ ...name, x: name.x + 110 })
+  await end()
+  await frames()
+  assert.ok((await pose())[3] < 0.087)
+  assert.equal(await serial(), kitchen)
+  assert.notEqual(await label.textContent(), 'brown sack')
+  for (const [path, yaw, dir, action] of [
+    [['north', 'north', 'north'], -Math.PI / 2, 'east', 'Go East'],
+    [['west', 'south'], Math.PI / 4, 'nw', 'Go NW'],
+  ]) {
+    await load(path, [0, 0, -0.025, yaw])
+    await frames()
+    assert.equal(await target.locator('b').textContent(), action)
+    assert.equal(await label.textContent(), '')
+    assert.ok(await page.evaluate((d) => window.signVisible(d), dir), dir + ' hidden at the crosshair')
+  }
+  console.log('Passed object names, swipe through the label and visible East and NW under the dot')
+
   await load([], [6.25, 0, -0.045, -1.3])
   const west = await serial()
   assert.equal(await target.locator('b').textContent(), 'Go South')
@@ -319,11 +415,15 @@ try {
   await target.tap()
   await changed(west)
   assert.equal(await page.locator('#region').textContent(), 'South of House')
+  await tools(true)
+  await tap('Menu')
+  await tools(false)
   console.log('Passed holding a direction to see routes and tapping once to travel')
 
   const back = ['north', 'east']
   await load(back, [3.228, -3.169, 0.003, 0])
   const closed = await serial()
+  await tools(false)
   assert.equal(await hint.textContent(), 'Tap · Hold for more')
   assert.match(await target.textContent(), /open.*window/i)
   const resting = await point('#reticle', 2)
@@ -425,13 +525,19 @@ try {
   await still()
   await start(stick)
   await move(forward)
-  const menu = await point('#tools [aria-label="Menu"]', 2)
-  await start(forward, menu)
-  await end(menu)
+  await start(forward, collapse)
+  await end(collapse)
+  await tools(true)
+  assert.equal(await page.locator('#joystick.engaged').count(), 1)
+  const options = await point('#tools [aria-label="Options"]', 2)
+  await start(forward, options)
+  await end(options)
   await still()
   await end()
   assert.equal(await heading(), 'Adventure paused')
   await tap('Resume')
+  await tools(true)
+  await tap('Menu')
   await start(stick)
   await move(forward)
   await page.evaluate(() => window.dispatchEvent(new Event('blur')))
@@ -459,6 +565,7 @@ try {
   assert.equal(await hint.count(), 0)
   assert.equal(await crossing.locator('small').textContent(), 'Release to stop')
   assert.equal(await crossing.locator('kbd').count(), 0)
+  assert.equal(await label.textContent(), '')
   await end()
   await still()
   await page.waitForTimeout(crossingTime + 100)
@@ -469,6 +576,7 @@ try {
   await changed(ready)
   assert.ok(Date.now() - then >= crossingTime - 40)
   assert.equal(await page.locator('#region').textContent(), 'Behind House')
+  await tools(false)
   await still()
   await end()
   assert.deepEqual(errors, [])
