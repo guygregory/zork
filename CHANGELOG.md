@@ -2,6 +2,16 @@
 
 Each edition below is a version of the 3D adaptation. Infocom's original story remains Release 119, serial 880429.
 
+## 0.7.3 — 2027-01-02
+
+On mobile and desktop, the 1.25-second exit countdown now runs while you walk. Keep moving forward and you’ll normally enter the next room as you reach the edge.
+
+### Walking through exits
+
+- The countdown starts about 3.625 metres from the edge at walking speed or with a full push on the joystick. It starts 6.625 metres away when sprinting and closer with a lighter push.
+- The game checks the walkable path, so you can pass a direction marker and keep moving to the edge. The open kitchen window, stairs and open trapdoor use their own thresholds.
+- Release forward, turn away or strafe to cancel. If you start close to the exit, keep pressing forward at the edge for the rest of the 1.25 seconds.
+
 ## 0.7.2 — 2027-01-02
 
 On mobile, tap **Menu** to slide five shortcuts into view. The **Options** cog beside it opens the pause menu. You can now read object names and exit directions where you’re looking.

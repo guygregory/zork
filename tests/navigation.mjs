@@ -6,7 +6,8 @@ import { preview } from 'vite'
 import { chromium } from 'playwright'
 import { ZVM } from 'ifvms'
 import { game } from '../src/vm.js'
-import { crossingTime } from '../src/walking.ts'
+import { crossingTime, travelSpeed } from '../src/walking.ts'
+import { watchApproach, checkApproach } from './exit-walk.mjs'
 
 const server = process.env.URL ? null : await preview({ preview: { port: 4192, strictPort: true } })
 const url = process.env.URL || server.resolvedUrls.local[0]
@@ -21,6 +22,7 @@ page.on('pageerror', (e) => errors.push(String(e)))
 page.on('console', (m) => {
   if (m.type() === 'error') errors.push(m.text().slice(-300))
 })
+await page.addInitScript(watchApproach)
 await page.addInitScript(() => {
   if (!localStorage.options)
     localStorage.options = JSON.stringify({ mute: true, resolution: 0.5, hdr: false })
@@ -97,14 +99,20 @@ async function load(input, pose, first = false) {
 async function startWalking(text, key = 'w') {
   await page.keyboard.down(key)
   await target.waitFor()
-  assert.equal(await target.locator('b').textContent(), text)
-  assert.equal(await target.locator('kbd').textContent(), key.toUpperCase())
-  assert.match(await target.locator('small').textContent(), /release to stop/i)
+  const [verb, binding, hint] = await target.evaluate((node) =>
+    ['b', 'kbd', 'small'].map((tag) => node.querySelector(tag)?.textContent),
+  )
+  assert.equal(verb, text)
+  assert.equal(binding, key.toUpperCase())
+  assert.match(hint, /release to stop/i)
 }
-async function walk(text, room, key = 'w') {
+async function walk(text, room, key = 'w', capture) {
   const before = await serial()
   const time = Date.now()
   await startWalking(text, key)
+  // Capture a completed walk. Saving a screenshot during the release
+  // test can hold W long enough to cross on a busy software renderer.
+  if (capture) await snap(capture)
   await changed(before)
   assert.ok(Date.now() - time >= crossingTime - 40)
   assert.equal(await page.locator('#region').textContent(), room)
@@ -155,9 +163,9 @@ try {
   }
   const initial = await serial()
   await startWalking('Going East')
-  await snap('going')
   await page.keyboard.up('w')
   await target.waitFor({ state: 'hidden' })
+  assert.equal(await serial(), initial)
   await startWalking('Going East')
   await page.keyboard.down('a')
   await target.waitFor({ state: 'hidden' })
@@ -174,7 +182,15 @@ try {
   assert.equal(await serial(), initial)
   assert.equal(await target.count(), 0)
   console.log('Passed loading, controls and cancellation by release, strafe, menu and focus loss')
-  await walk('Going East', 'Behind House')
+  await walk('Going East', 'Behind House', 'w', 'going')
+  for (const running of [false, true]) {
+    await load(north, [0, 0, 0, Math.PI / 2])
+    await page.evaluate(() => window.startWalkTrace())
+    if (running) await page.keyboard.down('Shift')
+    await walk('Going East', 'Behind House')
+    if (running) await page.keyboard.up('Shift')
+    await checkApproach(page, travelSpeed(running))
+  }
   await load(back, [3.228, -4.8, 0, 0])
   const closed = await serial()
   await page.keyboard.down('w')
@@ -204,6 +220,11 @@ try {
   console.log('Passed closed-window safety, Action, walk-through travel and Wait')
 
   await load([], [-5, 0, 0, Math.PI / 2])
+  await walk('Going North', 'North of House')
+  // Resume just beyond the North sign on the diagonal from the
+  // opening view. The edge is still over a metre ahead.
+  const heading = Math.atan2(2.82, 6.17)
+  await load([], [-6.6 - Math.sin(heading) * 0.4, -Math.cos(heading) * 0.4, 0, heading])
   await walk('Going North', 'North of House')
   await load([], [5, 0, 0, -Math.PI / 2])
   await walk('Going South', 'South of House')

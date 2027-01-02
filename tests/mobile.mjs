@@ -6,7 +6,9 @@ import { preview } from 'vite'
 import { chromium } from 'playwright'
 import { ZVM } from 'ifvms'
 import { game } from '../src/vm.js'
-import { crossingTime } from '../src/walking.ts'
+import { crossingTime, travelSpeed } from '../src/walking.ts'
+import { deflection } from '../src/touch.ts'
+import { watchApproach, checkApproach } from './exit-walk.mjs'
 
 const server = process.env.URL ? null : await preview({ preview: { port: 4193, strictPort: true } })
 const url = process.env.URL || server.resolvedUrls.local[0]
@@ -28,11 +30,12 @@ page.on('pageerror', (e) => errors.push(String(e)))
 page.on('console', (e) => {
   if (e.type() === 'error') errors.push(e.text().slice(-300))
 })
+await page.addInitScript(watchApproach)
 await page.addInitScript(() => {
   // Read the actual direction sprite. The action prompt alone can't
   // distinguish a visible marker from one hidden by the crosshair.
   const scenes = []
-  window.__THREE_DEVTOOLS__ = new EventTarget()
+  window.__THREE_DEVTOOLS__ ??= new EventTarget()
   window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
     if (detail.isScene) scenes.push(new WeakRef(detail))
   })
@@ -570,15 +573,31 @@ try {
   await still()
   await page.waitForTimeout(crossingTime + 100)
   assert.equal(await serial(), ready)
-  const then = Date.now()
-  await start(stick)
-  await move(forward)
-  await changed(ready)
-  assert.ok(Date.now() - then >= crossingTime - 40)
-  assert.equal(await page.locator('#region').textContent(), 'Behind House')
-  await tools(false)
-  await still()
-  await end()
+
+  const { centre, radius } = await page.locator('#joystick').evaluate((pad) => {
+    const box = pad.getBoundingClientRect()
+    return {
+      centre: box.top + box.height / 2,
+      radius: (box.width - pad.querySelector('.knob').offsetWidth) / 2,
+    }
+  })
+  const lighter = { ...stick, y: Math.round(centre - radius * 0.8) }
+  for (const input of [forward, lighter]) {
+    await load(['north'], [0, 0, 0, Math.PI / 2])
+    const beforeWalk = await serial()
+    await page.evaluate(() => window.startWalkTrace())
+    const then = Date.now()
+    await start(stick)
+    await move(input)
+    await changed(beforeWalk)
+    const speed = -deflection(0, (input.y - centre) / radius).z * travelSpeed(false)
+    await checkApproach(page, speed)
+    assert.ok(Date.now() - then >= crossingTime - 40)
+    assert.equal(await page.locator('#region').textContent(), 'Behind House')
+    await tools(false)
+    await still()
+    await end()
+  }
   assert.deepEqual(errors, [])
   console.log('Passed stopping at a doorway and holding forward to travel exactly once')
 } finally {

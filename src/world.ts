@@ -1,7 +1,7 @@
 import { belowNest, visit } from './songbird'
 import { deliversBauble } from './effects'
 import { arrival, footing } from './arrival'
-import { approach, crossing, passages, straightAhead } from './walking'
+import { crossing, movementSeconds, passages, straightAhead, travelSpeed } from './walking'
 import { pushingForward, type Axes } from './touch'
 import { updateFires, releaseFlow } from './combustion'
 import { releaseBindings } from './reset'
@@ -1151,7 +1151,7 @@ export function world(
     renderer.info.reset()
     const since = last === undefined ? 0 : Math.max(0, timestamp - last)
     last = timestamp
-    const dt = Math.min(0.06, since * 0.001)
+    const dt = movementSeconds(since)
     elapsed += Math.min(133, since)
     const now = elapsed
     scene.userData.time = now * 0.001
@@ -1159,6 +1159,15 @@ export function world(
     const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))
     turn(axis('ArrowRight', 'ArrowLeft') * dt * 1.9, axis('ArrowDown', 'ArrowUp') * dt * 1.45)
     const steering = stick && (stick.x || stick.z)
+    // The stick already has a length in [0,1]. Only keyboard diagonals
+    // need normalising. Both inputs share the same collisions and gait.
+    const running = keys.has('ShiftLeft')
+    const motion = steering
+      ? new vec(stick.x, 0, stick.z)
+      : new vec(axis('KeyD', 'KeyA'), 0, axis('KeyS', 'KeyW')).normalize()
+    motion.applyAxisAngle(new vec(0, 1, 0), camera.rotation.y).multiplyScalar(travelSpeed(running))
+    stance.stand()
+    const p = camera.position
     const destination =
       markers &&
       routes.length &&
@@ -1166,31 +1175,24 @@ export function world(
       !document.hidden &&
       walk?.enabled() &&
       !(scene.userData.escape && scene.userData.flight < 5.052)
-        ? approach(routes, camera.position, camera.rotation.y, camera.rotation.x, can)
+        ? departure.advance(routes, p, motion, camera.rotation.x, can, since)
         : undefined
-    if (!destination) stopWalking()
-    // The stick already has a length in [0,1]. Only keyboard diagonals
-    // need normalising. Both inputs share the same collisions and gait.
-    const motion = steering
-      ? new vec(stick.x, 0, stick.z)
-      : new vec(axis('KeyD', 'KeyA'), 0, axis('KeyS', 'KeyW')).normalize()
-    motion
-      .applyAxisAngle(new vec(0, 1, 0), camera.rotation.y)
-      .multiplyScalar(destination ? 0 : dt * (keys.has('ShiftLeft') ? 5.3 : 2.9))
-    stance.stand()
-    const p = camera.position
     const berth = scene.userData.berth as Berth | undefined
-    let dist = 0
-    if (motion.x && can(p.x + motion.x, p.z)) {
-      p.x += motion.x
-      dist += motion.x ** 2
+    let travel = destination?.travel ?? 0
+    if (!destination) {
+      stopWalking()
+      motion.multiplyScalar(dt)
+      let dist = 0
+      if (motion.x && can(p.x + motion.x, p.z)) {
+        p.x += motion.x
+        dist += motion.x ** 2
+      }
+      if (motion.z && can(p.x, p.z + motion.z)) {
+        p.z += motion.z
+        dist += motion.z ** 2
+      }
+      if (!state.boat) travel = Math.sqrt(dist)
     }
-    if (motion.z && can(p.x, p.z + motion.z)) {
-      p.z += motion.z
-      dist += motion.z ** 2
-    }
-    const running = keys.has('ShiftLeft')
-    const travel = state.boat ? 0 : Math.sqrt(dist)
     const foot = gait.step(travel, running)
     const groundY = scene.userData.ground?.(p.x, p.z) ?? 0
     const still = reduceMotion.matches
@@ -1335,9 +1337,8 @@ export function world(
     if (destination) {
       // Keep the manual target ready for an immediate cancellation.
       focus = next
-      const progress = departure.step(destination, since)
-      select(destination.dir, progress)
-      if (progress >= 1) walk!.enter(destination.dir)
+      select(destination.dir, destination.progress)
+      if (destination.progress >= 1) walk!.enter(destination.dir)
     } else if (next !== focus) {
       // On-demand rendering also needs one frame to retire or restore
       // a sign when the reticle changes on the last frame of motion.

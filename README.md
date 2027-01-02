@@ -58,7 +58,9 @@ Point at an object with the mouse or aim the centre dot at it. **E** acts on the
 
 **Walking between rooms**
 
-Face a marked exit and push the stick firmly forward or hold **W**. When **Go East** changes to **Going East**, keep holding forward for 1.25 seconds to cross. Release the stick or key, turn away or strafe to cancel. Walking inside a location costs no turns. Press forward again after arrival to keep walking.
+Face a marked exit and push the stick firmly forward or hold **W**. When **Go East** changes to **Going East**, keep moving forward. The bar fills over the last 1.25 seconds of your approach. Release the stick or key, turn away or strafe to cancel. Walking inside a location costs no turns. Press forward again after arrival to keep walking.
+
+The game measures the path to the walkable edge. A full push on the joystick or a normal walk covers 3.625 metres in 1.25 seconds. Sprinting covers 6.625 metres. A lighter push starts the bar closer to the edge. In a small room or after stopping near the exit, keep pressing forward at the edge until the bar fills.
 
 You can also climb through the open kitchen window and use the White House stairs this way. Look down as you approach the open trapdoor. Opening a door, handling an object or fighting still requires an action. Switch off **Walk through exits** in Settings if you prefer to travel manually.
 
